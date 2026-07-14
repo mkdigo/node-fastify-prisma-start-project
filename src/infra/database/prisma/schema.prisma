@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                String    @id
+  name              String
+  email             String    @unique
+  cellphone         String
+  zipcode           String
+  state             String
+  city              String
+  district          String
+  address           String
+  username          String    @unique
+  password          String
+  email_verified_at DateTime?
+  created_at        DateTime  @default(now())
+  updated_at        DateTime  @updatedAt
+
+  codes  Code[]
+  tokens Token[]
+
+  @@map("users")
+}
+
+enum CodeType {
+  email_verification
+  password_reset
+}
+
+model Code {
+  id         String   @id
+  user_id    String
+  code       String
+  type       CodeType
+  expires_in Int
+  attempts   Int      @db.SmallInt
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("codes")
+}
+
+model Token {
+  id        String  @id
+  user_id   String
+  is_banned Boolean @default(false)
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("tokens")
+}

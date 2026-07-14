@@ -1,0 +1,18 @@
+import { ITokenRepository } from '#domain/repositories/ITokenRepository.js';
+import { IUserRepository } from '#domain/repositories/IUserRepository.js';
+import { IPasswordHasher } from '#domain/services/IPasswordHasher.js';
+import { Password } from '#domain/value-objects/Password.js';
+
+export class UserChangePasswordUseCase {
+  constructor(
+    private userRepository: IUserRepository,
+    private tokenRepository: ITokenRepository,
+    private passwordHasher: IPasswordHasher,
+  ) {}
+
+  async execute(userId: string, newPassword: Password): Promise<void> {
+    const hash = await this.passwordHasher.hashPassword(newPassword.value);
+    await this.userRepository.changePassword(userId, hash);
+    await this.tokenRepository.banAll(userId);
+  }
+}

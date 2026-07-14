@@ -1,0 +1,71 @@
+{
+  "name": "node-fastify-prisma-start-project",
+  "version": "1.0.0",
+  "description": "Projeto inicial de uma api Node/Typescript usando Fastify, Prisma e Zod",
+  "main": "main.js",
+  "scripts": {
+    "dev": "tsx --env-file .env --watch src/main.ts",
+    "start": "node --env-file .env dist/main.js",
+    "check": "tsc --noEmit",
+    "build:html": "copyfiles -u 1 \"src/**/*.html\" dist",
+    "build": "tsc --project tsconfig.build.json && tsc-alias && npm run build:html",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "app:secret": "tsx ./src/scripts/create_app_secret.ts",
+    "jwt:secret": "tsx ./src/scripts/create_jwt_secret.ts",
+    "migrate:dev": "npx dotenv -e .env -- npx prisma migrate dev && npx dotenv -e .env -- npx prisma generate",
+    "prisma:generate": "npx dotenv -e .env -- npx prisma generate",
+    "prisma:studio": "npx dotenv -e .env -- npx prisma studio",
+    "db:reset": "npx dotenv -e .env -- tsx ./src/scripts/db_reset.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "imports": {
+    "#/*": {
+      "default": "./src/*"
+    },
+    "#app/*": {
+      "default": "./src/app/*"
+    },
+    "#domain/*": {
+      "default": "./src/domain/*"
+    },
+    "#infra/*": {
+      "default": "./src/infra/*"
+    }
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.1",
+    "@fastify/cors": "^11.3.0",
+    "@fastify/swagger": "^9.8.0",
+    "@fastify/swagger-ui": "^6.1.0",
+    "@prisma/adapter-pg": "^7.8.0",
+    "@prisma/client": "^7.8.0",
+    "bcrypt": "^6.0.0",
+    "dotenv": "^17.4.2",
+    "fastify": "^5.10.0",
+    "fastify-type-provider-zod": "^7.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "nodemailer": "^9.0.3",
+    "pg": "^8.22.0",
+    "prisma": "^7.8.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/jest": "^30.0.0",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/ms": "^2.1.0",
+    "@types/node": "^26.1.1",
+    "@types/nodemailer": "^8.0.1",
+    "@types/pg": "^8.20.0",
+    "copyfiles": "^2.4.1",
+    "dotenv-cli": "^11.0.0",
+    "jest": "^30.4.2",
+    "ts-jest": "^29.4.11",
+    "tsc-alias": "^1.9.1",
+    "tsx": "^4.23.1",
+    "typescript": "^6.0.3"
+  }
+}
