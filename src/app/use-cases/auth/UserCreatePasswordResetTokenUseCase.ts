@@ -5,6 +5,7 @@ import { ICodeRepository } from '#domain/repositories/ICodeRepository.js';
 import { ITokenRepository } from '#domain/repositories/ITokenRepository.js';
 import { IUserRepository } from '#domain/repositories/IUserRepository.js';
 import { Exception } from '#/Exception.js';
+import { Code } from '#domain/entities/Code.js';
 
 export class UserCreatePasswordResetTokenUseCase {
   constructor(
@@ -27,13 +28,19 @@ export class UserCreatePasswordResetTokenUseCase {
     if (!code || code.type !== 'password_reset')
       throw new Exception({ code: 401, message: 'Invalid credentials' });
 
-    const isValidCode = code.compare(input.code);
+    const canAttempt = await this.codeRepository.incrementAttempts(
+      code.id,
+      Code.MAX_ATTEMPTS,
+    );
 
-    if (!isValidCode) {
-      const attempts = code.attempts + 1;
-      if (attempts < 5)
-        await this.codeRepository.attemptsUpdate({ id: code.id, attempts });
-      else await this.codeRepository.deleteAll(foundUser.id);
+    if (!canAttempt) {
+      await this.codeRepository.deleteAll(foundUser.id);
+      throw new Exception({ code: 401, message: 'Invalid credentials' });
+    }
+
+    if (!code.compare(input.code)) {
+      if (code.attempts + 1 >= Code.MAX_ATTEMPTS)
+        await this.codeRepository.deleteAll(foundUser.id);
       throw new Exception({ code: 401, message: 'Invalid credentials' });
     }
 

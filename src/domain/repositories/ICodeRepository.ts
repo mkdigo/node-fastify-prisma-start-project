@@ -6,15 +6,14 @@ export type TCreateInput = {
   type: TCodeType;
 };
 
-export type TAttemptsUpdateInput = {
-  id: string;
-  attempts: number;
-};
-
 export interface ICodeRepository {
   create(input: TCreateInput): Promise<Code>;
   findById(id: string): Promise<Code | null>;
   findByUserId(userId: string): Promise<Code | null>;
-  attemptsUpdate(input: TAttemptsUpdateInput): Promise<Code>;
+  /**
+   * Incrementa as tentativas somente se ainda estiverem abaixo de maxAttempts
+   * (operação atômica). Retorna false se o limite já foi atingido.
+   */
+  incrementAttempts(id: string, maxAttempts: number): Promise<boolean>;
   deleteAll(userId: string): Promise<void>;
 }

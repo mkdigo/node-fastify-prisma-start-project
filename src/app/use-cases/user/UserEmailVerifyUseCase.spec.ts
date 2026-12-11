@@ -43,4 +43,35 @@ describe('UserEmailVerifyUseCase', () => {
     expect(token).toBeDefined();
     expect(refreshToken).toBeDefined();
   });
+
+  it('should not exceed the attempts limit with concurrent requests', async () => {
+    const userRepository = new UserRepositoryFake();
+    const codeRepository = new CodeRepositoryFake();
+    const tokenRepository = new TokenRepositoryFake();
+    const tokenManager = new JWTTokenManager();
+    const user = await userRepository.findByUsername('user');
+    await codeRepository.create({
+      code: 'ABCDEF',
+      type: 'email_verification',
+      user_id: user!.id,
+    });
+    const userEmailVerifyUseCase = new UserEmailVerifyUseCase(
+      userRepository,
+      codeRepository,
+      new SessionTokenIssuer(tokenManager, tokenRepository),
+    );
+
+    const results = await Promise.allSettled(
+      Array.from({ length: 20 }, () =>
+        userEmailVerifyUseCase.execute({ email: user!.email, code: 'WRONG1' }),
+      ),
+    );
+    expect(results.every((result) => result.status === 'rejected')).toBe(true);
+
+    await expect(
+      userEmailVerifyUseCase.execute({ email: user!.email, code: 'ABCDEF' }),
+    ).rejects.toMatchObject({ code: 401 });
+    const updatedUser = await userRepository.findByUsername('user');
+    expect(updatedUser?.email_verified_at).toBeNull();
+  });
 });

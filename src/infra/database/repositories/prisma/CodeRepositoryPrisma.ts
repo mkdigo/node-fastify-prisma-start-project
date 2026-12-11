@@ -1,11 +1,9 @@
 import { Code } from '#/domain/entities/Code.js';
 import {
   ICodeRepository,
-  TAttemptsUpdateInput,
   TCreateInput,
 } from '#/domain/repositories/ICodeRepository.js';
 import { Prisma } from './Prisma.js';
-import { Exception } from '#/Exception.js';
 
 export class CodeRepositoryPrisma extends Prisma implements ICodeRepository {
   async create(input: TCreateInput): Promise<Code> {
@@ -39,20 +37,17 @@ export class CodeRepositoryPrisma extends Prisma implements ICodeRepository {
     return new Code({ ...foundCode });
   }
 
-  async attemptsUpdate({ id, attempts }: TAttemptsUpdateInput): Promise<Code> {
-    const foundCode = await this.findById(id);
-    if (!foundCode)
-      throw new Exception({ code: 404, message: 'Code not found.' });
-    foundCode.attempts = attempts;
-    const code = await this.prisma.code.update({
+  async incrementAttempts(id: string, maxAttempts: number): Promise<boolean> {
+    const { count } = await this.prisma.code.updateMany({
       where: {
-        id: foundCode.id,
+        id,
+        attempts: { lt: maxAttempts },
       },
       data: {
-        attempts,
+        attempts: { increment: 1 },
       },
     });
-    return new Code({ ...code });
+    return count === 1;
   }
 
   async deleteAll(userId: string): Promise<void> {

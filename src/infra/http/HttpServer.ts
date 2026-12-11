@@ -5,6 +5,7 @@ import Fastify, {
 } from 'fastify';
 import cors from '@fastify/cors';
 import fastifyCookie from '@fastify/cookie';
+import fastifyRateLimit from '@fastify/rate-limit';
 import fastifySwagger from '@fastify/swagger';
 import fastifySwaggerUi from '@fastify/swagger-ui';
 import {
@@ -60,6 +61,7 @@ export class HttpServer {
   constructor() {
     this.server = Fastify({
       logger: env.LOGGER,
+      trustProxy: env.APP_TRUST_PROXY,
     });
   }
 
@@ -133,6 +135,19 @@ export class HttpServer {
 
     this.server.register(fastifyCookie, {
       secret: env.APP_SECRET,
+    });
+
+    // Limite global por IP. As rotas sensíveis têm limites próprios
+    // (ver RateLimits). Precisa ser registrado antes das rotas.
+    await this.server.register(fastifyRateLimit, {
+      global: true,
+      max: 100,
+      timeWindow: '1 minute',
+      errorResponseBuilder: (request, context) =>
+        new Exception({
+          code: context.statusCode,
+          message: `Too many requests. Try again in ${context.after}.`,
+        }),
     });
 
     const isDev = env.NODE_ENV !== 'production';

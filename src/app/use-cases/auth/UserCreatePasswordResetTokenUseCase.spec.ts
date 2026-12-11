@@ -68,4 +68,37 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
     const nullCode = await codeRepository.findById(code.id);
     expect(nullCode).toBe(null);
   });
+
+  it('should not exceed the attempts limit with concurrent requests', async () => {
+    const userRepository = new UserRepositoryFake();
+    const codeRepository = new CodeRepositoryFake();
+    const tokenRepository = new TokenRepositoryFake();
+    const tokenManager = TokenManagerFactory.get();
+    const email = new Email('admin@admin.com');
+    const user = await userRepository.findByEmail(email);
+    await codeRepository.create({
+      code: 'ABCDEF',
+      type: 'password_reset',
+      user_id: user!.id,
+    });
+    const userCreatePasswordResetTokenUseCase =
+      new UserCreatePasswordResetTokenUseCase(
+        userRepository,
+        codeRepository,
+        tokenRepository,
+        tokenManager,
+      );
+
+    const results = await Promise.allSettled(
+      Array.from({ length: 20 }, () =>
+        userCreatePasswordResetTokenUseCase.execute({ code: 'WRONG1', email }),
+      ),
+    );
+    expect(results.every((result) => result.status === 'rejected')).toBe(true);
+
+    // Limite atingido: nem o código correto é mais aceito.
+    await expect(
+      userCreatePasswordResetTokenUseCase.execute({ code: 'ABCDEF', email }),
+    ).rejects.toMatchObject({ code: 401 });
+  });
 });

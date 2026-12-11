@@ -1,10 +1,8 @@
 import { Code } from '#/domain/entities/Code.js';
 import {
   ICodeRepository,
-  TAttemptsUpdateInput,
   TCreateInput,
 } from '#/domain/repositories/ICodeRepository.js';
-import { Exception } from '#/Exception.js';
 
 export class CodeRepositoryFake implements ICodeRepository {
   private codes: Code[] = [];
@@ -17,25 +15,20 @@ export class CodeRepositoryFake implements ICodeRepository {
   }
 
   async findById(id: string): Promise<Code | null> {
-    const filteredCodes = this.codes.filter((code) => code.id === id);
-    return filteredCodes.length > 0 ? filteredCodes[0] : null;
+    const foundCode = this.codes.find((code) => code.id === id);
+    return foundCode ? new Code({ ...foundCode }) : null;
   }
 
   async findByUserId(userId: string): Promise<Code | null> {
-    const filteredCodes = this.codes.filter((code) => code.user_id === userId);
-    return filteredCodes.length > 0 ? filteredCodes[0] : null;
+    const foundCode = this.codes.find((code) => code.user_id === userId);
+    return foundCode ? new Code({ ...foundCode }) : null;
   }
 
-  async attemptsUpdate({ id, attempts }: TAttemptsUpdateInput): Promise<Code> {
-    const foundCode = await this.findById(id);
-    if (!foundCode)
-      throw new Exception({ code: 404, message: 'Code not found.' });
-    foundCode.attempts = attempts;
-    this.codes = this.codes.map((code) => {
-      if (foundCode.id === code.id) return foundCode;
-      return code;
-    });
-    return foundCode;
+  async incrementAttempts(id: string, maxAttempts: number): Promise<boolean> {
+    const foundCode = this.codes.find((code) => code.id === id);
+    if (!foundCode || foundCode.attempts >= maxAttempts) return false;
+    foundCode.attempts += 1;
+    return true;
   }
 
   async deleteAll(userId: string): Promise<void> {

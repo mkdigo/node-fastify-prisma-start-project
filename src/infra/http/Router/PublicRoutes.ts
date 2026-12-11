@@ -6,20 +6,29 @@ import { UserController } from '../controllers/UserController.js';
 
 import { UserSchemas } from '../schemas/zod/UserSchemas.js';
 import { AuthenticationSchemas } from '../schemas/zod/AuthenticationSchemas.js';
+import { RateLimits } from '../rate-limit/RateLimits.js';
 
 export class PublicRoutes {
   public static register = (childServer: TServer) => {
     const authController = new AuthController();
     const userController = new UserController();
+    const rateLimits = new RateLimits(childServer);
 
     childServer
       .withTypeProvider<ZodTypeProvider>()
-      .post('/users', UserSchemas.create, userController.create);
+      .post(
+        '/users',
+        { ...UserSchemas.create, preHandler: rateLimits.register },
+        userController.create,
+      );
     childServer
       .withTypeProvider<ZodTypeProvider>()
       .post(
         '/login',
-        AuthenticationSchemas.userLoginSchema,
+        {
+          ...AuthenticationSchemas.userLoginSchema,
+          preHandler: rateLimits.login,
+        },
         authController.login,
       );
     childServer
@@ -33,28 +42,34 @@ export class PublicRoutes {
       .withTypeProvider<ZodTypeProvider>()
       .post(
         '/codes/email-verify',
-        UserSchemas.emailVerifySendCode,
+        { ...UserSchemas.emailVerifySendCode, preHandler: rateLimits.codeSend },
         userController.emailVerifySendCode,
       );
     childServer
       .withTypeProvider<ZodTypeProvider>()
       .post(
         '/users/email-verify',
-        UserSchemas.emailVerify,
+        { ...UserSchemas.emailVerify, preHandler: rateLimits.codeVerify },
         userController.emailVerify,
       );
     childServer
       .withTypeProvider<ZodTypeProvider>()
       .post(
         '/codes/password-reset',
-        AuthenticationSchemas.userPasswordResetCodeSchema,
+        {
+          ...AuthenticationSchemas.userPasswordResetCodeSchema,
+          preHandler: rateLimits.codeSend,
+        },
         authController.createPasswordResetCode,
       );
     childServer
       .withTypeProvider<ZodTypeProvider>()
       .post(
         '/tokens/password-reset',
-        AuthenticationSchemas.userPasswordResetTokenSchema,
+        {
+          ...AuthenticationSchemas.userPasswordResetTokenSchema,
+          preHandler: rateLimits.codeVerify,
+        },
         authController.createPasswordResetToken,
       );
   };

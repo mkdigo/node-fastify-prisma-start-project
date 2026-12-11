@@ -14,6 +14,8 @@ type TConstructorInput = {
 type TCreateInput = Omit<TConstructorInput, 'id' | 'expires_in' | 'attempts'>;
 
 export class Code {
+  public static readonly MAX_ATTEMPTS = 5;
+
   public id: string;
   public user_id: string;
   public code: string;
