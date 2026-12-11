@@ -17,7 +17,7 @@ import {
 import { Router } from './Router/Router.js';
 import { env } from '#/env.js';
 import { Exception } from '#/Exception.js';
-import { Logger } from '#/Logger.js';
+import { HttpErrorHandler } from './errors/HttpErrorHandler.js';
 
 export type TServer = FastifyInstance;
 
@@ -74,47 +74,7 @@ export class HttpServer {
     this.server.register(router.routes);
 
     // Error Handler
-    this.server.setErrorHandler(function (
-      error: any,
-      request: TRequest,
-      reply,
-    ) {
-      const logger = new Logger();
-      logger.error(error, {
-        ip: request.ip,
-        userId: request.auth?.user.id,
-        endpoint: request.url,
-      });
-
-      if (error instanceof Error && (error as any).validation) {
-        const errors: Record<string, string[]> = {};
-
-        for (const issue of (error as any).validation) {
-          Object.assign(errors, {
-            [issue.instancePath.replace('/', '')]: [issue.message],
-          });
-        }
-
-        return reply.code(400).send({
-          message: 'Validation error',
-          errors,
-        });
-      }
-
-      if (error instanceof Exception) {
-        return reply.code(error.code).send({
-          message: error.message,
-          errors: error.errors,
-        });
-      }
-
-      if (request.raw.destroyed)
-        return reply.code(499).send({ message: 'Client Closed Request' });
-
-      reply
-        .code(500)
-        .send({ message: error.message || 'Internal server error.' });
-    });
+    this.server.setErrorHandler(new HttpErrorHandler().handle);
 
     // Run
     this.server.listen({ port: env.APP_PORT, host: '0.0.0.0' }, (err) => {

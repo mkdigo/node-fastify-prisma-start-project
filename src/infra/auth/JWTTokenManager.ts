@@ -32,7 +32,12 @@ export class JWTTokenManager implements ITokenManager {
     try {
       return jwt.verify(token, this.secret) as TDecoded;
     } catch (error: any) {
-      throw new Exception({ code: 401, message: error.message });
+      // A mensagem da biblioteca ("invalid signature", "jwt malformed" etc.)
+      // não vai para o cliente. Só o token expirado é diferenciado, porque
+      // o cliente pode usar essa informação para renovar a sessão.
+      const message =
+        error instanceof jwt.TokenExpiredError ? 'Token expired' : 'Invalid token';
+      throw new Exception({ code: 401, message });
     }
   }
 }

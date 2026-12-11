@@ -31,13 +31,13 @@ Marque com `[x]` quando o item estiver concluído e anote o commit.
   - `.env.example`: adicionar `POSTGRES_USER`, `POSTGRES_PASSWORD` e `POSTGRES_DB`. Documentar que em produção o `DATABASE_URL` usa o host `db` e que a senha deve ser alfanumérica, como a de `openssl rand -hex 32` (ver item 18).
   - Validar com `docker compose config`.
 
-- [x] **5. Dependências vulneráveis**
+- [x] **5. Dependências vulneráveis** (commit `c4dae40`)
   `npm audit --omit=dev` encontrou 20 vulnerabilidades (1 crítica, 12 altas): fastify, zod, nodemailer, prisma, @fastify/swagger-ui e cross-spawn (indireta).
   Correção: `npm audit fix`, rodar `npm test` e colocar `npm audit` no CI.
 
 ## 🟡 Médio
 
-- [ ] **6. Mensagens de erro internas vão para o cliente**
+- [x] **6. Mensagens de erro internas vão para o cliente**
   - `HttpServer.ts`: o erro 500 devolve `error.message`, que pode conter detalhes do Prisma ou do `JSON.parse`.
   - `VerificationCodeMail.ts` repassa o erro do SMTP.
   - `JWTTokenManager.ts` devolve "invalid signature" ou "jwt expired".
@@ -86,3 +86,6 @@ Marque com `[x]` quando o item estiver concluído e anote o commit.
 
 - [ ] **19. Limpeza da tabela `tokens`** (`TokenRepositoryPrisma.ts`)
   A tabela nunca é limpa. Guardar `expires_at` e apagar periodicamente os tokens expirados.
+
+- [ ] **20. Falha no envio de e-mail é silenciosa** (`Nodemailer.ts`)
+  O `send` captura o erro do SMTP e só faz `console.error`. A API responde sucesso mesmo quando o e-mail não sai: o usuário não recebe o código e o erro não chega ao log do projeto. Correção: deixar o erro seguir para o `HttpErrorHandler` (log completo e 500 genérico ao cliente).
