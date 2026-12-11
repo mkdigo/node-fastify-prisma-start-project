@@ -120,16 +120,19 @@ export class AuthController {
         this.codeRepository,
         randomCode,
       );
-    const { code, user } = await userCreatePasswordResetCodeUseCase.execute({
+    const result = await userCreatePasswordResetCodeUseCase.execute({
       email,
       type: 'password_reset',
     });
-    const mailService = new VerificationCodeMail();
-    await mailService.send({
-      email: user.email,
-      code: code.code,
-      subject: 'Alteração de senha',
-    });
+
+    // Mesma resposta, exista o e-mail ou não (evita enumeração de usuários).
+    if (result) {
+      new VerificationCodeMail().sendInBackground({
+        email: result.user.email,
+        code: result.code.code,
+        subject: 'Alteração de senha',
+      });
+    }
 
     reply.send({ success: true });
   };

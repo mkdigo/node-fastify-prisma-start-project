@@ -65,16 +65,19 @@ export class UserController {
       this.codeRepository,
       randomCode,
     );
-    const { code } = await userCreateSecurityCodeUseCase.execute({
+    // O usuário acabou de ser criado, então o resultado nunca é null aqui.
+    const result = await userCreateSecurityCodeUseCase.execute({
       email: user.email,
       type: 'email_verification',
     });
-    const mailService = new VerificationCodeMail();
-    await mailService.send({
-      email: user.email,
-      code: code.code,
-      subject: 'Verifique seu e-mail',
-    });
+    if (result) {
+      const mailService = new VerificationCodeMail();
+      await mailService.send({
+        email: user.email,
+        code: result.code.code,
+        subject: 'Verifique seu e-mail',
+      });
+    }
     const userResource = new UserResource();
     reply.code(201).send({ user: userResource.single(user) });
   };
@@ -129,16 +132,20 @@ export class UserController {
       this.codeRepository,
       randomCode,
     );
-    const { code, user } = await userCreateSecurityCodeUseCase.execute({
+    const result = await userCreateSecurityCodeUseCase.execute({
       email,
       type: 'email_verification',
     });
-    const mailService = new VerificationCodeMail();
-    await mailService.send({
-      email: user.email,
-      code: code.code,
-      subject: 'Verifique seu e-mail',
-    });
+
+    // Mesma resposta, exista o e-mail ou não (evita enumeração de usuários).
+    if (result) {
+      new VerificationCodeMail().sendInBackground({
+        email: result.user.email,
+        code: result.code.code,
+        subject: 'Verifique seu e-mail',
+      });
+    }
+
     reply.send({ success: true });
   };
 

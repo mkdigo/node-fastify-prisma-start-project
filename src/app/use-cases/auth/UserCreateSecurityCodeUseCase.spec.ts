@@ -16,11 +16,32 @@ describe('UserCreateSecurityCodeUseCase', () => {
       codeRepository,
       randomCode,
     );
-    const { code, user } = await userCreateSecurityCodeUseCase.execute({
+    const result = await userCreateSecurityCodeUseCase.execute({
       email: new Email('admin@admin.com'),
       type: 'email_verification',
     });
-    expect(code).toBeInstanceOf(Code);
-    expect(user).toBeInstanceOf(User);
+    expect(result?.code).toBeInstanceOf(Code);
+    expect(result?.user).toBeInstanceOf(User);
+  });
+
+  it('should return null without creating a code when the email does not exist', async () => {
+    const userRepository = new UserRepositoryFake();
+    const codeRepository = new CodeRepositoryFake();
+    const userCreateSecurityCodeUseCase = new UserCreateSecurityCodeUseCase(
+      userRepository,
+      codeRepository,
+      ServiceFactory.getRancomCode(),
+    );
+    let created = false;
+    codeRepository.create = async () => {
+      created = true;
+      throw new Error('should not be called');
+    };
+    const result = await userCreateSecurityCodeUseCase.execute({
+      email: new Email('naoexiste@mail.com'),
+      type: 'password_reset',
+    });
+    expect(result).toBeNull();
+    expect(created).toBe(false);
   });
 });

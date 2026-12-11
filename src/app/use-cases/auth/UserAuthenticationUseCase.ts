@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { IUserRepository } from '#domain/repositories/IUserRepository.js';
 import { IPasswordHasher } from '#domain/services/IPasswordHasher.js';
 import { Exception } from '#/Exception.js';
@@ -6,11 +7,29 @@ import { UserAuthenticationOutputDTO } from '#app/dtos/user/UserAuthenticationOu
 import { SessionTokenIssuer } from '#app/services/SessionTokenIssuer.js';
 
 export class UserAuthenticationUseCase {
+  /**
+   * Hash de uma senha aleatória, usado quando o usuário não existe. A
+   * comparação leva o mesmo tempo que a de um usuário real, para que o tempo
+   * de resposta não revele quais usernames existem. É gerado uma única vez.
+   */
+  private static dummyHash: Promise<string> | undefined;
+
   constructor(
     private userRepository: IUserRepository,
     private passwordHasher: IPasswordHasher,
     private sessionTokenIssuer: SessionTokenIssuer,
   ) {}
+
+  private getDummyHash(): Promise<string> {
+    UserAuthenticationUseCase.dummyHash ??= this.passwordHasher
+      .hashPassword(randomUUID())
+      .catch((error) => {
+        // Não guarda uma falha: a próxima chamada tenta gerar de novo.
+        UserAuthenticationUseCase.dummyHash = undefined;
+        throw error;
+      });
+    return UserAuthenticationUseCase.dummyHash;
+  }
 
   async execute(
     input: UserAuthenticationInputDTO,
@@ -18,7 +37,7 @@ export class UserAuthenticationUseCase {
     const foundUser = await this.userRepository.findByUsername(input.username);
     const isValidPassword = await this.passwordHasher.comparePassword(
       input.password,
-      foundUser?.password || '',
+      foundUser?.password || (await this.getDummyHash()),
     );
     if (!foundUser || !isValidPassword)
       throw new Exception({ code: 401, message: 'Invalid credentials' });

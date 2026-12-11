@@ -66,4 +66,27 @@ describe('UserAuthenticationUseCase', () => {
       expect(error.message).toBe('Invalid credentials');
     }
   });
+
+  it('should compare the password against a real hash even when the user does not exist', async () => {
+    const compared: string[] = [];
+    const spyHasher = new BcryptHasher();
+    const originalCompare = spyHasher.comparePassword.bind(spyHasher);
+    spyHasher.comparePassword = async (password, hash) => {
+      compared.push(hash);
+      return originalCompare(password, hash);
+    };
+    const useCase = new UserAuthenticationUseCase(
+      userRepository,
+      spyHasher,
+      new SessionTokenIssuer(tokenManager, tokenRepository),
+    );
+
+    await expect(
+      useCase.execute({ username: 'naoexiste', password: 'admin' }),
+    ).rejects.toMatchObject({ code: 401, message: 'Invalid credentials' });
+
+    // Um hash bcrypt de verdade, e não '' (que falharia imediatamente).
+    expect(compared).toHaveLength(1);
+    expect(compared[0]).toMatch(/^\$2[aby]\$10\$/);
+  });
 });

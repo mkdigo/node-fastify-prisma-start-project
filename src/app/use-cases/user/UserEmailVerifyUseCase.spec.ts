@@ -24,10 +24,10 @@ describe('UserEmailVerifyUseCase', () => {
       codeRepository,
       randomCode,
     );
-    const { code } = await userCreateSecurityCodeUseCase.execute({
+    const { code } = (await userCreateSecurityCodeUseCase.execute({
       email: user.email,
       type: 'email_verification',
-    });
+    }))!;
     const userEmailVerifyUseCase = new UserEmailVerifyUseCase(
       userRepository,
       codeRepository,

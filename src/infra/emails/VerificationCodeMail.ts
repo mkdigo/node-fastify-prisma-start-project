@@ -3,6 +3,7 @@ import { readFileSync } from 'fs';
 import { ServiceFactory } from '../factories/ServiceFactory.js';
 import { Email } from '#domain/value-objects/Email.js';
 import { fileURLToPath } from 'node:url';
+import { Logger } from '#/Logger.js';
 
 type TSendInput = {
   email: Email;
@@ -11,6 +12,19 @@ type TSendInput = {
 };
 
 export class VerificationCodeMail {
+  constructor(private readonly logger: Pick<Logger, 'error'> = new Logger()) {}
+
+  /**
+   * Envia sem esperar o SMTP e registra uma eventual falha no log.
+   * Usado nos endpoints públicos que recebem um e-mail qualquer: a resposta
+   * sai no mesmo tempo e com o mesmo resultado, exista o e-mail ou não.
+   */
+  public sendInBackground(input: TSendInput): void {
+    this.send(input).catch((error) => {
+      this.logger.error(error, { endpoint: 'VerificationCodeMail' });
+    });
+  }
+
   /**
    * Erros (leitura do template, envio) não são tratados aqui: seguem para o
    * HttpErrorHandler, que registra o erro completo no log e responde ao

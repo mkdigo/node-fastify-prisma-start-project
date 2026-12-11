@@ -37,13 +37,13 @@ Marque com `[x]` quando o item estiver concluído e anote o commit.
 
 ## 🟡 Médio
 
-- [x] **6. Mensagens de erro internas vão para o cliente**
+- [x] **6. Mensagens de erro internas vão para o cliente** (commit `dfee377`)
   - `HttpServer.ts`: o erro 500 devolve `error.message`, que pode conter detalhes do Prisma ou do `JSON.parse`.
   - `VerificationCodeMail.ts` repassa o erro do SMTP.
   - `JWTTokenManager.ts` devolve "invalid signature" ou "jwt expired".
   Correção: no 500, responder sempre `{ message: 'Internal server error.' }` e manter os detalhes só no log.
 
-- [ ] **7. Dá para descobrir quais usuários existem**
+- [x] **7. Dá para descobrir quais usuários existem**
   - `UserCreateSecurityCodeUseCase.ts` responde 404 "Email not found" em `/codes/*`.
   - No login, quando o usuário não existe, o `bcrypt.compare` falha imediatamente. A diferença de tempo revela quais usernames existem.
   Correção: sempre responder `200 { success: true }` nos endpoints de código e só enviar o e-mail se o usuário existir. No login, comparar com um hash fictício quando o usuário não existir.

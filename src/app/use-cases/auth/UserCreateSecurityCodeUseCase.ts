@@ -4,7 +4,6 @@ import { ICodeRepository } from '#domain/repositories/ICodeRepository.js';
 import { IUserRepository } from '#domain/repositories/IUserRepository.js';
 import { IRandomCode } from '#domain/services/IRandomCode.js';
 import { Email } from '#domain/value-objects/Email.js';
-import { Exception } from '#/Exception.js';
 
 type TOutput = {
   code: Code;
@@ -23,9 +22,14 @@ export class UserCreateSecurityCodeUseCase {
     private randomCode: IRandomCode,
   ) {}
 
-  public async execute(input: TInput): Promise<TOutput> {
+  /**
+   * Retorna null quando o e-mail não existe, em vez de lançar erro: quem
+   * chama deve responder da mesma forma nos dois casos, para não revelar
+   * quais e-mails estão cadastrados.
+   */
+  public async execute(input: TInput): Promise<TOutput | null> {
     const user = await this.userRepository.findByEmail(input.email);
-    if (!user) throw new Exception({ code: 404, message: 'Email not found.' });
+    if (!user) return null;
     const newCode = this.randomCode.alphanumeric();
     const code = await this.codeRepository.create({
       code: newCode,
