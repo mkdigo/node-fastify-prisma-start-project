@@ -2,6 +2,7 @@ import { ICodeRepository } from '#domain/repositories/ICodeRepository.js';
 import { IUserRepository } from '#domain/repositories/IUserRepository.js';
 import { Exception } from '#/Exception.js';
 import { Code } from '#domain/entities/Code.js';
+import { ICodeHasher } from '#domain/services/ICodeHasher.js';
 import { UserEmailVerifyInputDTO } from '#app/dtos/user/UserEmailVerifyInputDTO.js';
 import { UserEmailVerifyOutputDTO } from '#app/dtos/user/UserEmailVerifyOutputDTO.js';
 import { SessionTokenIssuer } from '#app/services/SessionTokenIssuer.js';
@@ -11,6 +12,7 @@ export class UserEmailVerifyUseCase {
     private userRepository: IUserRepository,
     private codeRepository: ICodeRepository,
     private sessionTokenIssuer: SessionTokenIssuer,
+    private codeHasher: ICodeHasher,
   ) {}
 
   public async execute(
@@ -36,7 +38,7 @@ export class UserEmailVerifyUseCase {
       throw new Exception({ code: 401, message: 'Invalid credentials' });
     }
 
-    if (!code.compare(input.code)) {
+    if (!code.compare(this.codeHasher.hash(input.code))) {
       if (code.attempts + 1 >= Code.MAX_ATTEMPTS)
         await this.codeRepository.deleteAll(foundUser.id);
       throw new Exception({ code: 401, message: 'Invalid credentials' });

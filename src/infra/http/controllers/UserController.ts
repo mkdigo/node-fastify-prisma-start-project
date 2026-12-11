@@ -64,6 +64,7 @@ export class UserController {
       this.userRepository,
       this.codeRepository,
       randomCode,
+      ServiceFactory.getCodeHasher(),
     );
     // O usuário acabou de ser criado, então o resultado nunca é null aqui.
     const result = await userCreateSecurityCodeUseCase.execute({
@@ -74,7 +75,7 @@ export class UserController {
       const mailService = new VerificationCodeMail();
       await mailService.send({
         email: user.email,
-        code: result.code.code,
+        code: result.code,
         subject: 'Verifique seu e-mail',
       });
     }
@@ -131,6 +132,7 @@ export class UserController {
       this.userRepository,
       this.codeRepository,
       randomCode,
+      ServiceFactory.getCodeHasher(),
     );
     const result = await userCreateSecurityCodeUseCase.execute({
       email,
@@ -141,7 +143,7 @@ export class UserController {
     if (result) {
       new VerificationCodeMail().sendInBackground({
         email: result.user.email,
-        code: result.code.code,
+        code: result.code,
         subject: 'Verifique seu e-mail',
       });
     }
@@ -165,6 +167,7 @@ export class UserController {
       this.userRepository,
       this.codeRepository,
       sessionTokenIssuer,
+      ServiceFactory.getCodeHasher(),
     );
     const { token, refreshToken } = await userEmailVerifyUseCase.execute(input);
     this.refreshTokenCookie.set(reply, refreshToken.content);

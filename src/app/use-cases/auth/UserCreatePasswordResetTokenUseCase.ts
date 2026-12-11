@@ -6,6 +6,7 @@ import { ITokenRepository } from '#domain/repositories/ITokenRepository.js';
 import { IUserRepository } from '#domain/repositories/IUserRepository.js';
 import { Exception } from '#/Exception.js';
 import { Code } from '#domain/entities/Code.js';
+import { ICodeHasher } from '#domain/services/ICodeHasher.js';
 
 export class UserCreatePasswordResetTokenUseCase {
   constructor(
@@ -13,6 +14,7 @@ export class UserCreatePasswordResetTokenUseCase {
     private codeRepository: ICodeRepository,
     private tokenRepository: ITokenRepository,
     private tokenManager: ITokenManager,
+    private codeHasher: ICodeHasher,
   ) {}
 
   async execute(
@@ -38,7 +40,7 @@ export class UserCreatePasswordResetTokenUseCase {
       throw new Exception({ code: 401, message: 'Invalid credentials' });
     }
 
-    if (!code.compare(input.code)) {
+    if (!code.compare(this.codeHasher.hash(input.code))) {
       if (code.attempts + 1 >= Code.MAX_ATTEMPTS)
         await this.codeRepository.deleteAll(foundUser.id);
       throw new Exception({ code: 401, message: 'Invalid credentials' });

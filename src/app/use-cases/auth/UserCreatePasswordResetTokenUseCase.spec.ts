@@ -1,3 +1,4 @@
+import { ServiceFactory } from '#infra/factories/ServiceFactory.js';
 import { UserRepositoryFake } from '#infra/database/repositories/fake/UserRepositoryFake.js';
 import { CodeRepositoryFake } from '#infra/database/repositories/fake/CodeRepositoryFake.js';
 import { TokenManagerFactory } from '#infra/factories/TokenManagerFactory.js';
@@ -7,6 +8,8 @@ import { Exception } from '#/Exception.js';
 import { UserCreatePasswordResetTokenUseCase } from './UserCreatePasswordResetTokenUseCase.js';
 
 describe('UserCreatePasswordResetTokenUseCase', () => {
+  const codeHasher = ServiceFactory.getCodeHasher();
+
   it('should be able to create a password reset token', async () => {
     const userRepository = new UserRepositoryFake();
     const codeRepository = new CodeRepositoryFake();
@@ -15,7 +18,7 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
     const email = new Email('admin@admin.com');
     const user = await userRepository.findByEmail(email);
     await codeRepository.create({
-      code: 'ABCDEF',
+      code: codeHasher.hash('ABCDEF'),
       type: 'password_reset',
       user_id: user!.id,
     });
@@ -25,6 +28,7 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
         codeRepository,
         tokenRepository,
         tokenManager,
+        codeHasher,
       );
     const { token } = await userCreatePasswordResetTokenUseCase.execute({
       code: 'abCDeF',
@@ -41,7 +45,7 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
     const email = new Email('admin@admin.com');
     const user = await userRepository.findByEmail(email);
     const code = await codeRepository.create({
-      code: 'ABCDEF',
+      code: codeHasher.hash('ABCDEF'),
       type: 'password_reset',
       user_id: user!.id,
     });
@@ -51,6 +55,7 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
         codeRepository,
         tokenRepository,
         tokenManager,
+        codeHasher,
       );
 
     for (let i = 1; i <= 5; i++) {
@@ -77,7 +82,7 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
     const email = new Email('admin@admin.com');
     const user = await userRepository.findByEmail(email);
     await codeRepository.create({
-      code: 'ABCDEF',
+      code: codeHasher.hash('ABCDEF'),
       type: 'password_reset',
       user_id: user!.id,
     });
@@ -87,6 +92,7 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
         codeRepository,
         tokenRepository,
         tokenManager,
+        codeHasher,
       );
 
     const results = await Promise.allSettled(
@@ -110,7 +116,7 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
     const email = new Email('admin@admin.com');
     const user = await userRepository.findByEmail(email);
     const code = await codeRepository.create({
-      code: 'ABCDEF',
+      code: codeHasher.hash('ABCDEF'),
       type: 'password_reset',
       user_id: user!.id,
     });
@@ -119,6 +125,7 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
       codeRepository,
       tokenRepository,
       tokenManager,
+        codeHasher,
     );
 
     const { token } = await useCase.execute({ code: 'ABCDEF', email });
@@ -136,7 +143,7 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
     const email = new Email('admin@admin.com');
     const user = await userRepository.findByEmail(email);
     await codeRepository.create({
-      code: 'ABCDEF',
+      code: codeHasher.hash('ABCDEF'),
       type: 'password_reset',
       user_id: user!.id,
     });
@@ -148,6 +155,7 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
       codeRepository,
       tokenRepository,
       tokenManager,
+        codeHasher,
     );
 
     await expect(

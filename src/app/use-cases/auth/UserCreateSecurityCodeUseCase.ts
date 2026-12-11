@@ -1,12 +1,13 @@
-import { Code, TCodeType } from '#domain/entities/Code.js';
+import { TCodeType } from '#domain/entities/Code.js';
 import { User } from '#domain/entities/User.js';
 import { ICodeRepository } from '#domain/repositories/ICodeRepository.js';
 import { IUserRepository } from '#domain/repositories/IUserRepository.js';
+import { ICodeHasher } from '#domain/services/ICodeHasher.js';
 import { IRandomCode } from '#domain/services/IRandomCode.js';
 import { Email } from '#domain/value-objects/Email.js';
 
 type TOutput = {
-  code: Code;
+  code: string;
   user: User;
 };
 
@@ -20,6 +21,7 @@ export class UserCreateSecurityCodeUseCase {
     private userRepository: IUserRepository,
     private codeRepository: ICodeRepository,
     private randomCode: IRandomCode,
+    private codeHasher: ICodeHasher,
   ) {}
 
   /**
@@ -30,9 +32,9 @@ export class UserCreateSecurityCodeUseCase {
   public async execute(input: TInput): Promise<TOutput | null> {
     const user = await this.userRepository.findByEmail(input.email);
     if (!user) return null;
-    const newCode = this.randomCode.alphanumeric();
-    const code = await this.codeRepository.create({
-      code: newCode,
+    const code = this.randomCode.alphanumeric();
+    await this.codeRepository.create({
+      code: this.codeHasher.hash(code),
       user_id: user.id,
       type: input.type,
     });

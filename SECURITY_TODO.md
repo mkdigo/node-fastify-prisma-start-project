@@ -57,10 +57,10 @@ Marque com `[x]` quando o item estiver concluído e anote o commit.
 
 ## 🔵 Baixo / boas práticas
 
-- [x] **10. JWT** (`JWTTokenManager.ts`, `EnvFileValidator.ts`)
+- [x] **10. JWT** (`JWTTokenManager.ts`, `EnvFileValidator.ts`) (commit `e8d3c26`)
   Passar `algorithms: ['HS256']` no `verify`, definir `issuer`/`audience` e exigir `JWT_SECRET` com 32 ou mais caracteres (hoje aceita 8).
 
-- [ ] **11. Códigos de verificação** (`Code.ts`, `RandomCode.ts`)
+- [x] **11. Códigos de verificação** (`Code.ts`, `RandomCode.ts`)
   A comparação usa `RegExp` e não tem tempo constante: usar `crypto.timingSafeEqual` após `toUpperCase()`. Gerar os caracteres com `randomInt(0, 36)`, porque o método atual tem viés de módulo (256 % 36). Guardar o código como hash (SHA-256) no banco.
 
 - [ ] **12. Tamanho e normalização das entradas** (`UserSchemas.ts`, `AuthenticationSchemas.ts`)

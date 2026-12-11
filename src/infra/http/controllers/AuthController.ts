@@ -119,6 +119,7 @@ export class AuthController {
         this.userRepository,
         this.codeRepository,
         randomCode,
+        ServiceFactory.getCodeHasher(),
       );
     const result = await userCreatePasswordResetCodeUseCase.execute({
       email,
@@ -129,7 +130,7 @@ export class AuthController {
     if (result) {
       new VerificationCodeMail().sendInBackground({
         email: result.user.email,
-        code: result.code.code,
+        code: result.code,
         subject: 'Alteração de senha',
       });
     }
@@ -152,6 +153,7 @@ export class AuthController {
         this.codeRepository,
         this.tokenRepository,
         tokenManager,
+        ServiceFactory.getCodeHasher(),
       );
     const { token } = await userCreatePasswordResetTokenUseCase.execute(input);
     reply.send({ token });

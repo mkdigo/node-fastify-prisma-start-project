@@ -1,4 +1,4 @@
-import { randomUUID } from 'crypto';
+import { randomUUID, timingSafeEqual } from 'crypto';
 
 export type TCodeType = 'email_verification' | 'password_reset';
 
@@ -18,6 +18,7 @@ export class Code {
 
   public id: string;
   public user_id: string;
+  /** Hash do código (ICodeHasher), nunca o código em texto. */
   public code: string;
   public type: TCodeType;
   public expires_in: number;
@@ -45,13 +46,17 @@ export class Code {
     });
   }
 
-  public compare(code: string): boolean {
-    const now = new Date();
+  /**
+   * Compara o hash do código digitado com o hash gravado, em tempo
+   * constante, e verifica a validade.
+   */
+  public compare(codeHash: string): boolean {
+    const stored = Buffer.from(this.code);
+    const received = Buffer.from(codeHash);
+    const isSameCode =
+      stored.length === received.length && timingSafeEqual(stored, received);
+    const isNotExpired = this.expires_in >= Math.round(Date.now() / 1000);
 
-    const isValidCode =
-      new RegExp(`^${this.code}$`, 'i').test(code) &&
-      this.expires_in >= Math.round(now.getTime() / 1000);
-
-    return isValidCode;
+    return isSameCode && isNotExpired;
   }
 }

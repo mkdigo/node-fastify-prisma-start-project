@@ -2,42 +2,48 @@ import { CodeRepositoryFake } from '#infra/database/repositories/fake/CodeReposi
 import { UserCreateSecurityCodeUseCase } from './UserCreateSecurityCodeUseCase.js';
 import { ServiceFactory } from '#infra/factories/ServiceFactory.js';
 import { UserRepositoryFake } from '#infra/database/repositories/fake/UserRepositoryFake.js';
-import { Code } from '#domain/entities/Code.js';
 import { Email } from '#domain/value-objects/Email.js';
 import { User } from '#domain/entities/User.js';
 
 describe('UserCreateSecurityCodeUseCase', () => {
-  it('should be able to create a password reset code', async () => {
-    const userRepository = new UserRepositoryFake();
-    const codeRepository = new CodeRepositoryFake();
-    const randomCode = ServiceFactory.getRancomCode();
-    const userCreateSecurityCodeUseCase = new UserCreateSecurityCodeUseCase(
-      userRepository,
-      codeRepository,
-      randomCode,
-    );
-    const result = await userCreateSecurityCodeUseCase.execute({
-      email: new Email('admin@admin.com'),
-      type: 'email_verification',
-    });
-    expect(result?.code).toBeInstanceOf(Code);
-    expect(result?.user).toBeInstanceOf(User);
-  });
+  const codeHasher = ServiceFactory.getCodeHasher();
 
-  it('should return null without creating a code when the email does not exist', async () => {
+  const build = () => {
     const userRepository = new UserRepositoryFake();
     const codeRepository = new CodeRepositoryFake();
-    const userCreateSecurityCodeUseCase = new UserCreateSecurityCodeUseCase(
+    const useCase = new UserCreateSecurityCodeUseCase(
       userRepository,
       codeRepository,
       ServiceFactory.getRancomCode(),
+      codeHasher,
     );
+    return { userRepository, codeRepository, useCase };
+  };
+
+  it('should return the plain code and store only its hash', async () => {
+    const { codeRepository, useCase } = build();
+    const result = await useCase.execute({
+      email: new Email('admin@admin.com'),
+      type: 'email_verification',
+    });
+
+    expect(result?.user).toBeInstanceOf(User);
+    expect(result?.code).toMatch(/^[A-Z0-9]{6}$/);
+
+    const stored = await codeRepository.findByUserId(result!.user.id);
+    expect(stored?.code).not.toBe(result!.code);
+    expect(stored?.code).toBe(codeHasher.hash(result!.code));
+    expect(stored?.compare(codeHasher.hash(result!.code))).toBe(true);
+  });
+
+  it('should return null without creating a code when the email does not exist', async () => {
+    const { codeRepository, useCase } = build();
     let created = false;
     codeRepository.create = async () => {
       created = true;
       throw new Error('should not be called');
     };
-    const result = await userCreateSecurityCodeUseCase.execute({
+    const result = await useCase.execute({
       email: new Email('naoexiste@mail.com'),
       type: 'password_reset',
     });

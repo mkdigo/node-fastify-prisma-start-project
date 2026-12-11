@@ -1,5 +1,5 @@
 import { IRandomCode } from '#domain/services/IRandomCode.js';
-import { randomInt, randomBytes } from 'crypto';
+import { randomInt } from 'crypto';
 
 export class RandomCode implements IRandomCode {
   public number(size: number = 6): string {
@@ -11,11 +11,8 @@ export class RandomCode implements IRandomCode {
     const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     let code = '';
 
-    const bytes = randomBytes(size);
-
     for (let i = 0; i < size; i++) {
-      const index = bytes[i] % characters.length;
-      code += characters[index];
+      code += characters[randomInt(0, characters.length)];
     }
 
     return code;

@@ -8,6 +8,8 @@ import { UserCreateSecurityCodeUseCase } from '../auth/UserCreateSecurityCodeUse
 import { SessionTokenIssuer } from '#app/services/SessionTokenIssuer.js';
 
 describe('UserEmailVerifyUseCase', () => {
+  const codeHasher = ServiceFactory.getCodeHasher();
+
   it('should be able to verify a email', async () => {
     const userRepository = new UserRepositoryFake();
     const codeRepository = new CodeRepositoryFake();
@@ -23,6 +25,7 @@ describe('UserEmailVerifyUseCase', () => {
       userRepository,
       codeRepository,
       randomCode,
+      codeHasher,
     );
     const { code } = (await userCreateSecurityCodeUseCase.execute({
       email: user.email,
@@ -32,11 +35,12 @@ describe('UserEmailVerifyUseCase', () => {
       userRepository,
       codeRepository,
       new SessionTokenIssuer(tokenManager, tokenRepository),
+      codeHasher,
     );
     expect(user.email_verified_at).toBe(null);
     const { token, refreshToken } = await userEmailVerifyUseCase.execute({
       email: user.email,
-      code: code.code,
+      code,
     });
     const updatedUser = await userRepository.findByUsername('user');
     expect(updatedUser?.email_verified_at).not.toBeNull();
@@ -51,7 +55,7 @@ describe('UserEmailVerifyUseCase', () => {
     const tokenManager = new JWTTokenManager();
     const user = await userRepository.findByUsername('user');
     await codeRepository.create({
-      code: 'ABCDEF',
+      code: codeHasher.hash('ABCDEF'),
       type: 'email_verification',
       user_id: user!.id,
     });
@@ -59,6 +63,7 @@ describe('UserEmailVerifyUseCase', () => {
       userRepository,
       codeRepository,
       new SessionTokenIssuer(tokenManager, tokenRepository),
+      codeHasher,
     );
 
     const results = await Promise.allSettled(
