@@ -4,6 +4,7 @@ import {
   TEnvValidatorOutput,
 } from '#domain/validator/IEnvFileValidator.js';
 import { Validator } from './Validator.js';
+import { DatabaseUrl } from '#infra/database/DatabaseUrl.js';
 
 export class EnvFileValidator extends Validator implements IEnvFileValidator {
   public execute(input: any): TEnvValidatorOutput {
@@ -46,16 +47,21 @@ export class EnvFileValidator extends Validator implements IEnvFileValidator {
       MAIL_PASS: this.z.string().trim().min(3),
       MAIL_TLS: this.z.boolean(),
       MAIL_FROM: this.z.string().trim().min(3),
-      DATABASE_URL: this.z
-        .string()
-        .trim()
-        .regex(/^postgresql:\/\/\w+:\w+@\w+:\d+\/\w+/),
+      POSTGRES_USER: this.z.string().trim().min(1),
+      POSTGRES_PASSWORD: this.z.string().min(1),
+      POSTGRES_HOST: this.z.string().trim().min(1),
+      POSTGRES_PORT: this.z.coerce.number().int().min(1).max(65535),
+      POSTGRES_DB: this.z.string().trim().min(1),
+      POSTGRES_SSLMODE: this.z
+        .literal(['', 'disable', 'allow', 'prefer', 'require', 'verify-ca', 'verify-full'])
+        .optional()
+        .transform((value) => value || false),
     });
 
     const result = schema.safeParse(input);
 
     if (!result.success) throw this.parseError(result.error, 500);
 
-    return result.data;
+    return { ...result.data, DATABASE_URL: DatabaseUrl.build(result.data) };
   }
 }

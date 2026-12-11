@@ -22,7 +22,12 @@ const MAIL_PASS = process.env.MAIL_PASS;
 const MAIL_TLS = process.env.MAIL_TLS === 'true' ? true : false;
 const MAIL_FROM = process.env.MAIL_FROM;
 
-const DATABASE_URL = process.env.DATABASE_URL;
+const POSTGRES_USER = process.env.POSTGRES_USER;
+const POSTGRES_PASSWORD = process.env.POSTGRES_PASSWORD;
+const POSTGRES_HOST = process.env.POSTGRES_HOST;
+const POSTGRES_PORT = process.env.POSTGRES_PORT;
+const POSTGRES_DB = process.env.POSTGRES_DB;
+const POSTGRES_SSLMODE = process.env.POSTGRES_SSLMODE;
 
 const data = {
   NODE_ENV,
@@ -41,7 +46,12 @@ const data = {
   MAIL_PASS,
   MAIL_TLS,
   MAIL_FROM,
-  DATABASE_URL,
+  POSTGRES_USER,
+  POSTGRES_PASSWORD,
+  POSTGRES_HOST,
+  POSTGRES_PORT,
+  POSTGRES_DB,
+  POSTGRES_SSLMODE,
 };
 
 const envFileValidator = ValidatorFactory.getEnvFileValidator();

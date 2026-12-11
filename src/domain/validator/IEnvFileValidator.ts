@@ -17,6 +17,13 @@ export type TEnvValidatorOutput = {
   MAIL_PASS: string;
   MAIL_TLS: boolean;
   MAIL_FROM: string;
+  POSTGRES_USER: string;
+  POSTGRES_PASSWORD: string;
+  POSTGRES_HOST: string;
+  POSTGRES_PORT: number;
+  POSTGRES_DB: string;
+  POSTGRES_SSLMODE: string | false;
+  /** Montado a partir das variáveis POSTGRES_*. */
   DATABASE_URL: string;
 };
 

@@ -1,5 +1,7 @@
+/// <reference types="node" />
 import 'dotenv/config';
-import { defineConfig, env } from 'prisma/config';
+import { defineConfig } from 'prisma/config';
+import { DatabaseUrl } from './src/infra/database/DatabaseUrl.js';
 
 export default defineConfig({
   schema: 'src/infra/database/prisma/schema.prisma',
@@ -7,6 +9,6 @@ export default defineConfig({
     path: 'src/infra/database/prisma/migrations',
   },
   datasource: {
-    url: env('DATABASE_URL'),
+    url: DatabaseUrl.build(process.env),
   },
 });

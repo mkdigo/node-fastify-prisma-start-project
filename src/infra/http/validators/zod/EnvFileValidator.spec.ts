@@ -17,8 +17,40 @@ describe('EnvFileValidator', () => {
     MAIL_PASS: 'pass',
     MAIL_TLS: false,
     MAIL_FROM: 'no-reply@example.com',
-    DATABASE_URL: 'postgresql://admin:admin@localhost:5432/accounting',
+    POSTGRES_USER: 'admin',
+    POSTGRES_PASSWORD: 'admin',
+    POSTGRES_HOST: 'localhost',
+    POSTGRES_PORT: '5432',
+    POSTGRES_DB: 'accounting',
   };
+
+  it('should build DATABASE_URL from the POSTGRES_* variables', () => {
+    const env = new EnvFileValidator().execute({
+      ...validEnv,
+      POSTGRES_PASSWORD: 'p@ss/word',
+      POSTGRES_SSLMODE: 'require',
+    });
+    expect(env.DATABASE_URL).toBe(
+      'postgresql://admin:p%40ss%2Fword@localhost:5432/accounting?sslmode=require',
+    );
+    expect(env.POSTGRES_PORT).toBe(5432);
+  });
+
+  it.each([
+    ['POSTGRES_PORT', 'abc'],
+    ['POSTGRES_PORT', '70000'],
+    ['POSTGRES_SSLMODE', 'yes'],
+    ['POSTGRES_HOST', ''],
+    ['POSTGRES_PASSWORD', ''],
+  ])('should reject %s = "%s"', (key, value) => {
+    expect(() =>
+      new EnvFileValidator().execute({ ...validEnv, [key]: value }),
+    ).toThrow(
+      expect.objectContaining({
+        errors: expect.objectContaining({ [key]: expect.any(Array) }),
+      }),
+    );
+  });
 
   it('should accept secrets with 32 characters or more', () => {
     expect(() => new EnvFileValidator().execute(validEnv)).not.toThrow();

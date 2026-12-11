@@ -6,9 +6,9 @@ COPY . .
 
 RUN npm ci
 
-# Injeta uma URL fictícia apenas para o Prisma passar na validação de build
-ENV DATABASE_URL="postgresql://admin:admin@db:5432/accounting"
-RUN npx prisma generate
+# Valores fictícios só para o prisma.config.ts montar a URL no build
+RUN POSTGRES_USER=build POSTGRES_PASSWORD=build POSTGRES_HOST=db \
+    POSTGRES_PORT=5432 POSTGRES_DB=build npx prisma generate
 RUN npm run build
 
 # Estágio 2: Imagem Final de Produção
@@ -23,6 +23,7 @@ RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/prisma.config.ts .
 COPY --from=builder /app/src/infra/database/prisma ./src/infra/database/prisma
+COPY --from=builder /app/src/infra/database/DatabaseUrl.ts ./src/infra/database/DatabaseUrl.ts
 
 # O Logger grava em /app/logs; o resto da aplicação fica somente leitura
 # para o usuário que roda o processo.

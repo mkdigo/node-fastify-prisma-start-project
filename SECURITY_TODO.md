@@ -81,8 +81,8 @@ Marque com `[x]` quando o item estiver concluído e anote o commit.
 - [x] **17. SMTP** (`Nodemailer.ts`)
   Adicionar `requireTLS: true`.
 
-- [ ] **18. Validação do `DATABASE_URL`** (`EnvFileValidator.ts`)
-  A regex `\w+:\w+` não aceita senhas com caracteres especiais. Validar com `z.url()`.
+- [x] **18. Validação do `DATABASE_URL`** (`EnvFileValidator.ts`)
+  A regex `\w+:\w+` não aceita senhas com caracteres especiais. Validar com `z.url()`. Resolvido montando a URL a partir das variáveis `POSTGRES_*`.
 
 - [ ] **19. Limpeza da tabela `tokens`** (`TokenRepositoryPrisma.ts`)
   A tabela nunca é limpa. Guardar `expires_at` e apagar periodicamente os tokens expirados.

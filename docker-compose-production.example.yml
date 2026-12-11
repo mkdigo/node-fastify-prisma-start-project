@@ -1,8 +1,7 @@
 # Exemplo de ambiente de produção.
 #
 # - O banco não publica nenhuma porta no host: o app o acessa pela rede
-#   interna do Docker, usando o host "db" no DATABASE_URL
-#   (ex.: postgresql://<usuario>:<senha>@db:5432/<banco>).
+#   interna do Docker: defina POSTGRES_HOST=db e POSTGRES_PORT=5432 no .env.
 # - As credenciais do banco vêm do .env e são obrigatórias: o compose se
 #   recusa a subir se POSTGRES_USER, POSTGRES_PASSWORD ou POSTGRES_DB não
 #   estiverem definidos.
