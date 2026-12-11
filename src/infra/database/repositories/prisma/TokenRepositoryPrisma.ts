@@ -61,4 +61,13 @@ export class TokenRepositoryPrisma extends Prisma implements ITokenRepository {
       },
     });
   }
+
+  async deleteExpired(): Promise<number> {
+    const { count } = await this.prisma.token.deleteMany({
+      where: {
+        expires_at: { lt: new Date() },
+      },
+    });
+    return count;
+  }
 }

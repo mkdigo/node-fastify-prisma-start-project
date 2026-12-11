@@ -27,15 +27,14 @@ export class JWTTokenManager implements ITokenManager {
   ): TTokenCreateOutput {
     const id = randomUUID();
     const expiresIn = options?.expiresIn || env.JWT_EXPIRES_IN;
-    return {
-      id,
-      content: jwt.sign({ ...payload, id }, this.secret, {
-        algorithm: this.algorithm,
-        issuer: this.issuer,
-        audience: this.audience,
-        expiresIn,
-      }),
-    };
+    const content = jwt.sign({ ...payload, id }, this.secret, {
+      algorithm: this.algorithm,
+      issuer: this.issuer,
+      audience: this.audience,
+      expiresIn,
+    });
+    const { exp } = jwt.decode(content) as { exp: number };
+    return { id, content, expiresAt: new Date(exp * 1000) };
   }
 
   public verify(token: string): TDecoded {

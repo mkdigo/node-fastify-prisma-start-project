@@ -41,11 +41,13 @@ export class SessionTokenIssuer {
       id: token.id,
       user_id: userId,
       session_id: sessionId,
+      expires_at: token.expiresAt,
     });
     await this.tokenRepository.create({
       id: refreshToken.id,
       user_id: userId,
       session_id: sessionId,
+      expires_at: refreshToken.expiresAt,
     });
 
     return { token, refreshToken };

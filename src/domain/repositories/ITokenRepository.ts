@@ -4,6 +4,7 @@ export type TTokenCreateInput = {
   id: string;
   user_id: string;
   session_id: string;
+  expires_at: Date;
 };
 
 export interface ITokenRepository {
@@ -17,4 +18,6 @@ export interface ITokenRepository {
   /** Bane todos os tokens (access e refresh) de uma sessão. */
   banSession(sessionId: string): Promise<void>;
   banAll(userId: string): Promise<void>;
+  /** Apaga os tokens expirados e retorna quantos foram apagados. */
+  deleteExpired(): Promise<number>;
 }

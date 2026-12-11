@@ -18,6 +18,16 @@ describe('JWTToken', () => {
     expect(decoded).toMatchObject(payload);
   });
 
+  it('should return expiresAt matching the token exp', () => {
+    const jwtToken = new JWTTokenManager();
+    const token = jwtToken.create(
+      { userId: randomUUID(), sessionId: randomUUID(), type: 'refresh' },
+      { expiresIn: '7days' },
+    );
+    const decoded = jwtToken.verify(token.content);
+    expect(token.expiresAt.getTime()).toBe(decoded.exp * 1000);
+  });
+
   it('should not expose the library error message for an invalid token', () => {
     const jwtToken = new JWTTokenManager();
     const token = jwtToken.create({

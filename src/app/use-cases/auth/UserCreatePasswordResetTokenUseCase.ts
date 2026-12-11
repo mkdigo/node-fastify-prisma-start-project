@@ -65,6 +65,7 @@ export class UserCreatePasswordResetTokenUseCase {
       id: token.id,
       user_id: foundUser.id,
       session_id: sessionId,
+      expires_at: token.expiresAt,
     });
 
     return { token: token.content };

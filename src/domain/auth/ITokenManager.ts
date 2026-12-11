@@ -27,6 +27,7 @@ export type TTokenCreateOptions = {
 export type TTokenCreateOutput = {
   id: string;
   content: string;
+  expiresAt: Date;
 };
 
 export interface ITokenManager {

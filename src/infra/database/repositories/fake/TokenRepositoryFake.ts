@@ -34,6 +34,13 @@ export class TokenRepositoryFake implements ITokenRepository {
     this.banWhere((token) => token.user_id === userId);
   }
 
+  async deleteExpired(): Promise<number> {
+    const now = Date.now();
+    const total = this.tokens.length;
+    this.tokens = this.tokens.filter((token) => token.expires_at.getTime() >= now);
+    return total - this.tokens.length;
+  }
+
   private banWhere(predicate: (token: Token) => boolean): void {
     this.tokens = this.tokens.map((token) =>
       predicate(token) ? new Token({ ...token, is_banned: true }) : token,
