@@ -1,0 +1,88 @@
+# Correções de segurança: próximos passos
+
+Lista gerada pela auditoria de segurança de 11/12/2026.
+
+Como trabalhamos: um item por vez. Para cada item, apresentar o plano, aplicar as alterações, revisar e fazer um commit separado. Não fazer refactors fora do escopo do item.
+
+Marque com `[x]` quando o item estiver concluído e anote o commit.
+
+---
+
+## 🔴 Crítico
+
+- [x] **1. Refresh token revogado continua válido** (commit `513b1d1`)
+  O cookie guardava `{id, content}`, os dois controlados pelo cliente. Agora o cookie guarda só o JWT, o `id` vem do JWT verificado e o token é consumido de forma atômica, com detecção de reuso.
+
+## 🟠 Alto
+
+- [x] **2. Access token e refresh token são intercambiáveis** (commit `d6d8558`)
+  Os dois tokens agora têm tipos separados e ficam vinculados à sessão. O logout revoga a sessão atual.
+
+- [x] **3. Sem rate limiting, e o limite de 5 tentativas pode ser burlado** (commit `b5fbbb5`)
+  Adicionado o `@fastify/rate-limit` (limite global mais limites por rota) e o incremento atômico de `attempts` antes da comparação.
+
+- [ ] **4. Banco exposto com credenciais padrão**
+  - `docker-compose.yml` (dev): Postgres e pgAdmin escutando só em `127.0.0.1`. Credenciais via variável de ambiente, com `admin` como padrão no dev (`${POSTGRES_PASSWORD:-admin}`).
+  - `docker-compose-production.example.yml`:
+    - remover `ports` do `db`, para que o banco só seja acessado pela rede interna do Docker;
+    - tornar a senha obrigatória, sem valor padrão (`${POSTGRES_PASSWORD:?...}`);
+    - corrigir o caminho do Dockerfile (`./.docker.prod/node/Dockerfile` não existe; o certo é `./.docker/node/Dockerfile`);
+    - app escutando só em `127.0.0.1:3002`, atrás de proxy reverso (cenário do `APP_TRUST_PROXY`).
+  - `.env.example`: adicionar `POSTGRES_USER`, `POSTGRES_PASSWORD` e `POSTGRES_DB`. Documentar que em produção o `DATABASE_URL` usa o host `db` e que a senha deve ser alfanumérica, como a de `openssl rand -hex 32` (ver item 18).
+  - Validar com `docker compose config`.
+
+- [ ] **5. Dependências vulneráveis**
+  `npm audit --omit=dev` encontrou 20 vulnerabilidades (1 crítica, 12 altas): fastify, zod, nodemailer, prisma, @fastify/swagger-ui e cross-spawn (indireta).
+  Correção: `npm audit fix`, rodar `npm test` e colocar `npm audit` no CI.
+
+## 🟡 Médio
+
+- [ ] **6. Mensagens de erro internas vão para o cliente**
+  - `HttpServer.ts`: o erro 500 devolve `error.message`, que pode conter detalhes do Prisma ou do `JSON.parse`.
+  - `VerificationCodeMail.ts` repassa o erro do SMTP.
+  - `JWTTokenManager.ts` devolve "invalid signature" ou "jwt expired".
+  Correção: no 500, responder sempre `{ message: 'Internal server error.' }` e manter os detalhes só no log.
+
+- [ ] **7. Dá para descobrir quais usuários existem**
+  - `UserCreateSecurityCodeUseCase.ts` responde 404 "Email not found" em `/codes/*`.
+  - No login, quando o usuário não existe, o `bcrypt.compare` falha imediatamente. A diferença de tempo revela quais usernames existem.
+  Correção: sempre responder `200 { success: true }` nos endpoints de código e só enviar o e-mail se o usuário existir. No login, comparar com um hash fictício quando o usuário não existir.
+
+- [ ] **8. Promises sem `await` podem derrubar o servidor**
+  `UserCreatePasswordResetTokenUseCase.ts`: `codeRepository.deleteAll` e `tokenRepository.create` rodam sem `await`. Se o banco falhar, a rejeição não tratada encerra o processo. Também há uma corrida: o token volta ao cliente antes de ser gravado no banco.
+  Correção: colocar `await` nas duas chamadas.
+
+- [x] **9. Cookie não validado no logout e no refresh** (resolvido junto com os itens 1 e 2)
+  O cookie agora guarda só o JWT, e o logout revoga a sessão do usuário autenticado (`banSession`), sem usar um id vindo do cliente.
+
+## 🔵 Baixo / boas práticas
+
+- [ ] **10. JWT** (`JWTTokenManager.ts`, `EnvFileValidator.ts`)
+  Passar `algorithms: ['HS256']` no `verify`, definir `issuer`/`audience` e exigir `JWT_SECRET` com 32 ou mais caracteres (hoje aceita 8).
+
+- [ ] **11. Códigos de verificação** (`Code.ts`, `RandomCode.ts`)
+  A comparação usa `RegExp` e não tem tempo constante: usar `crypto.timingSafeEqual` após `toUpperCase()`. Gerar os caracteres com `randomInt(0, 36)`, porque o método atual tem viés de módulo (256 % 36). Guardar o código como hash (SHA-256) no banco.
+
+- [ ] **12. Tamanho e normalização das entradas** (`UserSchemas.ts`, `AuthenticationSchemas.ts`)
+  Nenhuma string tem `.max()`. Limitar a senha a 72 bytes, porque o bcrypt ignora o que passa disso. Normalizar o e-mail com `trim().toLowerCase()`.
+
+- [ ] **13. Logs** (`Logger.ts`, `HttpServer.ts`)
+  Todo erro, inclusive 400 e 401, vira uma linha em disco, sem rotação, e um atacante pode lotar o disco. Logar 4xx com nível menor ou amostrado e rotacionar os arquivos. Lembrar que IP é dado pessoal (LGPD).
+
+- [ ] **14. Headers de segurança e Swagger** (`HttpServer.ts`)
+  Registrar o `@fastify/helmet`. Ativar o Swagger só quando `NODE_ENV === 'development'`.
+
+- [ ] **15. Rotas de logout** (`PrivateRoutes.ts`, `RefreshTokenCookie.ts`)
+  `logout` e `logout-all-devices` usam GET: trocar para POST. Restringir o cookie do refresh com `path: '/tokens'`.
+
+- [ ] **16. Dockerfile** (`.docker/node/Dockerfile`)
+  A imagem roda como root: adicionar `USER node`. Usar `npm ci --omit=dev` em vez de `npm install`.
+
+- [ ] **17. SMTP** (`Nodemailer.ts`)
+  Adicionar `requireTLS: true`.
+
+- [ ] **18. Validação do `DATABASE_URL`** (`EnvFileValidator.ts`)
+  A regex `\w+:\w+` não aceita senhas com caracteres especiais. Validar com `z.url()`.
+
+- [ ] **19. Limpeza da tabela `tokens`** (`TokenRepositoryPrisma.ts`)
+  A tabela nunca é limpa. Guardar `expires_at` e apagar periodicamente os tokens expirados.
