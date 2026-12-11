@@ -1,5 +1,4 @@
 import { StringValue } from 'ms';
-import { Exception } from './Exception.js';
 import { ValidatorFactory } from './infra/factories/ValidatorFactory.js';
 
 const NODE_ENV = process.env.NODE_ENV;
@@ -11,9 +10,10 @@ const APP_TRUST_PROXY = process.env.APP_TRUST_PROXY;
 const LOGGER = process.env.LOGGER === 'true' ? true : false;
 const APP_SECRET = process.env.APP_SECRET;
 const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET) throw new Exception({ message: 'JWT_SECRET undefined!' });
 const JWT_EXPIRES_IN: StringValue =
   (process.env.JWT_EXPIRES_IN as StringValue) || '1h';
+const JWT_ISSUER = process.env.JWT_ISSUER;
+const JWT_AUDIENCE = process.env.JWT_AUDIENCE;
 
 const MAIL_HOST = process.env.MAIL_HOST;
 const MAIL_PORT = process.env.MAIL_PORT;
@@ -33,6 +33,8 @@ const data = {
   APP_SECRET,
   JWT_SECRET,
   JWT_EXPIRES_IN,
+  JWT_ISSUER,
+  JWT_AUDIENCE,
   MAIL_HOST,
   MAIL_PORT,
   MAIL_USER,

@@ -70,6 +70,8 @@ npm run app:secret
 npm run jwt:secret
 ```
 
+O script também preenche `JWT_ISSUER` e `JWT_AUDIENCE` com o nome do projeto, se estiverem vazios. Em um projeto criado a partir desta base, use valores próprios, de preferência diferentes por ambiente (ex.: `minha-api` / `minha-api:production`).
+
 6 - Suba o ambiente com o Docker:
 
 ```bash

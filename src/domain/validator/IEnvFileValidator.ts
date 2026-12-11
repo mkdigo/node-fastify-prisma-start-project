@@ -9,6 +9,8 @@ export type TEnvValidatorOutput = {
   APP_SECRET: string;
   JWT_SECRET: string;
   JWT_EXPIRES_IN: StringValue;
+  JWT_ISSUER: string;
+  JWT_AUDIENCE: string;
   MAIL_HOST: string;
   MAIL_PORT: number;
   MAIL_USER: string;

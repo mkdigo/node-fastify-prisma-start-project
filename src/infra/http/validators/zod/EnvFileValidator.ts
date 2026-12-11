@@ -11,7 +11,8 @@ export class EnvFileValidator extends Validator implements IEnvFileValidator {
       NODE_ENV: this.z.literal(['development', 'production', 'test']),
       APP_PORT: this.z.number().gte(1),
       LOGGER: this.z.boolean(),
-      APP_SECRET: this.z.string().trim().min(8),
+      // Gerado por npm run app:secret (128 caracteres).
+      APP_SECRET: this.z.string().trim().min(32),
       APP_CORS_ORIGIN: this.z.string().trim().min(1),
       // Lista de IPs/CIDRs confiáveis, separados por vírgula, ou nomes
       // predefinidos do Fastify (ex.: "loopback").
@@ -30,12 +31,15 @@ export class EnvFileValidator extends Validator implements IEnvFileValidator {
           if (!value || value === 'false') return false;
           return value;
         }),
-      JWT_SECRET: this.z.string().trim().min(8),
+      // Gerado por npm run jwt:secret (128 caracteres).
+      JWT_SECRET: this.z.string().trim().min(32),
       JWT_EXPIRES_IN: this.z
         .string()
         .trim()
         .min(2)
         .transform((value) => value as StringValue),
+      JWT_ISSUER: this.z.string().trim().min(1),
+      JWT_AUDIENCE: this.z.string().trim().min(1),
       MAIL_HOST: this.z.string().trim().min(3),
       MAIL_PORT: this.z.coerce.number().gte(1),
       MAIL_USER: this.z.string().trim().min(3),

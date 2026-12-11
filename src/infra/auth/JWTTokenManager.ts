@@ -1,4 +1,4 @@
-import jwt, { Secret } from 'jsonwebtoken';
+import jwt, { Algorithm, Secret } from 'jsonwebtoken';
 import { randomUUID } from 'crypto';
 import {
   ITokenManager,
@@ -11,10 +11,15 @@ import { env } from '#/env.js';
 import { Exception } from '#/Exception.js';
 
 export class JWTTokenManager implements ITokenManager {
+  private readonly algorithm: Algorithm = 'HS256';
+  private readonly issuer: string;
+  private readonly audience: string;
   private secret: Secret;
 
   constructor() {
     this.secret = env.JWT_SECRET;
+    this.issuer = env.JWT_ISSUER;
+    this.audience = env.JWT_AUDIENCE;
   }
   public create(
     payload: TPayload,
@@ -24,13 +29,22 @@ export class JWTTokenManager implements ITokenManager {
     const expiresIn = options?.expiresIn || env.JWT_EXPIRES_IN;
     return {
       id,
-      content: jwt.sign({ ...payload, id }, this.secret, { expiresIn }),
+      content: jwt.sign({ ...payload, id }, this.secret, {
+        algorithm: this.algorithm,
+        issuer: this.issuer,
+        audience: this.audience,
+        expiresIn,
+      }),
     };
   }
 
   public verify(token: string): TDecoded {
     try {
-      return jwt.verify(token, this.secret) as TDecoded;
+      return jwt.verify(token, this.secret, {
+        algorithms: [this.algorithm],
+        issuer: this.issuer,
+        audience: this.audience,
+      }) as TDecoded;
     } catch (error: any) {
       // A mensagem da biblioteca ("invalid signature", "jwt malformed" etc.)
       // não vai para o cliente. Só o token expirado é diferenciado, porque

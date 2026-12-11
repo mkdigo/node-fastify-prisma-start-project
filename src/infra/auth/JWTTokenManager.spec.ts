@@ -1,4 +1,6 @@
 import { randomUUID } from 'crypto';
+import jwt from 'jsonwebtoken';
+import { env } from '#/env.js';
 import { JWTTokenManager } from './JWTTokenManager.js';
 import { TPayload } from '#domain/auth/ITokenManager.js';
 
@@ -30,6 +32,40 @@ describe('JWTToken', () => {
         expect.objectContaining({ code: 401, message: 'Invalid token' }),
       );
     }
+  });
+
+  describe('should reject a token signed with the right secret but', () => {
+    const payload = {
+      userId: randomUUID(),
+      sessionId: randomUUID(),
+      type: 'access',
+      id: randomUUID(),
+    };
+    const valid = {
+      issuer: env.JWT_ISSUER,
+      audience: env.JWT_AUDIENCE,
+    };
+    const cases: [string, jwt.SignOptions][] = [
+      ['another algorithm (HS512)', { ...valid, algorithm: 'HS512' }],
+      ['another issuer', { ...valid, issuer: 'another-system' }],
+      ['another audience', { ...valid, audience: 'another-api' }],
+      ['no issuer and audience', {}],
+    ];
+
+    it.each(cases)('%s', (_, options) => {
+      const token = jwt.sign(payload, env.JWT_SECRET, options);
+      expect(() => new JWTTokenManager().verify(token)).toThrow(
+        expect.objectContaining({ code: 401, message: 'Invalid token' }),
+      );
+    });
+
+    it('accepts it with the expected algorithm, issuer and audience', () => {
+      const token = jwt.sign(payload, env.JWT_SECRET, {
+        ...valid,
+        algorithm: 'HS256',
+      });
+      expect(new JWTTokenManager().verify(token)).toMatchObject(payload);
+    });
   });
 
   it('should report an expired token as "Token expired"', () => {

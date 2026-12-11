@@ -48,7 +48,7 @@ Marque com `[x]` quando o item estiver concluído e anote o commit.
   - No login, quando o usuário não existe, o `bcrypt.compare` falha imediatamente. A diferença de tempo revela quais usernames existem.
   Correção: sempre responder `200 { success: true }` nos endpoints de código e só enviar o e-mail se o usuário existir. No login, comparar com um hash fictício quando o usuário não existir.
 
-- [x] **8. Promises sem `await` podem derrubar o servidor**
+- [x] **8. Promises sem `await` podem derrubar o servidor** (commit `227273b`)
   `UserCreatePasswordResetTokenUseCase.ts`: `codeRepository.deleteAll` e `tokenRepository.create` rodam sem `await`. Se o banco falhar, a rejeição não tratada encerra o processo. Também há uma corrida: o token volta ao cliente antes de ser gravado no banco.
   Correção: colocar `await` nas duas chamadas.
 
@@ -57,7 +57,7 @@ Marque com `[x]` quando o item estiver concluído e anote o commit.
 
 ## 🔵 Baixo / boas práticas
 
-- [ ] **10. JWT** (`JWTTokenManager.ts`, `EnvFileValidator.ts`)
+- [x] **10. JWT** (`JWTTokenManager.ts`, `EnvFileValidator.ts`)
   Passar `algorithms: ['HS256']` no `verify`, definir `issuer`/`audience` e exigir `JWT_SECRET` com 32 ou mais caracteres (hoje aceita 8).
 
 - [ ] **11. Códigos de verificação** (`Code.ts`, `RandomCode.ts`)
