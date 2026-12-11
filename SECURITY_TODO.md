@@ -75,7 +75,7 @@ Marque com `[x]` quando o item estiver concluído e anote o commit.
 - [x] **15. Rotas de logout** (`PrivateRoutes.ts`, `RefreshTokenCookie.ts`)
   `logout` e `logout-all-devices` usam GET: trocar para POST. Restringir o cookie do refresh com `path: '/tokens'`.
 
-- [ ] **16. Dockerfile** (`.docker/node/Dockerfile`)
+- [x] **16. Dockerfile** (`.docker/node/Dockerfile`)
   A imagem roda como root: adicionar `USER node`. Usar `npm ci --omit=dev` em vez de `npm install`.
 
 - [ ] **17. SMTP** (`Nodemailer.ts`)
