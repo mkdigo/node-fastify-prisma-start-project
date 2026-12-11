@@ -8,7 +8,8 @@
 #   estiverem definidos.
 # - O app escuta só em 127.0.0.1, pressupondo um proxy reverso (nginx etc.)
 #   no host, que recebe o tráfego externo e faz o HTTPS. Nesse caso, defina
-#   APP_TRUST_PROXY no .env.
+#   APP_TRUST_PROXY no .env com o IP/CIDR pelo qual o proxy chega ao
+#   container: a rede do Docker (ex.: 172.16.0.0/12), e não "loopback".
 services:
   app:
     build:

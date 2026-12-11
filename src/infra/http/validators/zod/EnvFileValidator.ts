@@ -13,19 +13,21 @@ export class EnvFileValidator extends Validator implements IEnvFileValidator {
       LOGGER: this.z.boolean(),
       APP_SECRET: this.z.string().trim().min(8),
       APP_CORS_ORIGIN: this.z.string().trim().min(1),
-      // Número de proxies à frente da API ou lista de IPs/CIDRs confiáveis.
-      // "true" não é aceito: permitiria falsificar o IP via X-Forwarded-For.
+      // Lista de IPs/CIDRs confiáveis, separados por vírgula, ou nomes
+      // predefinidos do Fastify (ex.: "loopback").
+      // Não são aceitos "true" nem número de proxies: os dois permitiriam
+      // que um cliente falsificasse o IP via X-Forwarded-For (o Fastify
+      // desativou a contagem de proxies a partir da 5.12.9).
       APP_TRUST_PROXY: this.z
         .string()
         .trim()
         .optional()
-        .refine((value) => value !== 'true', {
+        .refine((value) => value !== 'true' && !/^\d+$/.test(value ?? ''), {
           message:
-            'Use the number of proxies or a list of trusted IPs instead of "true".',
+            'Use a list of trusted IPs/CIDRs (e.g. "loopback" or "10.0.0.0/8") instead of "true" or a number of proxies.',
         })
         .transform((value) => {
           if (!value || value === 'false') return false;
-          if (/^\d+$/.test(value)) return Number(value);
           return value;
         }),
       JWT_SECRET: this.z.string().trim().min(8),

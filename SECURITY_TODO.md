@@ -21,7 +21,7 @@ Marque com `[x]` quando o item estiver concluído e anote o commit.
 - [x] **3. Sem rate limiting, e o limite de 5 tentativas pode ser burlado** (commit `b5fbbb5`)
   Adicionado o `@fastify/rate-limit` (limite global mais limites por rota) e o incremento atômico de `attempts` antes da comparação.
 
-- [x] **4. Banco exposto com credenciais padrão**
+- [x] **4. Banco exposto com credenciais padrão** (commit `536694e`)
   - `docker-compose.yml` (dev): Postgres e pgAdmin escutando só em `127.0.0.1`. Credenciais via variável de ambiente, com `admin` como padrão no dev (`${POSTGRES_PASSWORD:-admin}`).
   - `docker-compose-production.example.yml`:
     - remover `ports` do `db`, para que o banco só seja acessado pela rede interna do Docker;
@@ -31,7 +31,7 @@ Marque com `[x]` quando o item estiver concluído e anote o commit.
   - `.env.example`: adicionar `POSTGRES_USER`, `POSTGRES_PASSWORD` e `POSTGRES_DB`. Documentar que em produção o `DATABASE_URL` usa o host `db` e que a senha deve ser alfanumérica, como a de `openssl rand -hex 32` (ver item 18).
   - Validar com `docker compose config`.
 
-- [ ] **5. Dependências vulneráveis**
+- [x] **5. Dependências vulneráveis**
   `npm audit --omit=dev` encontrou 20 vulnerabilidades (1 crítica, 12 altas): fastify, zod, nodemailer, prisma, @fastify/swagger-ui e cross-spawn (indireta).
   Correção: `npm audit fix`, rodar `npm test` e colocar `npm audit` no CI.
 
