@@ -58,8 +58,8 @@ export class UserCreatePasswordResetTokenUseCase {
       },
     );
 
-    this.codeRepository.deleteAll(foundUser.id);
-    this.tokenRepository.create({
+    await this.codeRepository.deleteAll(foundUser.id);
+    await this.tokenRepository.create({
       id: token.id,
       user_id: foundUser.id,
       session_id: sessionId,

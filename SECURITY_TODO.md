@@ -43,12 +43,12 @@ Marque com `[x]` quando o item estiver concluído e anote o commit.
   - `JWTTokenManager.ts` devolve "invalid signature" ou "jwt expired".
   Correção: no 500, responder sempre `{ message: 'Internal server error.' }` e manter os detalhes só no log.
 
-- [x] **7. Dá para descobrir quais usuários existem**
+- [x] **7. Dá para descobrir quais usuários existem** (commit `bf8daae`)
   - `UserCreateSecurityCodeUseCase.ts` responde 404 "Email not found" em `/codes/*`.
   - No login, quando o usuário não existe, o `bcrypt.compare` falha imediatamente. A diferença de tempo revela quais usernames existem.
   Correção: sempre responder `200 { success: true }` nos endpoints de código e só enviar o e-mail se o usuário existir. No login, comparar com um hash fictício quando o usuário não existir.
 
-- [ ] **8. Promises sem `await` podem derrubar o servidor**
+- [x] **8. Promises sem `await` podem derrubar o servidor**
   `UserCreatePasswordResetTokenUseCase.ts`: `codeRepository.deleteAll` e `tokenRepository.create` rodam sem `await`. Se o banco falhar, a rejeição não tratada encerra o processo. Também há uma corrida: o token volta ao cliente antes de ser gravado no banco.
   Correção: colocar `await` nas duas chamadas.
 

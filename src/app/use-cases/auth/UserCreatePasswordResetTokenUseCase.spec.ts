@@ -101,4 +101,57 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
       userCreatePasswordResetTokenUseCase.execute({ code: 'ABCDEF', email }),
     ).rejects.toMatchObject({ code: 401 });
   });
+
+  it('should only return the token after it is stored and the code is deleted', async () => {
+    const userRepository = new UserRepositoryFake();
+    const codeRepository = new CodeRepositoryFake();
+    const tokenRepository = new TokenRepositoryFake();
+    const tokenManager = TokenManagerFactory.get();
+    const email = new Email('admin@admin.com');
+    const user = await userRepository.findByEmail(email);
+    const code = await codeRepository.create({
+      code: 'ABCDEF',
+      type: 'password_reset',
+      user_id: user!.id,
+    });
+    const useCase = new UserCreatePasswordResetTokenUseCase(
+      userRepository,
+      codeRepository,
+      tokenRepository,
+      tokenManager,
+    );
+
+    const { token } = await useCase.execute({ code: 'ABCDEF', email });
+
+    const { id } = tokenManager.verify(token);
+    expect(await tokenRepository.findById(id)).not.toBeNull();
+    expect(await codeRepository.findById(code.id)).toBeNull();
+  });
+
+  it('should reject, instead of returning the token, when storing the token fails', async () => {
+    const userRepository = new UserRepositoryFake();
+    const codeRepository = new CodeRepositoryFake();
+    const tokenRepository = new TokenRepositoryFake();
+    const tokenManager = TokenManagerFactory.get();
+    const email = new Email('admin@admin.com');
+    const user = await userRepository.findByEmail(email);
+    await codeRepository.create({
+      code: 'ABCDEF',
+      type: 'password_reset',
+      user_id: user!.id,
+    });
+    tokenRepository.create = async () => {
+      throw new Error('database unavailable');
+    };
+    const useCase = new UserCreatePasswordResetTokenUseCase(
+      userRepository,
+      codeRepository,
+      tokenRepository,
+      tokenManager,
+    );
+
+    await expect(
+      useCase.execute({ code: 'ABCDEF', email }),
+    ).rejects.toThrow('database unavailable');
+  });
 });
