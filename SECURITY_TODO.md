@@ -78,7 +78,7 @@ Marque com `[x]` quando o item estiver concluído e anote o commit.
 - [x] **16. Dockerfile** (`.docker/node/Dockerfile`)
   A imagem roda como root: adicionar `USER node`. Usar `npm ci --omit=dev` em vez de `npm install`.
 
-- [ ] **17. SMTP** (`Nodemailer.ts`)
+- [x] **17. SMTP** (`Nodemailer.ts`)
   Adicionar `requireTLS: true`.
 
 - [ ] **18. Validação do `DATABASE_URL`** (`EnvFileValidator.ts`)

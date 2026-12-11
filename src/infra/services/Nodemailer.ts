@@ -2,6 +2,12 @@ import { env } from '#/env.js';
 import { IMail, TMailSend } from '#domain/services/IMail.js';
 import { createTransport, Transporter } from 'nodemailer';
 import SMTPTransport from 'nodemailer/lib/smtp-transport/index.js';
+import { TEnvValidatorOutput } from '#domain/validator/IEnvFileValidator.js';
+
+type TMailConfig = Pick<
+  TEnvValidatorOutput,
+  'NODE_ENV' | 'MAIL_HOST' | 'MAIL_PORT' | 'MAIL_TLS' | 'MAIL_USER' | 'MAIL_PASS'
+>;
 
 export class Nodemailer implements IMail {
   private transporter: Transporter<
@@ -10,15 +16,24 @@ export class Nodemailer implements IMail {
   >;
 
   constructor() {
-    this.transporter = createTransport({
-      host: env.MAIL_HOST,
-      port: env.MAIL_PORT,
-      secure: env.MAIL_TLS, // use STARTTLS (upgrade connection to TLS after connecting)
+    this.transporter = createTransport(Nodemailer.transportOptions(env));
+  }
+
+  public static transportOptions(config: TMailConfig): SMTPTransport.Options {
+    return {
+      host: config.MAIL_HOST,
+      port: config.MAIL_PORT,
+      // true: TLS desde a conexão (porta 465). false: STARTTLS.
+      secure: config.MAIL_TLS,
+      // Sem TLS, a senha do SMTP e os códigos trafegariam em texto puro.
+      // Liberado só em development, para servidores locais como o Mailpit.
+      requireTLS: config.NODE_ENV !== 'development',
+      tls: { minVersion: 'TLSv1.2' },
       auth: {
-        user: env.MAIL_USER,
-        pass: env.MAIL_PASS,
+        user: config.MAIL_USER,
+        pass: config.MAIL_PASS,
       },
-    });
+    };
   }
 
   public verify = async (): Promise<true> => {
