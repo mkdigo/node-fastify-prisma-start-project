@@ -66,7 +66,7 @@ Marque com `[x]` quando o item estiver concluído e anote o commit.
 - [x] **12. Tamanho e normalização das entradas** (`UserSchemas.ts`, `AuthenticationSchemas.ts`)
   Nenhuma string tem `.max()`. Limitar a senha a 72 bytes, porque o bcrypt ignora o que passa disso. Normalizar o e-mail com `trim().toLowerCase()`.
 
-- [ ] **13. Logs** (`Logger.ts`, `HttpServer.ts`)
+- [x] **13. Logs** (`Logger.ts`, `HttpServer.ts`)
   Todo erro, inclusive 400 e 401, vira uma linha em disco, sem rotação, e um atacante pode lotar o disco. Logar 4xx com nível menor ou amostrado e rotacionar os arquivos. Lembrar que IP é dado pessoal (LGPD).
 
 - [ ] **14. Headers de segurança e Swagger** (`HttpServer.ts`)

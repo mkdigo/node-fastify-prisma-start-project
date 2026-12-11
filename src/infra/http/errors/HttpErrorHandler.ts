@@ -2,27 +2,42 @@ import { Exception } from '#/Exception.js';
 import { Logger } from '#/Logger.js';
 import { TReply, TRequest } from '../HttpServer.js';
 
-type TErrorLogger = Pick<Logger, 'error'>;
+type TErrorLogger = Pick<Logger, 'error' | 'warn'>;
+
+type TResponse = {
+  statusCode: number;
+  body: { message: string; errors?: Record<string, string[]> };
+};
 
 /**
  * Converte os erros lançados durante a requisição na resposta HTTP.
  *
- * O erro completo (mensagem e stack) vai sempre para o log. Para o cliente,
- * erros 5xx e erros inesperados (banco, SMTP, bugs) recebem sempre uma
- * mensagem genérica, para não expor detalhes internos da aplicação.
+ * Erros 5xx e inesperados vão para o log como ERROR, com a stack, e o
+ * cliente recebe uma mensagem genérica. Erros 4xx vão como WARN, numa linha.
  */
 export class HttpErrorHandler {
-  private readonly internalErrorMessage = 'Internal server error.';
+  private readonly internalError: TResponse = {
+    statusCode: 500,
+    body: { message: 'Internal server error.' },
+  };
 
   constructor(private readonly logger: TErrorLogger = new Logger()) {}
 
   public handle = (error: any, request: TRequest, reply: TReply) => {
-    this.logger.error(error, {
+    const response = this.toResponse(error, request);
+    const context = {
       ip: request.ip,
       userId: request.auth?.user.id,
       endpoint: request.url,
-    });
+    };
 
+    if (response.statusCode >= 500) this.logger.error(error, context);
+    else this.logger.warn(error, context);
+
+    return reply.code(response.statusCode).send(response.body);
+  };
+
+  private toResponse(error: any, request: TRequest): TResponse {
     if (error instanceof Error && (error as any).validation) {
       const errors: Record<string, string[]> = {};
 
@@ -32,35 +47,28 @@ export class HttpErrorHandler {
         });
       }
 
-      return reply.code(400).send({
-        message: 'Validation error',
-        errors,
-      });
+      return { statusCode: 400, body: { message: 'Validation error', errors } };
     }
 
     if (error instanceof Exception) {
-      if (error.code >= 500) return this.sendInternalError(reply);
+      if (error.code >= 500) return this.internalError;
 
-      return reply.code(error.code).send({
-        message: error.message,
-        errors: error.errors,
-      });
+      return {
+        statusCode: error.code,
+        body: { message: error.message, errors: error.errors },
+      };
     }
 
     if (request.raw.destroyed)
-      return reply.code(499).send({ message: 'Client Closed Request' });
+      return { statusCode: 499, body: { message: 'Client Closed Request' } };
 
     // Erros 4xx do Fastify e dos plugins (JSON inválido, payload grande
     // demais, content-type não suportado etc.) têm mensagens feitas para o
     // cliente e devem manter o status original.
     const statusCode = error?.statusCode;
     if (Number.isInteger(statusCode) && statusCode >= 400 && statusCode < 500)
-      return reply.code(statusCode).send({ message: error.message });
+      return { statusCode, body: { message: error.message } };
 
-    return this.sendInternalError(reply);
-  };
-
-  private sendInternalError(reply: TReply) {
-    return reply.code(500).send({ message: this.internalErrorMessage });
+    return this.internalError;
   }
 }

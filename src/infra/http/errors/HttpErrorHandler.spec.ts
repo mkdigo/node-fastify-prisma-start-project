@@ -5,9 +5,13 @@ import { HttpErrorHandler } from './HttpErrorHandler.js';
 describe('HttpErrorHandler', () => {
   const buildServer = async () => {
     const logged: unknown[] = [];
+    const warned: unknown[] = [];
     const logger = {
       error: async (error: unknown) => {
         logged.push(error);
+      },
+      warn: async (warning: unknown) => {
+        warned.push(warning);
       },
     };
 
@@ -29,7 +33,7 @@ describe('HttpErrorHandler', () => {
     server.post('/echo', async (request) => request.body);
 
     await server.ready();
-    return { server, logged };
+    return { server, logged, warned };
   };
 
   it('should keep the status and message of business exceptions', async () => {
@@ -37,6 +41,25 @@ describe('HttpErrorHandler', () => {
     const response = await server.inject({ method: 'GET', url: '/not-found' });
     expect(response.statusCode).toBe(404);
     expect(response.json().message).toBe('User not found.');
+    await server.close();
+  });
+
+  it('should log 4xx errors as warnings and 5xx errors as errors', async () => {
+    const { server, logged, warned } = await buildServer();
+    await server.inject({ method: 'GET', url: '/not-found' });
+    await server.inject({
+      method: 'POST',
+      url: '/echo',
+      headers: { 'content-type': 'application/json' },
+      payload: '{',
+    });
+    expect(warned).toHaveLength(2);
+    expect(logged).toHaveLength(0);
+
+    await server.inject({ method: 'GET', url: '/unexpected' });
+    await server.inject({ method: 'GET', url: '/exception-500' });
+    expect(warned).toHaveLength(2);
+    expect(logged).toHaveLength(2);
     await server.close();
   });
 

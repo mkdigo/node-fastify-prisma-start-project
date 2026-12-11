@@ -4,7 +4,15 @@ import { Exception } from './Exception.js';
 
 export type LogLevel = 'INFO' | 'WARN' | 'ERROR' | 'DEBUG';
 
+export type TLogContext = { ip?: string; userId?: string; endpoint?: string };
+
 export class Logger {
+  public static readonly RETENTION_DAYS = 30;
+  public static readonly WARN_MAX_LENGTH = 500;
+
+  // Última limpeza por diretório: ela roda uma vez por dia.
+  private static lastCleanup = new Map<string, string>();
+
   private logDirectory: string;
 
   /**
@@ -33,35 +41,77 @@ export class Logger {
     return now.toISOString().replace('T', ' ').substring(0, 19);
   }
 
+  private getToday(): string {
+    return new Date().toISOString().split('T')[0]; // Formato: YYYY-MM-DD
+  }
+
   /**
    * Obtém o nome do arquivo de log baseado na data atual (um arquivo por dia)
    */
   private getLogFileName(): string {
-    const today = new Date().toISOString().split('T')[0]; // Formato: YYYY-MM-DD
-    return path.join(this.logDirectory, `${today}.log`);
+    return path.join(this.logDirectory, `${this.getToday()}.log`);
+  }
+
+  /** Apaga os arquivos de log mais antigos que RETENTION_DAYS. */
+  private async removeExpiredFiles(): Promise<void> {
+    const today = this.getToday();
+    if (Logger.lastCleanup.get(this.logDirectory) === today) return;
+    Logger.lastCleanup.set(this.logDirectory, today);
+
+    const retentionMs = Logger.RETENTION_DAYS * 24 * 60 * 60 * 1000;
+    const oldestKept = new Date(Date.now() - retentionMs)
+      .toISOString()
+      .split('T')[0];
+
+    try {
+      const files = await fs.readdir(this.logDirectory);
+      for (const file of files) {
+        const match = file.match(/^(\d{4}-\d{2}-\d{2})\.log$/);
+        if (match && match[1] < oldestKept)
+          await fs.unlink(path.join(this.logDirectory, file));
+      }
+    } catch (error) {
+      console.error('Falha ao apagar logs antigos:', error);
+    }
   }
 
   /**
-   * Obtém a mensagem de error
+   * Escapa quebras de linha e caracteres de controle: um valor vindo do
+   * cliente não pode criar uma linha falsa no log.
+   */
+  private escape(value: string): string {
+    return JSON.stringify(value).slice(1, -1);
+  }
+
+  private formatContext(context?: TLogContext): string {
+    if (!context) return '';
+    const ip = this.escape(context.ip || 'N/A');
+    const userId = this.escape(context.userId || 'N/A');
+    const endpoint = this.escape(String(context.endpoint));
+    return `[IP: ${ip}] [User: ${userId}] [Endpoint: ${endpoint}] `;
+  }
+
+  private getMessage(error: any): string {
+    if (error instanceof Error || error instanceof Exception)
+      return error.message;
+    if (typeof error === 'string') return error;
+    if (typeof error === 'object') return JSON.stringify(error);
+    return 'Something went wrong.';
+  }
+
+  /**
+   * Obtém a mensagem de error. A stack vai em linhas próprias, só com os
+   * frames ("at ..."), que são gerados pelo servidor.
    */
   private getErrorMessage(error: any): string {
-    if (error instanceof Error) {
-      return `${error.message}\nStack: ${error.stack}`;
-    }
+    const message = this.escape(this.getMessage(error));
+    if (!(error instanceof Error) || !error.stack) return message;
 
-    if (error instanceof Exception) {
-      return error.message;
-    }
-
-    if (typeof error === 'object') {
-      return `${JSON.stringify(error)}`;
-    }
-
-    if (typeof error === 'string') {
-      return error;
-    }
-
-    return 'Something went wrong.';
+    const frames = error.stack
+      .split('\n')
+      .filter((line) => line.trimStart().startsWith('at '))
+      .join('\n');
+    return `${message}\nStack:\n${frames}`;
   }
 
   /**
@@ -69,6 +119,7 @@ export class Logger {
    */
   private async write(level: LogLevel, message: string): Promise<void> {
     await this.ensureDirectoryExists();
+    await this.removeExpiredFiles();
 
     const timestamp = this.getTimestamp();
     const logFilePath = this.getLogFileName();
@@ -94,26 +145,27 @@ export class Logger {
   // Atalhos amigáveis para cada nível de log
 
   public async info(message: string): Promise<void> {
-    await this.write('INFO', message);
+    await this.write('INFO', this.escape(message));
   }
 
-  public async warn(message: string): Promise<void> {
-    await this.write('WARN', message);
+  /** Uma linha só, sem stack e truncada (ex.: erros 4xx). */
+  public async warn(warning: any, context?: TLogContext): Promise<void> {
+    const line = `${this.formatContext(context)}${this.escape(this.getMessage(warning))}`;
+    const truncated =
+      line.length > Logger.WARN_MAX_LENGTH
+        ? `${line.slice(0, Logger.WARN_MAX_LENGTH)}...`
+        : line;
+    await this.write('WARN', truncated);
   }
 
-  public async error(
-    error: any,
-    context?: { ip?: string; userId?: string; endpoint?: string },
-  ): Promise<void> {
-    const message = this.getErrorMessage(error);
-
-    const meta = context
-      ? `[IP: ${context.ip || 'N/A'}] [User: ${context.userId || 'N/A'}] [Endpoint: ${context.endpoint}]`
-      : '';
-    await this.write('ERROR', `${meta} ${message}`);
+  public async error(error: any, context?: TLogContext): Promise<void> {
+    await this.write(
+      'ERROR',
+      `${this.formatContext(context)}${this.getErrorMessage(error)}`,
+    );
   }
 
   public async debug(message: string): Promise<void> {
-    await this.write('DEBUG', message);
+    await this.write('DEBUG', this.escape(message));
   }
 }
