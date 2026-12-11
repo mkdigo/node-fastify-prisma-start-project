@@ -36,6 +36,13 @@ export class TokenRepositoryFake implements ITokenRepository {
     });
   }
 
+  async consume(id: string): Promise<boolean> {
+    const token = await this.findById(id);
+    if (!token || token.is_banned) return false;
+    await this.ban(id);
+    return true;
+  }
+
   async banAll(userId: string): Promise<void> {
     this.tokens = this.tokens.map((token) => {
       if (token.user_id !== userId) return token;

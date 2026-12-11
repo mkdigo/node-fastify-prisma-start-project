@@ -20,6 +20,7 @@ import { VerificationCodeMail } from '#infra/emails/VerificationCodeMail.js';
 
 import { UserResource } from '../resources/UserResource.js';
 import { UserPolicy } from '../policies/UserPolicy.js';
+import { RefreshTokenCookie } from '../cookies/RefreshTokenCookie.js';
 import {
   TUserCreateBody,
   TUserUpdateBody,
@@ -31,10 +32,12 @@ import {
 export class UserController {
   private userRepository: IUserRepository;
   private codeRepository: ICodeRepository;
+  private refreshTokenCookie: RefreshTokenCookie;
 
   constructor() {
     this.userRepository = RepositoryFactory.getUserRepository();
     this.codeRepository = RepositoryFactory.getCodeRepository();
+    this.refreshTokenCookie = new RefreshTokenCookie();
   }
 
   public create = async (
@@ -155,13 +158,7 @@ export class UserController {
       tokenManager,
     );
     const { token, refreshToken } = await userEmailVerifyUseCase.execute(input);
-    reply.setCookie('refreshToken', JSON.stringify(refreshToken), {
-      path: '/', // Disponível para todo o site
-      secure: true, // true Só envia via HTTPS, em ambiente de desenvolvimento pode deixar false caso o navegador não aceite
-      httpOnly: true, // Impede acesso via JavaScript (Proteção XSS)
-      sameSite: 'strict', // Proteção contra CSRF
-      maxAge: 60 * 60 * 24 * 7, // Tempo de vida (ex: 7 dias)
-    });
+    this.refreshTokenCookie.set(reply, refreshToken.content);
     reply.send({ token: token.content });
   };
 }

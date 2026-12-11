@@ -26,16 +26,19 @@ import { TUserPasswordResetBody } from '../schemas/zod/UserSchemas.js';
 import { UserResource } from '../resources/UserResource.js';
 
 import { Exception } from '#/Exception.js';
+import { RefreshTokenCookie } from '../cookies/RefreshTokenCookie.js';
 
 export class AuthController {
   private userRepository: IUserRepository;
   private codeRepository: ICodeRepository;
   private tokenRepository: ITokenRepository;
+  private refreshTokenCookie: RefreshTokenCookie;
 
   constructor() {
     this.userRepository = RepositoryFactory.getUserRepository();
     this.codeRepository = RepositoryFactory.getCodeRepository();
     this.tokenRepository = RepositoryFactory.getTokenRepository();
+    this.refreshTokenCookie = new RefreshTokenCookie();
   }
 
   public me = async (request: TRequest, reply: TReply) => {
@@ -65,30 +68,16 @@ export class AuthController {
     );
     const { token, refreshToken } =
       await userAuthenticationUseCase.execute(input);
-    reply.setCookie('refreshToken', JSON.stringify(refreshToken), {
-      path: '/', // Disponível para todo o site
-      secure: true, // true Só envia via HTTPS, em ambiente de desenvolvimento pode deixar false caso o navegador não aceite
-      httpOnly: true, // Impede acesso via JavaScript (Proteção XSS)
-      sameSite: 'strict', // Proteção contra CSRF
-      maxAge: 60 * 60 * 24 * 7, // Tempo de vida (ex: 7 dias)
-    });
+    this.refreshTokenCookie.set(reply, refreshToken.content);
     reply.send({ token: token.content });
   };
 
   public refreshToken = async (request: TRequest, reply: TReply) => {
-    const cookiesRefreshToken = request.cookies?.refreshToken;
+    const cookiesRefreshToken = this.refreshTokenCookie.get(request);
     if (!cookiesRefreshToken)
       throw new Exception({
         code: 401,
         message: 'Refresh token is required.',
-      });
-    const refreshToken: { id: string; content: string } =
-      JSON.parse(cookiesRefreshToken);
-    const token = await this.tokenRepository.findById(refreshToken.id);
-    if (token && token.is_banned)
-      throw new Exception({
-        code: 401,
-        message: 'Invalid refresh token',
       });
     const tokenManager = new JWTTokenManager();
     const userRefreshTokenUseCase = new UserRefreshTokenUseCase(
@@ -97,25 +86,27 @@ export class AuthController {
       tokenManager,
     );
     const { token: newToken, refreshToken: newRefreshToken } =
-      await userRefreshTokenUseCase.execute(refreshToken.content);
-    reply.setCookie('refreshToken', JSON.stringify(newRefreshToken), {
-      path: '/', // Disponível para todo o site
-      secure: true, // true Só envia via HTTPS, em ambiente de desenvolvimento pode deixar false caso o navegador não aceite
-      httpOnly: true, // Impede acesso via JavaScript (Proteção XSS)
-      sameSite: 'strict', // Proteção contra CSRF
-      maxAge: 60 * 60 * 24 * 7, // Tempo de vida (ex: 7 dias)
-    });
+      await userRefreshTokenUseCase.execute(cookiesRefreshToken);
+    this.refreshTokenCookie.set(reply, newRefreshToken.content);
     reply.send({ token: newToken.content });
   };
 
   public logout = async (request: TRequest, reply: TReply) => {
-    const cookiesRefreshToken = request.cookies?.refreshToken;
+    const authUserId = request.auth!.user.id;
+    const cookiesRefreshToken = this.refreshTokenCookie.get(request);
     if (cookiesRefreshToken) {
-      const refreshToken: { id: string; content: string } =
-        JSON.parse(cookiesRefreshToken);
-      await this.tokenRepository.ban(refreshToken.id);
+      try {
+        const tokenManager = new JWTTokenManager();
+        const decoded = tokenManager.verify(cookiesRefreshToken);
+        // Só revoga o refresh token se ele pertencer ao usuário autenticado.
+        if (decoded.userId === authUserId)
+          await this.tokenRepository.consume(decoded.id);
+      } catch {
+        // Refresh token inválido/expirado: nada a revogar.
+      }
     }
     await this.tokenRepository.ban(request.auth!.tokenId);
+    this.refreshTokenCookie.clear(reply);
     reply.send({ success: true });
   };
 

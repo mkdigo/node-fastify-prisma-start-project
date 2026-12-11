@@ -36,6 +36,19 @@ export class TokenRepositoryPrisma extends Prisma implements ITokenRepository {
     });
   }
 
+  async consume(id: string): Promise<boolean> {
+    const { count } = await this.prisma.token.updateMany({
+      where: {
+        id,
+        is_banned: false,
+      },
+      data: {
+        is_banned: true,
+      },
+    });
+    return count === 1;
+  }
+
   async banAll(userId: string): Promise<void> {
     await this.prisma.token.updateMany({
       where: {

@@ -39,4 +39,52 @@ describe('UserRefreshTokenUseCase.spec', () => {
     expect(tokenDecoded.exp - tokenDecoded.iat).toBe(3600);
     expect(refreshTokenDecoded.exp - refreshTokenDecoded.iat).toBe(604800);
   });
+
+  it('should not refresh with a revoked refresh token (logout all devices)', async () => {
+    const { refreshToken } = await userAuthenticationUseCase.execute({
+      username: 'admin',
+      password: 'admin',
+    });
+    const { userId } = tokenManager.verify(refreshToken.content);
+    await tokenRepository.banAll(userId);
+
+    await expect(
+      userRefreshTokenUseCase.execute(refreshToken.content),
+    ).rejects.toMatchObject({ code: 401 });
+  });
+
+  it('should not accept the same refresh token twice and revoke all sessions on reuse', async () => {
+    const { refreshToken } = await userAuthenticationUseCase.execute({
+      username: 'admin',
+      password: 'admin',
+    });
+    const first = await userRefreshTokenUseCase.execute(refreshToken.content);
+
+    await expect(
+      userRefreshTokenUseCase.execute(refreshToken.content),
+    ).rejects.toMatchObject({ code: 401 });
+
+    // O reuso revoga a sessão emitida pela rotação anterior.
+    const newRefresh = await tokenRepository.findById(first.refreshToken.id);
+    expect(newRefresh?.is_banned).toBe(true);
+  });
+
+  it('should not refresh with a token that is not stored in the database', async () => {
+    const { userId } = tokenManager.verify(
+      (
+        await userAuthenticationUseCase.execute({
+          username: 'admin',
+          password: 'admin',
+        })
+      ).refreshToken.content,
+    );
+    const forged = tokenManager.create(
+      { userId, type: 'default' },
+      { expiresIn: '7days' },
+    );
+
+    await expect(
+      userRefreshTokenUseCase.execute(forged.content),
+    ).rejects.toMatchObject({ code: 401 });
+  });
 });

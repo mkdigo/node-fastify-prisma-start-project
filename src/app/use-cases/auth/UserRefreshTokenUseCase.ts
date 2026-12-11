@@ -22,15 +22,23 @@ export class UserRefreshTokenUseCase {
         message: 'Forbidden',
       });
 
+    const consumed = await this.tokenRepository.consume(id);
+
+    if (!consumed) {
+      await this.tokenRepository.banAll(userId);
+      throw new Exception({
+        code: 401,
+        message: 'Invalid refresh token',
+      });
+    }
+
     const foundUser = await this.userRepository.findById(userId);
 
     if (!foundUser)
       throw new Exception({
-        code: 404,
-        message: 'User not found',
+        code: 401,
+        message: 'Invalid refresh token',
       });
-
-    await this.tokenRepository.ban(id);
 
     const newToken = this.tokenManager.create({
       userId: foundUser.id,
