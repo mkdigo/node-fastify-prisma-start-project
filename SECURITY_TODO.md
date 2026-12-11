@@ -69,7 +69,7 @@ Marque com `[x]` quando o item estiver concluído e anote o commit.
 - [x] **13. Logs** (`Logger.ts`, `HttpServer.ts`)
   Todo erro, inclusive 400 e 401, vira uma linha em disco, sem rotação, e um atacante pode lotar o disco. Logar 4xx com nível menor ou amostrado e rotacionar os arquivos. Lembrar que IP é dado pessoal (LGPD).
 
-- [ ] **14. Headers de segurança e Swagger** (`HttpServer.ts`)
+- [x] **14. Headers de segurança e Swagger** (`HttpServer.ts`)
   Registrar o `@fastify/helmet`. Ativar o Swagger só quando `NODE_ENV === 'development'`.
 
 - [ ] **15. Rotas de logout** (`PrivateRoutes.ts`, `RefreshTokenCookie.ts`)

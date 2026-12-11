@@ -1,0 +1,67 @@
+import { env } from '#/env.js';
+import { HttpServer } from './HttpServer.js';
+
+describe('HttpServer', () => {
+  const originalNodeEnv = env.NODE_ENV;
+
+  const build = async (nodeEnv: typeof env.NODE_ENV) => {
+    env.NODE_ENV = nodeEnv;
+    const server = await new HttpServer().build();
+    await server.ready();
+    return server;
+  };
+
+  afterEach(() => {
+    env.NODE_ENV = originalNodeEnv;
+  });
+
+  it('should send security headers on API responses', async () => {
+    const server = await build('production');
+    // 404 do Fastify: não passa pelo handler de erros nem grava no log.
+    const response = await server.inject({ method: 'GET', url: '/nao-existe' });
+
+    expect(response.headers['x-content-type-options']).toBe('nosniff');
+    expect(response.headers['x-frame-options']).toBe('SAMEORIGIN');
+    expect(response.headers['strict-transport-security']).toBeDefined();
+    expect(response.headers['content-security-policy']).toBe(
+      "default-src 'none';frame-ancestors 'none'",
+    );
+    expect(response.headers['x-powered-by']).toBeUndefined();
+    await server.close();
+  });
+
+  it.each(['production', 'test'] as const)(
+    'should not expose the documentation when NODE_ENV is %s',
+    async (nodeEnv) => {
+      const server = await build(nodeEnv);
+      const response = await server.inject({
+        method: 'GET',
+        url: '/documentation/json',
+      });
+      expect(response.statusCode).toBe(404);
+      await server.close();
+    },
+  );
+
+  it('should expose the documentation with its own CSP in development', async () => {
+    const server = await build('development');
+    const json = await server.inject({
+      method: 'GET',
+      url: '/documentation/json',
+    });
+    expect(json.statusCode).toBe(200);
+
+    const page = await server.inject({
+      method: 'GET',
+      url: '/documentation',
+    });
+    expect(page.statusCode).toBe(200);
+    expect(page.headers['content-security-policy']).toContain(
+      "script-src 'self'",
+    );
+    expect(page.headers['content-security-policy']).not.toContain(
+      'upgrade-insecure-requests',
+    );
+    await server.close();
+  });
+});

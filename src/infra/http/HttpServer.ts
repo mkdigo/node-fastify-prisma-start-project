@@ -5,6 +5,7 @@ import Fastify, {
 } from 'fastify';
 import cors from '@fastify/cors';
 import fastifyCookie from '@fastify/cookie';
+import fastifyHelmet from '@fastify/helmet';
 import fastifyRateLimit from '@fastify/rate-limit';
 import fastifySwagger from '@fastify/swagger';
 import fastifySwaggerUi from '@fastify/swagger-ui';
@@ -65,7 +66,8 @@ export class HttpServer {
     });
   }
 
-  public async run(): Promise<void> {
+  /** Registra plugins, rotas e o handler de erros, sem abrir a porta. */
+  public async build(): Promise<TServer> {
     // Plugins Register
     await this.pluginsRegister();
 
@@ -76,7 +78,12 @@ export class HttpServer {
     // Error Handler
     this.server.setErrorHandler(new HttpErrorHandler().handle);
 
-    // Run
+    return this.server;
+  }
+
+  public async run(): Promise<void> {
+    await this.build();
+
     this.server.listen({ port: env.APP_PORT, host: '0.0.0.0' }, (err) => {
       console.log(`Server running on port ${env.APP_PORT}`);
       if (err) {
@@ -91,6 +98,17 @@ export class HttpServer {
       origin: env.APP_CORS_ORIGIN,
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
+    });
+
+    // A API só devolve JSON: a CSP não permite carregar nada.
+    await this.server.register(fastifyHelmet, {
+      contentSecurityPolicy: {
+        useDefaults: false,
+        directives: {
+          defaultSrc: ["'none'"],
+          frameAncestors: ["'none'"],
+        },
+      },
     });
 
     this.server.register(fastifyCookie, {
@@ -110,9 +128,7 @@ export class HttpServer {
         }),
     });
 
-    const isDev = env.NODE_ENV !== 'production';
-
-    if (isDev) {
+    if (env.NODE_ENV === 'development') {
       // 1. Register the Swagger Generator
       await this.server.register(fastifySwagger, {
         openapi: {
@@ -139,6 +155,8 @@ export class HttpServer {
       // 2. Register the UI Web Interface
       await this.server.register(fastifySwaggerUi, {
         routePrefix: '/documentation',
+        staticCSP:
+          "default-src 'self'; base-uri 'self'; font-src 'self' https: data:; frame-ancestors 'self'; img-src 'self' data: validator.swagger.io; object-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' https:",
         uiConfig: {
           docExpansion: 'full',
           deepLinking: false,
