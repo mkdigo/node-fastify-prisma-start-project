@@ -63,7 +63,7 @@ Marque com `[x]` quando o item estiver concluído e anote o commit.
 - [x] **11. Códigos de verificação** (`Code.ts`, `RandomCode.ts`)
   A comparação usa `RegExp` e não tem tempo constante: usar `crypto.timingSafeEqual` após `toUpperCase()`. Gerar os caracteres com `randomInt(0, 36)`, porque o método atual tem viés de módulo (256 % 36). Guardar o código como hash (SHA-256) no banco.
 
-- [ ] **12. Tamanho e normalização das entradas** (`UserSchemas.ts`, `AuthenticationSchemas.ts`)
+- [x] **12. Tamanho e normalização das entradas** (`UserSchemas.ts`, `AuthenticationSchemas.ts`)
   Nenhuma string tem `.max()`. Limitar a senha a 72 bytes, porque o bcrypt ignora o que passa disso. Normalizar o e-mail com `trim().toLowerCase()`.
 
 - [ ] **13. Logs** (`Logger.ts`, `HttpServer.ts`)

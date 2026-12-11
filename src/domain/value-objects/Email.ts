@@ -4,7 +4,11 @@ export class Email {
   // Regex padrão RFC 5322 (simplificada para uso comum)
   private regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
-  constructor(readonly address: string) {
+  readonly address: string;
+
+  constructor(address: string) {
+    this.address =
+      typeof address === 'string' ? address.trim().toLowerCase() : address;
     if (!this.isValid(this.address))
       throw new Exception({
         message: 'Invalid email.',

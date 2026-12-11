@@ -8,6 +8,12 @@ describe('Email Value Object', () => {
     expect(new Email('contato@exemplo.com')).toBeInstanceOf(Email);
   });
 
+  it('should normalize case and surrounding spaces', () => {
+    expect(new Email('  Joao.Silva@Mail.COM ').address).toBe(
+      'joao.silva@mail.com',
+    );
+  });
+
   it('should throw an error', () => {
     const address = 'contatoexemplo.com.br';
     expect(() => {

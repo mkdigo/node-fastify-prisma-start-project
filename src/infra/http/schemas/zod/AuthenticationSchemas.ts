@@ -1,5 +1,6 @@
 import z from 'zod';
 import { userSchema } from './UserSchemas.js';
+import { Fields } from './Fields.js';
 
 export type TUserLoginBody = z.infer<
   typeof AuthenticationSchemas.userLoginSchema.schema.body
@@ -20,8 +21,8 @@ export class AuthenticationSchemas {
       description: 'Recebe um token JWT válido por 1 hora',
       tags: ['Autentication'],
       body: z.object({
-        username: z.string(),
-        password: z.string(),
+        username: z.string().trim().toLowerCase().max(128),
+        password: z.string().max(128),
       }),
       response: {
         200: z
@@ -56,7 +57,7 @@ export class AuthenticationSchemas {
         'Envia para o e-mail do usuário um código de 6 digitos para ser usado na redefinição de senha',
       tags: ['Autentication'],
       body: z.object({
-        email: z.email(),
+        email: Fields.email(),
       }),
       response: {
         200: z.object({ success: z.literal(true) }).describe('Successful'),
@@ -71,8 +72,8 @@ export class AuthenticationSchemas {
         'Recebe um token válido somente para redefinição de senha. Validade de 10 minutos',
       tags: ['Autentication'],
       body: z.object({
-        email: z.email(),
-        code: z.string(),
+        email: Fields.email(),
+        code: Fields.code(),
       }),
       response: {
         200: z
