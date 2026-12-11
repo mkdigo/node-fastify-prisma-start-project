@@ -7,7 +7,7 @@ import { TReply, TRequest } from '../HttpServer.js';
  */
 export class RefreshTokenCookie {
   private readonly name = 'refreshToken';
-  private readonly path = '/';
+  private readonly path = '/tokens/refresh';
   private readonly maxAge = 60 * 60 * 24 * 7; // 7 dias
 
   public get(request: TRequest): string | undefined {

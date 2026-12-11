@@ -17,10 +17,10 @@ export class PrivateRoutes {
       .get('/me', AuthenticationSchemas.me, authController.me);
     childServer
       .withTypeProvider<ZodTypeProvider>()
-      .get('/logout', AuthenticationSchemas.logout, authController.logout);
+      .post('/logout', AuthenticationSchemas.logout, authController.logout);
     childServer
       .withTypeProvider<ZodTypeProvider>()
-      .get(
+      .post(
         '/logout-all-devices',
         AuthenticationSchemas.logoutAllDevices,
         authController.logoutAllDevices,

@@ -72,7 +72,7 @@ Marque com `[x]` quando o item estiver concluído e anote o commit.
 - [x] **14. Headers de segurança e Swagger** (`HttpServer.ts`)
   Registrar o `@fastify/helmet`. Ativar o Swagger só quando `NODE_ENV === 'development'`.
 
-- [ ] **15. Rotas de logout** (`PrivateRoutes.ts`, `RefreshTokenCookie.ts`)
+- [x] **15. Rotas de logout** (`PrivateRoutes.ts`, `RefreshTokenCookie.ts`)
   `logout` e `logout-all-devices` usam GET: trocar para POST. Restringir o cookie do refresh com `path: '/tokens'`.
 
 - [ ] **16. Dockerfile** (`.docker/node/Dockerfile`)

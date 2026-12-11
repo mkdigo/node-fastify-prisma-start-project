@@ -104,6 +104,7 @@ export class AuthController {
 
   public logoutAllDevices = async (request: TRequest, reply: TReply) => {
     await this.tokenRepository.banAll(request.auth!.user.id);
+    this.refreshTokenCookie.clear(reply);
     reply.send({ success: true });
   };
 

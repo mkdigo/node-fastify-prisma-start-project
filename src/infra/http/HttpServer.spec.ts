@@ -30,6 +30,16 @@ describe('HttpServer', () => {
     await server.close();
   });
 
+  it.each(['/logout', '/logout-all-devices', '/tokens/refresh'])(
+    'should only accept POST on %s, which changes state',
+    async (url) => {
+      const server = await build('production');
+      expect(server.hasRoute({ method: 'POST', url })).toBe(true);
+      expect(server.hasRoute({ method: 'GET', url })).toBe(false);
+      await server.close();
+    },
+  );
+
   it.each(['production', 'test'] as const)(
     'should not expose the documentation when NODE_ENV is %s',
     async (nodeEnv) => {

@@ -33,7 +33,7 @@ export class PublicRoutes {
       );
     childServer
       .withTypeProvider<ZodTypeProvider>()
-      .get(
+      .post(
         '/tokens/refresh',
         AuthenticationSchemas.userRefreshTokenSchema,
         authController.refreshToken,
