@@ -47,11 +47,13 @@ model Code {
 }
 
 model Token {
-  id        String  @id
-  user_id   String
-  is_banned Boolean @default(false)
+  id         String  @id
+  user_id    String
+  session_id String
+  is_banned  Boolean @default(false)
 
   user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
+  @@index([session_id])
   @@map("tokens")
 }

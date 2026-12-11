@@ -12,6 +12,7 @@ import { UserUpdateUseCase } from '#app/use-cases/user/UserUpdateUseCase.js';
 import { UserDeleteUseCase } from '#app/use-cases/user/UserDeleteUseCase.js';
 import { UserEmailVerifyUseCase } from '#app/use-cases/user/UserEmailVerifyUseCase.js';
 import { UserCreateSecurityCodeUseCase } from '#app/use-cases/auth/UserCreateSecurityCodeUseCase.js';
+import { SessionTokenIssuer } from '#app/services/SessionTokenIssuer.js';
 
 import { RepositoryFactory } from '#infra/factories/RepositoryFactory.js';
 import { TokenManagerFactory } from '#infra/factories/TokenManagerFactory.js';
@@ -149,13 +150,14 @@ export class UserController {
       email: new Email(request.body.email),
       code: request.body.code,
     };
-    const tokenRepository = RepositoryFactory.getTokenRepository();
-    const tokenManager = TokenManagerFactory.get();
+    const sessionTokenIssuer = new SessionTokenIssuer(
+      TokenManagerFactory.get(),
+      RepositoryFactory.getTokenRepository(),
+    );
     const userEmailVerifyUseCase = new UserEmailVerifyUseCase(
       this.userRepository,
       this.codeRepository,
-      tokenRepository,
-      tokenManager,
+      sessionTokenIssuer,
     );
     const { token, refreshToken } = await userEmailVerifyUseCase.execute(input);
     this.refreshTokenCookie.set(reply, refreshToken.content);

@@ -3,15 +3,14 @@ import {
   ITokenRepository,
   TTokenCreateInput,
 } from '#/domain/repositories/ITokenRepository.js';
-import { Exception } from '#/Exception.js';
 
 export class TokenRepositoryFake implements ITokenRepository {
   private tokens: Token[] = [];
 
   async create(input: TTokenCreateInput): Promise<Token> {
-    const bannedToken = new Token({ ...input, is_banned: false });
-    this.tokens.push(bannedToken);
-    return bannedToken;
+    const token = new Token({ ...input, is_banned: false });
+    this.tokens.push(token);
+    return token;
   }
 
   async findById(id: string): Promise<Token | null> {
@@ -20,36 +19,24 @@ export class TokenRepositoryFake implements ITokenRepository {
     return tokens[0];
   }
 
-  async ban(id: string): Promise<void> {
-    const token = await this.findById(id);
-    if (!token)
-      throw new Exception({
-        code: 404,
-        message: 'Token not found',
-      });
-    this.tokens = this.tokens.map((token) => {
-      if (token.id !== id) return token;
-      return {
-        ...token,
-        is_banned: true,
-      };
-    });
-  }
-
   async consume(id: string): Promise<boolean> {
     const token = await this.findById(id);
     if (!token || token.is_banned) return false;
-    await this.ban(id);
+    this.banWhere((token) => token.id === id);
     return true;
   }
 
+  async banSession(sessionId: string): Promise<void> {
+    this.banWhere((token) => token.session_id === sessionId);
+  }
+
   async banAll(userId: string): Promise<void> {
-    this.tokens = this.tokens.map((token) => {
-      if (token.user_id !== userId) return token;
-      return {
-        ...token,
-        is_banned: true,
-      };
-    });
+    this.banWhere((token) => token.user_id === userId);
+  }
+
+  private banWhere(predicate: (token: Token) => boolean): void {
+    this.tokens = this.tokens.map((token) =>
+      predicate(token) ? new Token({ ...token, is_banned: true }) : token,
+    );
   }
 }

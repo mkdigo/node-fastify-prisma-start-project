@@ -5,6 +5,7 @@ import { ServiceFactory } from '#infra/factories/ServiceFactory.js';
 import { TokenRepositoryFake } from '#infra/database/repositories/fake/TokenRepositoryFake.js';
 import { JWTTokenManager } from '#infra/auth/JWTTokenManager.js';
 import { UserCreateSecurityCodeUseCase } from '../auth/UserCreateSecurityCodeUseCase.js';
+import { SessionTokenIssuer } from '#app/services/SessionTokenIssuer.js';
 
 describe('UserEmailVerifyUseCase', () => {
   it('should be able to verify a email', async () => {
@@ -30,8 +31,7 @@ describe('UserEmailVerifyUseCase', () => {
     const userEmailVerifyUseCase = new UserEmailVerifyUseCase(
       userRepository,
       codeRepository,
-      tokenRepository,
-      tokenManager,
+      new SessionTokenIssuer(tokenManager, tokenRepository),
     );
     expect(user.email_verified_at).toBe(null);
     const { token, refreshToken } = await userEmailVerifyUseCase.execute({

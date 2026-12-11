@@ -37,6 +37,7 @@ export type TRequest<T extends RequestConfig = any> = {
   query: T['Query'] extends undefined ? any : T['Query'];
   auth?: {
     tokenId: string;
+    sessionId: string;
     user: {
       id: string;
     };

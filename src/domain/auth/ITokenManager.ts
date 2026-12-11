@@ -1,9 +1,15 @@
 import { StringValue } from 'ms';
 
-type TTokenType = 'default' | 'password-reset';
+/**
+ * access: autentica as rotas privadas (curta duração).
+ * refresh: serve somente para obter um novo par de tokens.
+ * password-reset: serve somente para redefinir a senha.
+ */
+export type TTokenType = 'access' | 'refresh' | 'password-reset';
 
 type TUserPayload = {
   userId: string;
+  sessionId: string;
   type: TTokenType;
 };
 

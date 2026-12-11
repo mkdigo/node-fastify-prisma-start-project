@@ -25,17 +25,6 @@ export class TokenRepositoryPrisma extends Prisma implements ITokenRepository {
     return new Token({ ...token });
   }
 
-  async ban(id: string): Promise<void> {
-    await this.prisma.token.update({
-      where: {
-        id,
-      },
-      data: {
-        is_banned: true,
-      },
-    });
-  }
-
   async consume(id: string): Promise<boolean> {
     const { count } = await this.prisma.token.updateMany({
       where: {
@@ -47,6 +36,18 @@ export class TokenRepositoryPrisma extends Prisma implements ITokenRepository {
       },
     });
     return count === 1;
+  }
+
+  async banSession(sessionId: string): Promise<void> {
+    await this.prisma.token.updateMany({
+      where: {
+        session_id: sessionId,
+        is_banned: false,
+      },
+      data: {
+        is_banned: true,
+      },
+    });
   }
 
   async banAll(userId: string): Promise<void> {

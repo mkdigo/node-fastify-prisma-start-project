@@ -11,10 +11,12 @@ import { UserCreateSecurityCodeUseCase } from '#app/use-cases/auth/UserCreateSec
 import { UserCreatePasswordResetTokenUseCase } from '#app/use-cases/auth/UserCreatePasswordResetTokenUseCase.js';
 import { UserChangePasswordUseCase } from '#app/use-cases/user/UserChangePasswordUseCase.js';
 import { UserRefreshTokenUseCase } from '#app/use-cases/auth/UserRefreshTokenUseCase.js';
+import { SessionTokenIssuer } from '#app/services/SessionTokenIssuer.js';
 
 import { BcryptHasher } from '#infra/services/BcryptHasher.js';
 import { JWTTokenManager } from '#infra/auth/JWTTokenManager.js';
 import { RepositoryFactory } from '#infra/factories/RepositoryFactory.js';
+import { TokenManagerFactory } from '#infra/factories/TokenManagerFactory.js';
 import { ServiceFactory } from '#infra/factories/ServiceFactory.js';
 import { VerificationCodeMail } from '#infra/emails/VerificationCodeMail.js';
 import {
@@ -33,12 +35,17 @@ export class AuthController {
   private codeRepository: ICodeRepository;
   private tokenRepository: ITokenRepository;
   private refreshTokenCookie: RefreshTokenCookie;
+  private sessionTokenIssuer: SessionTokenIssuer;
 
   constructor() {
     this.userRepository = RepositoryFactory.getUserRepository();
     this.codeRepository = RepositoryFactory.getCodeRepository();
     this.tokenRepository = RepositoryFactory.getTokenRepository();
     this.refreshTokenCookie = new RefreshTokenCookie();
+    this.sessionTokenIssuer = new SessionTokenIssuer(
+      TokenManagerFactory.get(),
+      this.tokenRepository,
+    );
   }
 
   public me = async (request: TRequest, reply: TReply) => {
@@ -59,12 +66,10 @@ export class AuthController {
   ) => {
     const input = request.body;
     const passwordHasher = new BcryptHasher();
-    const tokenManager = new JWTTokenManager();
     const userAuthenticationUseCase = new UserAuthenticationUseCase(
       this.userRepository,
-      this.tokenRepository,
       passwordHasher,
-      tokenManager,
+      this.sessionTokenIssuer,
     );
     const { token, refreshToken } =
       await userAuthenticationUseCase.execute(input);
@@ -79,11 +84,10 @@ export class AuthController {
         code: 401,
         message: 'Refresh token is required.',
       });
-    const tokenManager = new JWTTokenManager();
     const userRefreshTokenUseCase = new UserRefreshTokenUseCase(
-      this.userRepository,
       this.tokenRepository,
-      tokenManager,
+      TokenManagerFactory.get(),
+      this.sessionTokenIssuer,
     );
     const { token: newToken, refreshToken: newRefreshToken } =
       await userRefreshTokenUseCase.execute(cookiesRefreshToken);
@@ -92,20 +96,8 @@ export class AuthController {
   };
 
   public logout = async (request: TRequest, reply: TReply) => {
-    const authUserId = request.auth!.user.id;
-    const cookiesRefreshToken = this.refreshTokenCookie.get(request);
-    if (cookiesRefreshToken) {
-      try {
-        const tokenManager = new JWTTokenManager();
-        const decoded = tokenManager.verify(cookiesRefreshToken);
-        // Só revoga o refresh token se ele pertencer ao usuário autenticado.
-        if (decoded.userId === authUserId)
-          await this.tokenRepository.consume(decoded.id);
-      } catch {
-        // Refresh token inválido/expirado: nada a revogar.
-      }
-    }
-    await this.tokenRepository.ban(request.auth!.tokenId);
+    // Revoga o access e o refresh token da sessão atual.
+    await this.tokenRepository.banSession(request.auth!.sessionId);
     this.refreshTokenCookie.clear(reply);
     reply.send({ success: true });
   };

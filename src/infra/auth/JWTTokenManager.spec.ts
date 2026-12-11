@@ -6,7 +6,8 @@ describe('JWTToken', () => {
   it('should be able to create a token', () => {
     const payload: TPayload = {
       userId: randomUUID(),
-      type: 'default',
+      sessionId: randomUUID(),
+      type: 'access',
     };
     const jwtToken = new JWTTokenManager();
     const token = jwtToken.create(payload);

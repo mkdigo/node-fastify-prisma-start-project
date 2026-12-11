@@ -4,29 +4,36 @@ import { BcryptHasher } from '#infra/services/BcryptHasher.js';
 import { UserAuthenticationUseCase } from './UserAuthenticationUseCase.js';
 import { UserRefreshTokenUseCase } from './UserRefreshTokenUseCase.js';
 import { TokenRepositoryFake } from '#infra/database/repositories/fake/TokenRepositoryFake.js';
+import { SessionTokenIssuer } from '#app/services/SessionTokenIssuer.js';
 
 describe('UserRefreshTokenUseCase.spec', () => {
   const userRepository = new UserRepositoryFake();
   const tokenRepository = new TokenRepositoryFake();
   const passwordHasher = new BcryptHasher();
   const tokenManager = new JWTTokenManager();
+  const sessionTokenIssuer = new SessionTokenIssuer(
+    tokenManager,
+    tokenRepository,
+  );
   const userAuthenticationUseCase = new UserAuthenticationUseCase(
     userRepository,
-    tokenRepository,
     passwordHasher,
-    tokenManager,
+    sessionTokenIssuer,
   );
   const userRefreshTokenUseCase = new UserRefreshTokenUseCase(
-    userRepository,
     tokenRepository,
     tokenManager,
+    sessionTokenIssuer,
   );
 
-  it('should be able to refresh a token', async () => {
-    const { token, refreshToken } = await userAuthenticationUseCase.execute({
+  const login = () =>
+    userAuthenticationUseCase.execute({
       username: 'admin',
       password: 'admin',
     });
+
+  it('should be able to refresh a token', async () => {
+    const { token, refreshToken } = await login();
     expect(token).toBeDefined();
     expect(refreshToken).toBeDefined();
 
@@ -38,13 +45,29 @@ describe('UserRefreshTokenUseCase.spec', () => {
     );
     expect(tokenDecoded.exp - tokenDecoded.iat).toBe(3600);
     expect(refreshTokenDecoded.exp - refreshTokenDecoded.iat).toBe(604800);
+    expect(tokenDecoded.type).toBe('access');
+    expect(refreshTokenDecoded.type).toBe('refresh');
+  });
+
+  it('should keep the same session when rotating the refresh token', async () => {
+    const { refreshToken } = await login();
+    const result = await userRefreshTokenUseCase.execute(refreshToken.content);
+
+    expect(tokenManager.verify(result.refreshToken.content).sessionId).toBe(
+      tokenManager.verify(refreshToken.content).sessionId,
+    );
+  });
+
+  it('should not refresh with an access token', async () => {
+    const { token } = await login();
+
+    await expect(
+      userRefreshTokenUseCase.execute(token.content),
+    ).rejects.toMatchObject({ code: 401 });
   });
 
   it('should not refresh with a revoked refresh token (logout all devices)', async () => {
-    const { refreshToken } = await userAuthenticationUseCase.execute({
-      username: 'admin',
-      password: 'admin',
-    });
+    const { refreshToken } = await login();
     const { userId } = tokenManager.verify(refreshToken.content);
     await tokenRepository.banAll(userId);
 
@@ -53,11 +76,18 @@ describe('UserRefreshTokenUseCase.spec', () => {
     ).rejects.toMatchObject({ code: 401 });
   });
 
+  it('should not refresh after the session is logged out', async () => {
+    const { refreshToken } = await login();
+    const { sessionId } = tokenManager.verify(refreshToken.content);
+    await tokenRepository.banSession(sessionId);
+
+    await expect(
+      userRefreshTokenUseCase.execute(refreshToken.content),
+    ).rejects.toMatchObject({ code: 401 });
+  });
+
   it('should not accept the same refresh token twice and revoke all sessions on reuse', async () => {
-    const { refreshToken } = await userAuthenticationUseCase.execute({
-      username: 'admin',
-      password: 'admin',
-    });
+    const { refreshToken } = await login();
     const first = await userRefreshTokenUseCase.execute(refreshToken.content);
 
     await expect(
@@ -70,16 +100,10 @@ describe('UserRefreshTokenUseCase.spec', () => {
   });
 
   it('should not refresh with a token that is not stored in the database', async () => {
-    const { userId } = tokenManager.verify(
-      (
-        await userAuthenticationUseCase.execute({
-          username: 'admin',
-          password: 'admin',
-        })
-      ).refreshToken.content,
-    );
+    const { refreshToken } = await login();
+    const { userId, sessionId } = tokenManager.verify(refreshToken.content);
     const forged = tokenManager.create(
-      { userId, type: 'default' },
+      { userId, sessionId, type: 'refresh' },
       { expiresIn: '7days' },
     );
 
