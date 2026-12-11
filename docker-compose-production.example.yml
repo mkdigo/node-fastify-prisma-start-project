@@ -1,13 +1,24 @@
+# Exemplo de ambiente de produção.
+#
+# - O banco não publica nenhuma porta no host: o app o acessa pela rede
+#   interna do Docker, usando o host "db" no DATABASE_URL
+#   (ex.: postgresql://<usuario>:<senha>@db:5432/<banco>).
+# - As credenciais do banco vêm do .env e são obrigatórias: o compose se
+#   recusa a subir se POSTGRES_USER, POSTGRES_PASSWORD ou POSTGRES_DB não
+#   estiverem definidos.
+# - O app escuta só em 127.0.0.1, pressupondo um proxy reverso (nginx etc.)
+#   no host, que recebe o tráfego externo e faz o HTTPS. Nesse caso, defina
+#   APP_TRUST_PROXY no .env.
 services:
   app:
     build:
       context: .
-      dockerfile: ./.docker.prod/node/Dockerfile
+      dockerfile: ./.docker/node/Dockerfile
     container_name: app
     restart: always
     init: true
     ports:
-      - 3002:3000
+      - '127.0.0.1:3002:3000'
     env_file:
       - .env
     depends_on:
@@ -18,10 +29,8 @@ services:
     container_name: db
     restart: always
     environment:
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: admin
-      POSTGRES_DB: accounting
-    ports:
-      - 5432
+      POSTGRES_USER: ${POSTGRES_USER:?Defina POSTGRES_USER no .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+      POSTGRES_DB: ${POSTGRES_DB:?Defina POSTGRES_DB no .env}
     volumes:
       - ./.docker/db:/var/lib/postgresql/data

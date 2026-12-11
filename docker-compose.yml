@@ -1,14 +1,19 @@
+# Ambiente de desenvolvimento.
+# As portas ficam presas em 127.0.0.1: o banco e o pgAdmin só são acessíveis
+# a partir desta máquina, nunca pela rede local (ex.: Wi-Fi público).
+# As credenciais podem ser definidas no .env; sem isso, usam os padrões abaixo,
+# que servem só para desenvolvimento.
 services:
   db:
     image: postgres:15-alpine
     container_name: postgres_db
     restart: always
     environment:
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: admin
-      POSTGRES_DB: accounting
+      POSTGRES_USER: ${POSTGRES_USER:-admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin}
+      POSTGRES_DB: ${POSTGRES_DB:-accounting}
     ports:
-      - '5432:5432'
+      - '127.0.0.1:5432:5432'
     volumes:
       - ./.docker/db:/var/lib/postgresql/data
 
@@ -17,9 +22,9 @@ services:
     container_name: pgadmin_ui
     restart: always
     environment:
-      PGADMIN_DEFAULT_EMAIL: admin@admin.com
-      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@admin.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-admin}
     ports:
-      - '8080:80'
+      - '127.0.0.1:8080:80'
     depends_on:
       - db
