@@ -4,6 +4,7 @@ import { ServiceFactory } from '../factories/ServiceFactory.js';
 import { Email } from '#domain/value-objects/Email.js';
 import { fileURLToPath } from 'node:url';
 import { Logger } from '#/Logger.js';
+import { IMail } from '#domain/services/IMail.js';
 
 type TSendInput = {
   email: Email;
@@ -12,7 +13,10 @@ type TSendInput = {
 };
 
 export class VerificationCodeMail {
-  constructor(private readonly logger: Pick<Logger, 'error'> = new Logger()) {}
+  constructor(
+    private readonly logger: Pick<Logger, 'error'> = new Logger(),
+    private readonly mail: IMail = ServiceFactory.getMail(),
+  ) {}
 
   /**
    * Envia sem esperar o SMTP e registra uma eventual falha no log.
@@ -41,8 +45,7 @@ export class VerificationCodeMail {
       .replaceAll('--code--', code)
       .replace('--subject--', subject);
 
-    const mail = ServiceFactory.getMail();
-    await mail.send({
+    await this.mail.send({
       to: [email],
       subject,
       html,

@@ -41,7 +41,7 @@ A ordem considera o risco e as dependências entre os itens. O item 7 fica por �
 
 ## 🟡 Qualidade
 
-- [ ] **4. Teste do Nodemailer envia e-mail real** (`Nodemailer.spec.ts`)
+- [x] **4. Teste do Nodemailer envia e-mail real** (`Nodemailer.spec.ts`)
   O teste "should be able to send an email" envia pelo SMTP do `.env` (hoje o Mailtrap) a cada `npm test`. Sem rede, ou com o SMTP fora do ar, a suíte falha.
   - Correção: rodar esse teste só quando uma variável pedir (ex.: `MAIL_INTEGRATION_TEST=true`). Também tirar o `try/catch`, que hoje é desnecessário.
   - Verificação: `npm test` passa sem enviar e-mail, e o teste ainda envia quando a variável é definida.

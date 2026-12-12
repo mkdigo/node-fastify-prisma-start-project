@@ -56,17 +56,16 @@ describe('Nodemailer', () => {
     expect(sent[0].from).toEqual({ name: env.APP_NAME, address: env.MAIL_FROM });
   });
 
-  it('should be able to send an email', async () => {
-    try {
-      const mail = new Nodemailer();
-      await mail.send({
-        to: [new Email('user1@mail.com'), new Email('user2@mail.com')],
-        subject: 'Testing',
-        text: 'Testing 123',
-      });
-      expect(true).toBe(true);
-    } catch (e) {
-      expect(true).toBe(false);
-    }
+  // Envia pelo SMTP do .env. Só roda com MAIL_INTEGRATION_TEST=true.
+  const itSendsRealMail =
+    process.env.MAIL_INTEGRATION_TEST === 'true' ? it : it.skip;
+
+  itSendsRealMail('should be able to send an email', async () => {
+    const mail = new Nodemailer();
+    await mail.send({
+      to: [new Email('user1@mail.com'), new Email('user2@mail.com')],
+      subject: 'Testing',
+      text: 'Testing 123',
+    });
   });
 });
