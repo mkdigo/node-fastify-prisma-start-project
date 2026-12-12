@@ -54,8 +54,9 @@ A ordem considera o risco e as dependências entre os itens. O item 7 fica por �
 
 ## 🔵 Fechamento da base
 
-- [ ] **7. Juntar as migrations em uma inicial** (`src/infra/database/prisma/migrations`)
+- [x] **7. Juntar as migrations em uma inicial** (`src/infra/database/prisma/migrations`)
   Hoje são 3 migrations, e as duas últimas são ajustes da auditoria. Como o projeto é uma base, uma migration inicial única é mais limpa para os projetos futuros.
   - Correção: apagar as migrations e gerar uma nova `create_initial_tables` a partir do `schema.prisma` atual.
   - Atenção: exige resetar o banco de dev (`npm run db:reset` e depois `npm run migrate:dev`), o que apaga os dados locais.
   - Verificação: `prisma migrate status` limpo, os testes passando e o servidor subindo.
+  - Feito sem reset: a nova migration foi marcada como aplicada no banco de dev com `prisma migrate resolve --applied`, e os dados foram mantidos. Outro banco que já tenha as migrations antigas aplicadas precisa do mesmo ajuste.

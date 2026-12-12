@@ -37,7 +37,9 @@ CREATE TABLE "codes" (
 CREATE TABLE "tokens" (
     "id" TEXT NOT NULL,
     "user_id" TEXT NOT NULL,
+    "session_id" TEXT NOT NULL,
     "is_banned" BOOLEAN NOT NULL DEFAULT false,
+    "expires_at" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "tokens_pkey" PRIMARY KEY ("id")
 );
@@ -48,8 +50,15 @@ CREATE UNIQUE INDEX "users_email_key" ON "users"("email");
 -- CreateIndex
 CREATE UNIQUE INDEX "users_username_key" ON "users"("username");
 
+-- CreateIndex
+CREATE INDEX "tokens_session_id_idx" ON "tokens"("session_id");
+
+-- CreateIndex
+CREATE INDEX "tokens_expires_at_idx" ON "tokens"("expires_at");
+
 -- AddForeignKey
 ALTER TABLE "codes" ADD CONSTRAINT "codes_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "tokens" ADD CONSTRAINT "tokens_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
