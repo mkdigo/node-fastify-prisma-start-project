@@ -16,7 +16,8 @@ A ordem considera o risco e as dependências entre os itens. O item 7 fica por �
 
 ## 🟠 Segurança
 
-- [ ] **1. Containers de dev expostos na rede** (`docker-compose.yml`)
+- [x] **1. Containers de dev expostos na rede** (`docker-compose.yml`)
+  Já resolvido: os containers tinham sido recriados com as portas em `127.0.0.1` (conferido com `docker inspect` e `netstat`).
   O compose já publica o Postgres e o PgAdmin só em `127.0.0.1`, mas os containers em execução foram criados antes dessa mudança e continuam em `0.0.0.0`.
   - Correção: recriar os containers com `docker compose up -d`. Os dados ficam no volume `.docker/db` e não são perdidos.
   - Verificação: `docker ps` mostra as portas em `127.0.0.1`, e a aplicação continua conectando ao banco.
