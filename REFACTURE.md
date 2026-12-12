@@ -38,14 +38,17 @@ Todo item deve manter estes comportamentos. Os testes da Fase 0 devem cobrir cad
   - Correção: trocar por `await expect(...).rejects.toMatchObject(...)` e por `expect(user).not.toBeNull()`.
   - Verificação: quebrar a regra de propósito (ex.: tirar a checagem de username duplicado) e ver o teste falhar.
 
-- [ ] **0.2. Testes de caracterização dos invariantes**
-  Antes de mexer nos controllers e casos de uso, garantir testes para os invariantes 1 a 4 e 7. Os casos de uso já têm boa parte; faltam testes de ponta a ponta pelas rotas (`server.inject`) com os repositórios fake, por exemplo:
-  - `/codes/email-verify` e `/codes/password-reset` respondem igual para e-mail existente e inexistente;
-  - `/login` responde `Invalid credentials` para usuário inexistente e senha errada;
-  - refresh token reutilizado → 401 e todas as sessões revogadas;
-  - `PUT/DELETE /users/:id` de outro usuário → 403;
-  - token `password-reset` não acessa rotas privadas e token `access` não redefine senha.
-  - Depende do item 2.2 (composition root) para injetar os fakes. Se ficar difícil antes disso, fazer só o que for possível agora e completar logo após o 2.2.
+- [x] **0.2. Testes de ponta a ponta dos invariantes** (`src/infra/http/SecurityInvariants.spec.ts`)
+  Testes pelas rotas (`server.inject`) com os repositórios fake, cobrindo os invariantes 1, 2, 3, 4, 7 e o cookie do 8:
+  - rotas de código, login e validação de código respondem igual para conta existente e inexistente;
+  - as rotas públicas de código respondem sem esperar o envio do e-mail;
+  - o código vale uma vez e só para o seu tipo;
+  - o refresh token reutilizado revoga todas as sessões; o logout revoga a sessão; o logout geral revoga todas;
+  - a troca de senha revoga todas as sessões e o próprio token de reset;
+  - token `access` não redefine senha e token `password-reset` não acessa rotas privadas;
+  - um usuário não altera nem apaga a conta de outro.
+  - Verificado com mutações: quebrar cada um desses comportamentos faz algum teste falhar.
+  - Pendente para o item 2.2: hoje os fakes entram pelo mapa de instâncias da `Factory` (classe `TestFactory` no teste). Com o composition root, passar os fakes pelo container.
 
 ---
 
@@ -106,6 +109,7 @@ Todo item deve manter estes comportamentos. Os testes da Fase 0 devem cobrir cad
   Controllers montam casos de uso e escolhem implementações (`RepositoryFactory.getX()`, `ServiceFactory.getX()`), e às vezes ignoram as factories (`new BcryptHasher()` no login, `new JWTTokenManager()` no reset de senha). Classes de infra usam factories como valor padrão do construtor. Isso fere o DIP, dificulta testes e deixa a montagem espalhada. `Factory.make(key, Repository: any)` também perde a tipagem.
   - Correção: um composition root (`src/main/container.ts`) que cria tudo uma vez (Prisma, repositórios, serviços, casos de uso) e passa para os controllers, middlewares e jobs pelo construtor. Remover `infra/factories`.
   - Segurança: conferir que o `AuthMiddleware` e os casos de uso usam a **mesma** instância do repositório de tokens, e que o `dummyHash` continua sendo gerado pelo mesmo hasher.
+  - Trocar a `TestFactory` do `SecurityInvariants.spec.ts` por um container montado com os fakes. Esse teste tem que passar sem alteração nas asserções.
 
 - [ ] **2.3. `env` global importado dentro da infra** (`JWTTokenManager`, `Nodemailer`, `HmacCodeHasher`, `Prisma`, `HttpServer`)
   As classes leem `env` direto; o `HttpServer.spec.ts` precisa **alterar** o `env` global para testar. O `env.ts` também repete cada variável à mão.
