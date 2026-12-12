@@ -32,11 +32,12 @@ A ordem considera o risco e as dependências entre os itens. O item 7 fica por �
       - ou criar um segundo limpador no `HttpServer.run()`.
   - Verificação: testes do repositório fake e do limpador, e um código vencido apagado no banco de dev ao subir o servidor.
 
-- [ ] **3. Vulnerabilidades moderadas em dependências de desenvolvimento** (`package.json`)
+- [x] **3. Vulnerabilidades moderadas em dependências de desenvolvimento** (`package.json`)
   O `npm audit` aponta vulnerabilidades moderadas no `jest` e no `copyfiles` (via `glob`/`minimatch`). Elas não vão para produção.
   - `jest`: há correção disponível. Atualizar e rodar a suíte inteira.
   - `copyfiles`: sem correção. Ele só copia os templates `.html` no `build:html`. Trocar por um script Node curto (`fs.cpSync`) ou por um pacote mantido, e remover o `copyfiles`.
   - Verificação: `npm audit` sem esses avisos, `npm run build` gerando os templates em `dist`, e os testes passando.
+  - Feito: `copyfiles` trocado por `src/scripts/copy_html.ts`, e `overrides` de `glob`/`minimatch` só nos pacotes do jest. Remover esses overrides quando o jest passar a usar um `glob` corrigido.
 
 ## 🟡 Qualidade
 

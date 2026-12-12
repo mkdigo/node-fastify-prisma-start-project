@@ -7,7 +7,7 @@
     "dev": "tsx --env-file .env --watch src/main.ts",
     "start": "node --env-file .env dist/main.js",
     "check": "tsc --noEmit",
-    "build:html": "copyfiles -u 1 \"src/**/*.html\" dist",
+    "build:html": "tsx ./src/scripts/copy_html.ts",
     "build": "tsc --project tsconfig.build.json && tsc-alias && npm run build:html",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "app:secret": "tsx ./src/scripts/create_app_secret.ts",
@@ -62,7 +62,6 @@
     "@types/node": "^26.1.1",
     "@types/nodemailer": "^8.0.1",
     "@types/pg": "^8.20.0",
-    "copyfiles": "^2.4.1",
     "jest": "^30.4.2",
     "ts-jest": "^29.4.11",
     "tsc-alias": "^1.9.1",
@@ -70,6 +69,19 @@
     "typescript": "^6.0.3"
   },
   "overrides": {
-    "effect": "^3.22.6"
+    "effect": "^3.22.6",
+    "@jest/reporters": {
+      "glob": "^15.0.3"
+    },
+    "jest-config": {
+      "glob": "^15.0.3"
+    },
+    "jest-runtime": {
+      "glob": "^15.0.3"
+    },
+    "test-exclude": {
+      "glob": "^15.0.3",
+      "minimatch": "^11.0.12"
+    }
   }
 }
