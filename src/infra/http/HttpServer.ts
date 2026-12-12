@@ -19,7 +19,7 @@ import { Router } from './Router/Router.js';
 import { env } from '#/env.js';
 import { Exception } from '#/Exception.js';
 import { HttpErrorHandler } from './errors/HttpErrorHandler.js';
-import { ExpiredTokenCleaner } from '#infra/services/ExpiredTokenCleaner.js';
+import { ExpiredDataCleaner } from '#infra/services/ExpiredDataCleaner.js';
 import { RepositoryFactory } from '#infra/factories/RepositoryFactory.js';
 
 export type TServer = FastifyInstance;
@@ -86,13 +86,14 @@ export class HttpServer {
   }
 
   public async run(): Promise<void> {
-    const tokenCleaner = new ExpiredTokenCleaner(
-      RepositoryFactory.getTokenRepository(),
-    );
-    this.server.addHook('onClose', async () => tokenCleaner.stop());
+    const dataCleaner = new ExpiredDataCleaner([
+      { name: 'tokens', repository: RepositoryFactory.getTokenRepository() },
+      { name: 'codes', repository: RepositoryFactory.getCodeRepository() },
+    ]);
+    this.server.addHook('onClose', async () => dataCleaner.stop());
 
     await this.build();
-    tokenCleaner.start();
+    dataCleaner.start();
 
     this.server.listen({ port: env.APP_PORT, host: '0.0.0.0' }, (err) => {
       console.log(`Server running on port ${env.APP_PORT}`);

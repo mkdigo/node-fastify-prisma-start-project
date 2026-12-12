@@ -57,4 +57,13 @@ export class CodeRepositoryPrisma extends Prisma implements ICodeRepository {
       },
     });
   }
+
+  async deleteExpired(): Promise<number> {
+    const { count } = await this.prisma.code.deleteMany({
+      where: {
+        expires_in: { lt: Math.round(Date.now() / 1000) },
+      },
+    });
+    return count;
+  }
 }

@@ -16,4 +16,6 @@ export interface ICodeRepository {
    */
   incrementAttempts(id: string, maxAttempts: number): Promise<boolean>;
   deleteAll(userId: string): Promise<void>;
+  /** Apaga os códigos expirados e retorna quantos foram apagados. */
+  deleteExpired(): Promise<number>;
 }

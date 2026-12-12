@@ -22,7 +22,7 @@ A ordem considera o risco e as dependências entre os itens. O item 7 fica por �
   - Correção: recriar os containers com `docker compose up -d`. Os dados ficam no volume `.docker/db` e não são perdidos.
   - Verificação: `docker ps` mostra as portas em `127.0.0.1`, e a aplicação continua conectando ao banco.
 
-- [ ] **2. Limpeza da tabela `codes`** (`CodeRepositoryPrisma.ts`)
+- [x] **2. Limpeza da tabela `codes`** (`CodeRepositoryPrisma.ts`)
   Os códigos vencidos que não foram usados ficam na tabela para sempre, como acontecia com a `tokens` antes do item 19 da auditoria. A coluna `expires_in` guarda um timestamp em segundos.
   - Correção:
     - adicionar `deleteExpired()` ao `ICodeRepository`, implementado no Prisma e no fake;
