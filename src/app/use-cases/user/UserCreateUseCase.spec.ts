@@ -5,7 +5,6 @@ import { UserCreateUseCase } from './UserCreateUseCase.js';
 import { UserRepositoryFake } from '#infra/database/repositories/fake/UserRepositoryFake.js';
 import { User } from '#domain/entities/User.js';
 import { BcryptHasher } from '#infra/services/BcryptHasher.js';
-import { Exception } from '#/Exception.js';
 import { Password } from '#domain/value-objects/Password.js';
 
 describe('UserCreateUseCase', () => {
@@ -29,35 +28,34 @@ describe('UserCreateUseCase', () => {
   );
 
   it('should be able to create a new user', async () => {
+    const { password, ...data } = input;
     const newUser = await userCreateUseCase.execute(input);
-    const password = passwordHasher.hashPassword('123');
     expect(newUser).toBeInstanceOf(User);
-    expect(newUser).toMatchObject({ ...input, password });
+    expect(newUser).toMatchObject(data);
+    expect(newUser.password).not.toBe(password.value);
+    await expect(
+      passwordHasher.comparePassword(password.value, newUser.password),
+    ).resolves.toBe(true);
   });
 
   it('should not be able to create a new user when the email has already been taken.', async () => {
-    try {
-      await userCreateUseCase.execute({
-        ...input,
-        email: new Email('usertest@mail.com'),
-        username: 'usertest2',
-      });
-    } catch (error: any) {
-      expect(error).toBeInstanceOf(Exception);
-      expect(error.message).toBe('This email has already been taken.');
-    }
+    await expect(
+      userCreateUseCase.execute({ ...input, username: 'usertest2' }),
+    ).rejects.toMatchObject({
+      code: 409,
+      message: 'This email has already been taken.',
+    });
   });
 
   it('should not be able to create a new user when the username has already been taken.', async () => {
-    try {
-      await userCreateUseCase.execute({
+    await expect(
+      userCreateUseCase.execute({
         ...input,
         email: new Email('usertest2@mail.com'),
-        username: 'usertest',
-      });
-    } catch (error: any) {
-      expect(error).toBeInstanceOf(Exception);
-      expect(error.message).toBe('This username has already been taken.');
-    }
+      }),
+    ).rejects.toMatchObject({
+      code: 409,
+      message: 'This username has already been taken.',
+    });
   });
 });

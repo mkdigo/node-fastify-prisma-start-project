@@ -10,6 +10,7 @@ describe('Password Object Value', () => {
 
   it('should throw an error', () => {
     const rawPassword = '123';
+    expect.assertions(2);
     try {
       new Password(rawPassword);
     } catch (error: any) {

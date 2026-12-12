@@ -2,7 +2,7 @@ import { UserRepositoryFake } from '#infra/database/repositories/fake/UserReposi
 import { UserUpdateUseCase } from './UserUpdateUseCase.js';
 import { Zipcode } from '#domain/value-objects/Zipcode.js';
 import { Cellphone } from '#domain/value-objects/Cellphone.js';
-import { Exception } from '#/Exception.js';
+import { Email } from '#domain/value-objects/Email.js';
 
 describe('UserUpdateUseCase', () => {
   const userRepository = new UserRepositoryFake();
@@ -17,9 +17,14 @@ describe('UserUpdateUseCase', () => {
     username: 'newUsername',
   };
 
+  const findCommonUser = async () => {
+    const user = await userRepository.findByEmail(new Email('user@mail.com'));
+    expect(user).not.toBeNull();
+    return user!;
+  };
+
   it('should be able to update a user', async () => {
-    const user = await userRepository.findByUsername('user');
-    if (!user) return;
+    const user = await findCommonUser();
 
     const updatedUser = await userUpdateUseCase.execute(user.id, input);
 
@@ -27,17 +32,13 @@ describe('UserUpdateUseCase', () => {
   });
 
   it('should not be able to update a user when the username has already been taken.', async () => {
-    try {
-      const user = await userRepository.findByUsername('newUsername');
-      if (!user) return;
+    const user = await findCommonUser();
 
-      await userUpdateUseCase.execute(user.id, {
-        ...input,
-        username: 'admin',
-      });
-    } catch (error: any) {
-      expect(error).toBeInstanceOf(Exception);
-      expect(error.message).toBe('This username has already been taken.');
-    }
+    await expect(
+      userUpdateUseCase.execute(user.id, { ...input, username: 'admin' }),
+    ).rejects.toMatchObject({
+      code: 409,
+      message: 'This username has already been taken.',
+    });
   });
 });
