@@ -1,91 +1,59 @@
-# Correções de segurança: próximos passos
+# Melhorias pendentes: próximos passos
 
-Lista gerada pela auditoria de segurança de 11/12/2026.
+A auditoria de segurança de 11/12/2026 (20 itens) foi concluída. Os detalhes de cada correção estão nos commits `513b1d1` a `9543712` (`git log 513b1d1^..9543712`).
 
-Como trabalhamos: um item por vez. Para cada item, apresentar o plano, aplicar as alterações, revisar e fazer um commit separado. Não fazer refactors fora do escopo do item.
+Esta lista reúne o que ficou de fora da auditoria.
 
-Marque com `[x]` quando o item estiver concluído e anote o commit.
+Como trabalhamos:
+- Um item por vez.
+- Para cada item: apresentar o plano, aplicar as alterações, verificar e fazer um commit separado.
+- Não fazer refactors fora do escopo do item.
+- Marque com `[x]` antes do commit, no mesmo commit.
+
+A ordem considera o risco e as dependências entre os itens. O item 7 fica por último porque os itens anteriores podem criar migrations.
 
 ---
 
-## 🔴 Crítico
+## 🟠 Segurança
 
-- [x] **1. Refresh token revogado continua válido** (commit `513b1d1`)
-  O cookie guardava `{id, content}`, os dois controlados pelo cliente. Agora o cookie guarda só o JWT, o `id` vem do JWT verificado e o token é consumido de forma atômica, com detecção de reuso.
+- [ ] **1. Containers de dev expostos na rede** (`docker-compose.yml`)
+  O compose já publica o Postgres e o PgAdmin só em `127.0.0.1`, mas os containers em execução foram criados antes dessa mudança e continuam em `0.0.0.0`.
+  - Correção: recriar os containers com `docker compose up -d`. Os dados ficam no volume `.docker/db` e não são perdidos.
+  - Verificação: `docker ps` mostra as portas em `127.0.0.1`, e a aplicação continua conectando ao banco.
 
-## 🟠 Alto
+- [ ] **2. Limpeza da tabela `codes`** (`CodeRepositoryPrisma.ts`)
+  Os códigos vencidos que não foram usados ficam na tabela para sempre, como acontecia com a `tokens` antes do item 19 da auditoria. A coluna `expires_in` guarda um timestamp em segundos.
+  - Correção:
+    - adicionar `deleteExpired()` ao `ICodeRepository`, implementado no Prisma e no fake;
+    - avaliar se vale um índice em `expires_in`;
+    - fazer a limpeza periódica dos códigos rodar junto com a dos tokens, de um destes jeitos:
+      - generalizar o `ExpiredTokenCleaner` para um limpador de dados expirados;
+      - ou criar um segundo limpador no `HttpServer.run()`.
+  - Verificação: testes do repositório fake e do limpador, e um código vencido apagado no banco de dev ao subir o servidor.
 
-- [x] **2. Access token e refresh token são intercambiáveis** (commit `d6d8558`)
-  Os dois tokens agora têm tipos separados e ficam vinculados à sessão. O logout revoga a sessão atual.
+- [ ] **3. Vulnerabilidades moderadas em dependências de desenvolvimento** (`package.json`)
+  O `npm audit` aponta vulnerabilidades moderadas no `jest` e no `copyfiles` (via `glob`/`minimatch`). Elas não vão para produção.
+  - `jest`: há correção disponível. Atualizar e rodar a suíte inteira.
+  - `copyfiles`: sem correção. Ele só copia os templates `.html` no `build:html`. Trocar por um script Node curto (`fs.cpSync`) ou por um pacote mantido, e remover o `copyfiles`.
+  - Verificação: `npm audit` sem esses avisos, `npm run build` gerando os templates em `dist`, e os testes passando.
 
-- [x] **3. Sem rate limiting, e o limite de 5 tentativas pode ser burlado** (commit `b5fbbb5`)
-  Adicionado o `@fastify/rate-limit` (limite global mais limites por rota) e o incremento atômico de `attempts` antes da comparação.
+## 🟡 Qualidade
 
-- [x] **4. Banco exposto com credenciais padrão** (commit `536694e`)
-  - `docker-compose.yml` (dev): Postgres e pgAdmin escutando só em `127.0.0.1`. Credenciais via variável de ambiente, com `admin` como padrão no dev (`${POSTGRES_PASSWORD:-admin}`).
-  - `docker-compose-production.example.yml`:
-    - remover `ports` do `db`, para que o banco só seja acessado pela rede interna do Docker;
-    - tornar a senha obrigatória, sem valor padrão (`${POSTGRES_PASSWORD:?...}`);
-    - corrigir o caminho do Dockerfile (`./.docker.prod/node/Dockerfile` não existe; o certo é `./.docker/node/Dockerfile`);
-    - app escutando só em `127.0.0.1:3002`, atrás de proxy reverso (cenário do `APP_TRUST_PROXY`).
-  - `.env.example`: adicionar `POSTGRES_USER`, `POSTGRES_PASSWORD` e `POSTGRES_DB`. Documentar que em produção o `DATABASE_URL` usa o host `db` e que a senha deve ser alfanumérica, como a de `openssl rand -hex 32` (ver item 18).
-  - Validar com `docker compose config`.
+- [ ] **4. Teste do Nodemailer envia e-mail real** (`Nodemailer.spec.ts`)
+  O teste "should be able to send an email" envia pelo SMTP do `.env` (hoje o Mailtrap) a cada `npm test`. Sem rede, ou com o SMTP fora do ar, a suíte falha.
+  - Correção: rodar esse teste só quando uma variável pedir (ex.: `MAIL_INTEGRATION_TEST=true`). Também tirar o `try/catch`, que hoje é desnecessário.
+  - Verificação: `npm test` passa sem enviar e-mail, e o teste ainda envia quando a variável é definida.
 
-- [x] **5. Dependências vulneráveis** (commit `c4dae40`)
-  `npm audit --omit=dev` encontrou 20 vulnerabilidades (1 crítica, 12 altas): fastify, zod, nodemailer, prisma, @fastify/swagger-ui e cross-spawn (indireta).
-  Correção: `npm audit fix`, rodar `npm test` e colocar `npm audit` no CI.
+- [ ] **5. Título do Swagger fixo** (`HttpServer.ts`)
+  O título e a descrição estão fixos como `'Powerlifting API'`. Correção: usar o `APP_NAME`.
 
-## 🟡 Médio
+- [ ] **6. Dockerfile sem uso** (`.docker/builder/Dockerfile`)
+  Nenhum compose nem script faz referência a ele. Correção: confirmar que não é usado e apagar.
 
-- [x] **6. Mensagens de erro internas vão para o cliente** (commit `dfee377`)
-  - `HttpServer.ts`: o erro 500 devolve `error.message`, que pode conter detalhes do Prisma ou do `JSON.parse`.
-  - `VerificationCodeMail.ts` repassa o erro do SMTP.
-  - `JWTTokenManager.ts` devolve "invalid signature" ou "jwt expired".
-  Correção: no 500, responder sempre `{ message: 'Internal server error.' }` e manter os detalhes só no log.
+## 🔵 Fechamento da base
 
-- [x] **7. Dá para descobrir quais usuários existem** (commit `bf8daae`)
-  - `UserCreateSecurityCodeUseCase.ts` responde 404 "Email not found" em `/codes/*`.
-  - No login, quando o usuário não existe, o `bcrypt.compare` falha imediatamente. A diferença de tempo revela quais usernames existem.
-  Correção: sempre responder `200 { success: true }` nos endpoints de código e só enviar o e-mail se o usuário existir. No login, comparar com um hash fictício quando o usuário não existir.
-
-- [x] **8. Promises sem `await` podem derrubar o servidor** (commit `227273b`)
-  `UserCreatePasswordResetTokenUseCase.ts`: `codeRepository.deleteAll` e `tokenRepository.create` rodam sem `await`. Se o banco falhar, a rejeição não tratada encerra o processo. Também há uma corrida: o token volta ao cliente antes de ser gravado no banco.
-  Correção: colocar `await` nas duas chamadas.
-
-- [x] **9. Cookie não validado no logout e no refresh** (resolvido junto com os itens 1 e 2)
-  O cookie agora guarda só o JWT, e o logout revoga a sessão do usuário autenticado (`banSession`), sem usar um id vindo do cliente.
-
-## 🔵 Baixo / boas práticas
-
-- [x] **10. JWT** (`JWTTokenManager.ts`, `EnvFileValidator.ts`) (commit `e8d3c26`)
-  Passar `algorithms: ['HS256']` no `verify`, definir `issuer`/`audience` e exigir `JWT_SECRET` com 32 ou mais caracteres (hoje aceita 8).
-
-- [x] **11. Códigos de verificação** (`Code.ts`, `RandomCode.ts`)
-  A comparação usa `RegExp` e não tem tempo constante: usar `crypto.timingSafeEqual` após `toUpperCase()`. Gerar os caracteres com `randomInt(0, 36)`, porque o método atual tem viés de módulo (256 % 36). Guardar o código como hash (SHA-256) no banco.
-
-- [x] **12. Tamanho e normalização das entradas** (`UserSchemas.ts`, `AuthenticationSchemas.ts`)
-  Nenhuma string tem `.max()`. Limitar a senha a 72 bytes, porque o bcrypt ignora o que passa disso. Normalizar o e-mail com `trim().toLowerCase()`.
-
-- [x] **13. Logs** (`Logger.ts`, `HttpServer.ts`)
-  Todo erro, inclusive 400 e 401, vira uma linha em disco, sem rotação, e um atacante pode lotar o disco. Logar 4xx com nível menor ou amostrado e rotacionar os arquivos. Lembrar que IP é dado pessoal (LGPD).
-
-- [x] **14. Headers de segurança e Swagger** (`HttpServer.ts`)
-  Registrar o `@fastify/helmet`. Ativar o Swagger só quando `NODE_ENV === 'development'`.
-
-- [x] **15. Rotas de logout** (`PrivateRoutes.ts`, `RefreshTokenCookie.ts`)
-  `logout` e `logout-all-devices` usam GET: trocar para POST. Restringir o cookie do refresh com `path: '/tokens'`.
-
-- [x] **16. Dockerfile** (`.docker/node/Dockerfile`)
-  A imagem roda como root: adicionar `USER node`. Usar `npm ci --omit=dev` em vez de `npm install`.
-
-- [x] **17. SMTP** (`Nodemailer.ts`)
-  Adicionar `requireTLS: true`.
-
-- [x] **18. Validação do `DATABASE_URL`** (`EnvFileValidator.ts`)
-  A regex `\w+:\w+` não aceita senhas com caracteres especiais. Validar com `z.url()`. Resolvido montando a URL a partir das variáveis `POSTGRES_*`.
-
-- [x] **19. Limpeza da tabela `tokens`** (`TokenRepositoryPrisma.ts`)
-  A tabela nunca é limpa. Guardar `expires_at` e apagar periodicamente os tokens expirados.
-
-- [x] **20. Falha no envio de e-mail é silenciosa** (`Nodemailer.ts`)
-  O `send` captura o erro do SMTP e só faz `console.error`. A API responde sucesso mesmo quando o e-mail não sai: o usuário não recebe o código e o erro não chega ao log do projeto. Correção: deixar o erro seguir para o `HttpErrorHandler` (log completo e 500 genérico ao cliente). Junto: o `HttpErrorHandler` usava `request.raw.destroyed`, que fica true assim que o corpo é lido, e respondia 499 a erros reais em POST/PUT/PATCH; agora usa `request.raw.socket.destroyed`.
+- [ ] **7. Juntar as migrations em uma inicial** (`src/infra/database/prisma/migrations`)
+  Hoje são 3 migrations, e as duas últimas são ajustes da auditoria. Como o projeto é uma base, uma migration inicial única é mais limpa para os projetos futuros.
+  - Correção: apagar as migrations e gerar uma nova `create_initial_tables` a partir do `schema.prisma` atual.
+  - Atenção: exige resetar o banco de dev (`npm run db:reset` e depois `npm run migrate:dev`), o que apaga os dados locais.
+  - Verificação: `prisma migrate status` limpo, os testes passando e o servidor subindo.
