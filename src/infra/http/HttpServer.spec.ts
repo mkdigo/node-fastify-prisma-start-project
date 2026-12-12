@@ -60,6 +60,10 @@ describe('HttpServer', () => {
       url: '/documentation/json',
     });
     expect(json.statusCode).toBe(200);
+    expect(json.json().info).toMatchObject({
+      title: `${env.APP_NAME} API`,
+      description: `Documentação da ${env.APP_NAME} API`,
+    });
 
     const page = await server.inject({
       method: 'GET',

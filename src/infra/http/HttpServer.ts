@@ -144,8 +144,8 @@ export class HttpServer {
       await this.server.register(fastifySwagger, {
         openapi: {
           info: {
-            title: 'Powerlifting API',
-            description: 'Powerlifting API documentation',
+            title: `${env.APP_NAME} API`,
+            description: `Documentação da ${env.APP_NAME} API`,
             version: '1.0.0',
           },
           servers: [{ url: `http://localhost:${env.APP_PORT}` }],

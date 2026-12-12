@@ -46,7 +46,7 @@ A ordem considera o risco e as dependências entre os itens. O item 7 fica por �
   - Correção: rodar esse teste só quando uma variável pedir (ex.: `MAIL_INTEGRATION_TEST=true`). Também tirar o `try/catch`, que hoje é desnecessário.
   - Verificação: `npm test` passa sem enviar e-mail, e o teste ainda envia quando a variável é definida.
 
-- [ ] **5. Título do Swagger fixo** (`HttpServer.ts`)
+- [x] **5. Título do Swagger fixo** (`HttpServer.ts`)
   O título e a descrição estão fixos como `'Powerlifting API'`. Correção: usar o `APP_NAME`.
 
 - [ ] **6. Dockerfile sem uso** (`.docker/builder/Dockerfile`)
