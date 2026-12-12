@@ -3,6 +3,7 @@ import { EnvFileValidator } from './EnvFileValidator.js';
 describe('EnvFileValidator', () => {
   const validEnv = {
     NODE_ENV: 'test',
+    APP_NAME: 'My App',
     APP_PORT: 3000,
     LOGGER: false,
     APP_SECRET: 'a'.repeat(32),
@@ -69,7 +70,7 @@ describe('EnvFileValidator', () => {
     },
   );
 
-  it.each(['JWT_SECRET', 'APP_SECRET', 'JWT_ISSUER', 'JWT_AUDIENCE'])(
+  it.each(['JWT_SECRET', 'APP_SECRET', 'JWT_ISSUER', 'JWT_AUDIENCE', 'APP_NAME'])(
     'should reject an empty %s',
     (key) => {
       expect(() =>
@@ -82,7 +83,7 @@ describe('EnvFileValidator', () => {
     },
   );
 
-  it.each(['JWT_SECRET', 'APP_SECRET', 'JWT_ISSUER', 'JWT_AUDIENCE'])('should reject a missing %s', (key) => {
+  it.each(['JWT_SECRET', 'APP_SECRET', 'JWT_ISSUER', 'JWT_AUDIENCE', 'APP_NAME'])('should reject a missing %s', (key) => {
     expect(() =>
       new EnvFileValidator().execute({ ...validEnv, [key]: undefined }),
     ).toThrow(

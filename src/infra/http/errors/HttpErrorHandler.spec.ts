@@ -6,12 +6,18 @@ describe('HttpErrorHandler', () => {
   const buildServer = async () => {
     const logged: unknown[] = [];
     const warned: unknown[] = [];
+    let handled = () => {};
+    const errorHandled = new Promise<void>((resolve) => (handled = resolve));
+    let started = () => {};
+    const clientGoneStarted = new Promise<void>((resolve) => (started = resolve));
     const logger = {
       error: async (error: unknown) => {
         logged.push(error);
+        handled();
       },
       warn: async (warning: unknown) => {
         warned.push(warning);
+        handled();
       },
     };
 
@@ -31,9 +37,18 @@ describe('HttpErrorHandler', () => {
       throw { detail: 'internal detail' };
     });
     server.post('/echo', async (request) => request.body);
+    server.post('/fails-after-await', async () => {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      throw new Error('connect ECONNREFUSED');
+    });
+    server.post('/client-gone', async (request) => {
+      started();
+      await new Promise((resolve) => request.raw.socket.once('close', resolve));
+      throw new Error('connect ECONNREFUSED');
+    });
 
     await server.ready();
-    return { server, logged, warned };
+    return { server, logged, warned, errorHandled, clientGoneStarted };
   };
 
   it('should keep the status and message of business exceptions', async () => {
@@ -112,6 +127,41 @@ describe('HttpErrorHandler', () => {
     });
     expect(response.statusCode).toBe(413);
     await server.close();
+  });
+
+  describe('with a real connection', () => {
+    const post = (url: string, signal?: AbortSignal) =>
+      fetch(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{"a":1}',
+        signal,
+      });
+
+    it('should answer 500 when a request with a body fails after an await', async () => {
+      const { server, logged, warned } = await buildServer();
+      const address = await server.listen({ port: 0, host: '127.0.0.1' });
+      const response = await post(`${address}/fails-after-await`);
+      expect(response.status).toBe(500);
+      expect(logged).toHaveLength(1);
+      expect(warned).toHaveLength(0);
+      await server.close();
+    });
+
+    it('should log as a warning when the client closes the connection', async () => {
+      const { server, logged, warned, errorHandled, clientGoneStarted } =
+        await buildServer();
+      const address = await server.listen({ port: 0, host: '127.0.0.1' });
+      const controller = new AbortController();
+      const request = post(`${address}/client-gone`, controller.signal);
+      await clientGoneStarted;
+      controller.abort();
+      await expect(request).rejects.toThrow();
+      await errorHandled;
+      expect(warned).toHaveLength(1);
+      expect(logged).toHaveLength(0);
+      await server.close();
+    });
   });
 
   it('should answer 415 for an unsupported content-type instead of 500', async () => {

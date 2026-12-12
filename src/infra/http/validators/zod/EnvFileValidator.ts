@@ -10,6 +10,7 @@ export class EnvFileValidator extends Validator implements IEnvFileValidator {
   public execute(input: any): TEnvValidatorOutput {
     const schema = this.z.object({
       NODE_ENV: this.z.literal(['development', 'production', 'test']),
+      APP_NAME: this.z.string().trim().min(1),
       APP_PORT: this.z.number().gte(1),
       LOGGER: this.z.boolean(),
       // Gerado por npm run app:secret (128 caracteres).

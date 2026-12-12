@@ -59,7 +59,9 @@ export class HttpErrorHandler {
       };
     }
 
-    if (request.raw.destroyed)
+    // request.raw.destroyed fica true assim que o corpo é lido, mesmo com o
+    // cliente conectado. Só o socket fechado indica que o cliente desistiu.
+    if (request.raw.socket?.destroyed)
       return { statusCode: 499, body: { message: 'Client Closed Request' } };
 
     // Erros 4xx do Fastify e dos plugins (JSON inválido, payload grande

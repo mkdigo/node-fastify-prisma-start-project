@@ -1,3 +1,4 @@
+import { env } from '#/env.js';
 import { Nodemailer } from './Nodemailer.js';
 import { Email } from '#/domain/value-objects/Email.js';
 
@@ -25,6 +26,34 @@ describe('Nodemailer', () => {
       NODE_ENV: 'development',
     });
     expect(options.requireTLS).toBe(false);
+  });
+
+  it('should propagate the SMTP error', async () => {
+    const mail = new Nodemailer();
+    const error = new Error('SMTP unavailable');
+    (mail as any).transporter = {
+      sendMail: async () => {
+        throw error;
+      },
+    };
+
+    await expect(
+      mail.send({ to: [new Email('user1@mail.com')], subject: 'Testing' }),
+    ).rejects.toBe(error);
+  });
+
+  it('should send from MAIL_FROM with APP_NAME as the sender name', async () => {
+    const mail = new Nodemailer();
+    const sent: any[] = [];
+    (mail as any).transporter = {
+      sendMail: async (options: any) => {
+        sent.push(options);
+      },
+    };
+
+    await mail.send({ to: [new Email('user1@mail.com')], subject: 'Testing' });
+
+    expect(sent[0].from).toEqual({ name: env.APP_NAME, address: env.MAIL_FROM });
   });
 
   it('should be able to send an email', async () => {

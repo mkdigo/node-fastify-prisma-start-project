@@ -2,6 +2,7 @@ import { StringValue } from 'ms';
 import { ValidatorFactory } from './infra/factories/ValidatorFactory.js';
 
 const NODE_ENV = process.env.NODE_ENV;
+const APP_NAME = process.env.APP_NAME;
 const APP_PORT = !isNaN(Number(process.env.APP_PORT))
   ? Number(process.env.APP_PORT)
   : 3000;
@@ -31,6 +32,7 @@ const POSTGRES_SSLMODE = process.env.POSTGRES_SSLMODE;
 
 const data = {
   NODE_ENV,
+  APP_NAME,
   APP_PORT,
   APP_CORS_ORIGIN,
   APP_TRUST_PROXY,

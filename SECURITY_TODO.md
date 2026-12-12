@@ -87,5 +87,5 @@ Marque com `[x]` quando o item estiver concluído e anote o commit.
 - [x] **19. Limpeza da tabela `tokens`** (`TokenRepositoryPrisma.ts`)
   A tabela nunca é limpa. Guardar `expires_at` e apagar periodicamente os tokens expirados.
 
-- [ ] **20. Falha no envio de e-mail é silenciosa** (`Nodemailer.ts`)
-  O `send` captura o erro do SMTP e só faz `console.error`. A API responde sucesso mesmo quando o e-mail não sai: o usuário não recebe o código e o erro não chega ao log do projeto. Correção: deixar o erro seguir para o `HttpErrorHandler` (log completo e 500 genérico ao cliente).
+- [x] **20. Falha no envio de e-mail é silenciosa** (`Nodemailer.ts`)
+  O `send` captura o erro do SMTP e só faz `console.error`. A API responde sucesso mesmo quando o e-mail não sai: o usuário não recebe o código e o erro não chega ao log do projeto. Correção: deixar o erro seguir para o `HttpErrorHandler` (log completo e 500 genérico ao cliente). Junto: o `HttpErrorHandler` usava `request.raw.destroyed`, que fica true assim que o corpo é lido, e respondia 499 a erros reais em POST/PUT/PATCH; agora usa `request.raw.socket.destroyed`.

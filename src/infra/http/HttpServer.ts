@@ -34,7 +34,9 @@ export type TRequest<T extends RequestConfig = any> = {
   ip: string;
   url: string;
   raw: {
-    destroyed: boolean;
+    socket?: {
+      destroyed: boolean;
+    };
   };
   body: T['Body'] extends undefined ? any : T['Body'];
   params: T['Params'] extends undefined ? any : T['Params'];

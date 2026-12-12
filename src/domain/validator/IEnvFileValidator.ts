@@ -2,6 +2,7 @@ import { StringValue } from 'ms';
 
 export type TEnvValidatorOutput = {
   NODE_ENV: 'development' | 'production' | 'test';
+  APP_NAME: string;
   APP_PORT: number;
   APP_CORS_ORIGIN: string;
   APP_TRUST_PROXY: false | string;

@@ -41,16 +41,12 @@ export class Nodemailer implements IMail {
   };
 
   public send = async ({ to, subject, text, html }: TMailSend) => {
-    try {
-      await this.transporter.sendMail({
-        from: `"Powerlifting Team" <${env.MAIL_FROM}>`,
-        to: to.map((email) => email.address).join(', '),
-        subject,
-        text,
-        html,
-      });
-    } catch (err: any) {
-      console.error('Error while sending mail:', err);
-    }
+    await this.transporter.sendMail({
+      from: { name: env.APP_NAME, address: env.MAIL_FROM },
+      to: to.map((email) => email.address).join(', '),
+      subject,
+      text,
+      html,
+    });
   };
 }
