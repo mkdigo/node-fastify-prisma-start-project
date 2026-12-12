@@ -88,6 +88,7 @@
     "prisma@7.10.1": true,
     "@prisma/engines@7.10.1": true,
     "bcrypt@6.0.0": true,
-    "esbuild@0.28.1": true
+    "esbuild@0.28.1": true,
+    "@parcel/watcher": false
   }
 }
