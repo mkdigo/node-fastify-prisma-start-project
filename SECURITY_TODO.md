@@ -49,7 +49,7 @@ A ordem considera o risco e as dependências entre os itens. O item 7 fica por �
 - [x] **5. Título do Swagger fixo** (`HttpServer.ts`)
   O título e a descrição estão fixos como `'Powerlifting API'`. Correção: usar o `APP_NAME`.
 
-- [ ] **6. Dockerfile sem uso** (`.docker/builder/Dockerfile`)
+- [x] **6. Dockerfile sem uso** (`.docker/builder/Dockerfile`)
   Nenhum compose nem script faz referência a ele. Correção: confirmar que não é usado e apagar.
 
 ## 🔵 Fechamento da base
