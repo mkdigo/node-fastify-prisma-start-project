@@ -64,7 +64,7 @@ Todo item deve manter estes comportamentos. Os testes da Fase 0 devem cobrir cad
   - Correção: `User.create` e `TUserCreateInput` recebem `passwordHash: string`; o `Password` só existe antes do hash. Opcional: um tipo próprio (`PasswordHash`) para o compilador barrar a troca.
   - Segurança: reforça o invariante 9.
 
-- [ ] **1.3. Limite de 72 bytes só no schema HTTP** (`Password.ts`, `Fields.ts`)
+- [x] **1.3. Limite de 72 bytes só no schema HTTP** (`Password.ts`, `Fields.ts`)
   O limite do bcrypt está só no Zod. Outro ponto de entrada (script, fila, CLI) poderia criar uma senha maior, que valeria só pelos primeiros 72 bytes.
   - Correção: levar a regra também para o `Password` (mantendo o Zod, que dá o erro mais cedo). Corrigir a mensagem "longer than 8 characters" (a regra aceita 8).
 
