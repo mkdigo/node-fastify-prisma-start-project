@@ -68,7 +68,7 @@ Todo item deve manter estes comportamentos. Os testes da Fase 0 devem cobrir cad
   O limite do bcrypt está só no Zod. Outro ponto de entrada (script, fila, CLI) poderia criar uma senha maior, que valeria só pelos primeiros 72 bytes.
   - Correção: levar a regra também para o `Password` (mantendo o Zod, que dá o erro mais cedo). Corrigir a mensagem "longer than 8 characters" (a regra aceita 8).
 
-- [ ] **1.4. Corrida na checagem de e-mail/username únicos** (`UserCreateUseCase.ts`, `UserUpdateUseCase.ts`, `UserRepositoryPrisma.ts`)
+- [x] **1.4. Corrida na checagem de e-mail/username únicos** (`UserCreateUseCase.ts`, `UserUpdateUseCase.ts`, `UserRepositoryPrisma.ts`)
   A checagem é "busca e depois grava". Com duas requisições simultâneas, o índice único do banco barra a segunda, mas o erro do Prisma (P2002) vira 500.
   - Correção: o repositório converte o P2002 em um erro de conflito (409), com a mesma mensagem da checagem prévia.
   - Segurança: a resposta não pode incluir detalhes do Prisma (nome do índice, SQL).

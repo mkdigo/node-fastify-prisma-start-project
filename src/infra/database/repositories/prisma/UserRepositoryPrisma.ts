@@ -4,12 +4,35 @@ import {
   TUserUpdateInput,
 } from '#/domain/repositories/IUserRepository.js';
 import { Prisma } from './Prisma.js';
+import { Prisma as PrismaClientNamespace } from '#infra/database/prisma/generated/client.js';
+import { Exception } from '#/Exception.js';
 import { User } from '#/domain/entities/User.js';
 import { Email } from '#/domain/value-objects/Email.js';
 import { Cellphone } from '#/domain/value-objects/Cellphone.js';
 import { Zipcode } from '#/domain/value-objects/Zipcode.js';
 
 export class UserRepositoryPrisma extends Prisma implements IUserRepository {
+  private static readonly uniqueConflicts: Record<string, string> = {
+    users_email_key: 'This email has already been taken.',
+    users_username_key: 'This username has already been taken.',
+  };
+
+  /**
+   * Converte a violação de índice único (cadastros simultâneos) em 409.
+   * Qualquer outro erro segue como está.
+   */
+  private toConflict(error: unknown): unknown {
+    if (
+      !(error instanceof PrismaClientNamespace.PrismaClientKnownRequestError) ||
+      error.code !== 'P2002'
+    )
+      return error;
+    const index = (error.meta as any)?.driverAdapterError?.cause?.constraint
+      ?.index;
+    const message = UserRepositoryPrisma.uniqueConflicts[index];
+    return message ? new Exception({ code: 409, message }) : error;
+  }
+
   async findById(id: string): Promise<User | null> {
     const foundUser = await this.prisma.user.findFirst({
       where: {
@@ -77,14 +100,18 @@ export class UserRepositoryPrisma extends Prisma implements IUserRepository {
 
   async create(input: TUserCreateInput): Promise<User> {
     const user = User.create(input);
-    const createdUser = await this.prisma.user.create({
-      data: {
-        ...user,
-        email: user.email.address,
-        cellphone: user.cellphone.value,
-        zipcode: user.zipcode.value,
-      },
-    });
+    const createdUser = await this.prisma.user
+      .create({
+        data: {
+          ...user,
+          email: user.email.address,
+          cellphone: user.cellphone.value,
+          zipcode: user.zipcode.value,
+        },
+      })
+      .catch((error) => {
+        throw this.toConflict(error);
+      });
     return new User({
       ...createdUser,
       email: new Email(createdUser.email),
@@ -94,21 +121,25 @@ export class UserRepositoryPrisma extends Prisma implements IUserRepository {
   }
 
   async update(id: string, input: TUserUpdateInput): Promise<User> {
-    const updatedUser = await this.prisma.user.update({
-      where: {
-        id,
-      },
-      data: {
-        name: input.name,
-        cellphone: input.cellphone.value,
-        zipcode: input.zipcode.value,
-        state: input.state,
-        city: input.city,
-        district: input.district,
-        address: input.address,
-        username: input.username,
-      },
-    });
+    const updatedUser = await this.prisma.user
+      .update({
+        where: {
+          id,
+        },
+        data: {
+          name: input.name,
+          cellphone: input.cellphone.value,
+          zipcode: input.zipcode.value,
+          state: input.state,
+          city: input.city,
+          district: input.district,
+          address: input.address,
+          username: input.username,
+        },
+      })
+      .catch((error) => {
+        throw this.toConflict(error);
+      });
     return new User({
       ...updatedUser,
       email: new Email(updatedUser.email),
