@@ -5,6 +5,7 @@ import { Email } from '#domain/value-objects/Email.js';
 import { Cellphone } from '#domain/value-objects/Cellphone.js';
 import { Zipcode } from '#domain/value-objects/Zipcode.js';
 import { Exception } from '#/Exception.js';
+import { Prisma } from './Prisma.js';
 import { UserRepositoryPrisma } from './UserRepositoryPrisma.js';
 
 // Formato do erro do Prisma 7 com o adapter pg (conferido no Postgres).
@@ -30,7 +31,8 @@ const uniqueViolation = (index: string) =>
   );
 
 describe('UserRepositoryPrisma', () => {
-  const repository = new UserRepositoryPrisma();
+  const prisma = Prisma.createClient();
+  const repository = new UserRepositoryPrisma(prisma);
   const input = {
     name: 'User Test',
     email: new Email('usertest@mail.com'),
@@ -45,16 +47,16 @@ describe('UserRepositoryPrisma', () => {
   const user = User.create({ ...input, passwordHash: 'hash' });
 
   const mockCreate = (error: unknown) =>
-    jest.spyOn(repository.prisma.user, 'create').mockRejectedValue(error as never);
+    jest.spyOn(prisma.user, 'create').mockRejectedValue(error as never);
   const mockUpdate = (error: unknown) =>
-    jest.spyOn(repository.prisma.user, 'update').mockRejectedValue(error as never);
+    jest.spyOn(prisma.user, 'update').mockRejectedValue(error as never);
 
   afterEach(() => {
     jest.restoreAllMocks();
   });
 
   afterAll(async () => {
-    await repository.prisma.$disconnect();
+    await prisma.$disconnect();
   });
 
   it.each([

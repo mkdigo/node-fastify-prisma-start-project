@@ -84,7 +84,7 @@ Todo item deve manter estes comportamentos. Os testes da Fase 0 devem cobrir cad
   - Correção: remover o `ready()` solto, padronizar os `await` e logar só em caso de sucesso.
   - Segurança: manter o rate limit global registrado antes das rotas (invariante 8). Os testes do `HttpServer.spec.ts` e do `RateLimits.spec.ts` devem continuar passando.
 
-- [ ] **1.7. Um `PrismaClient` por repositório** (`Prisma.ts` e repositórios Prisma)
+- [x] **1.7. Um `PrismaClient` por repositório** (`Prisma.ts` e repositórios Prisma)
   Cada repositório **herda** de `Prisma` e cria o próprio `PrismaClient`: são 3 pools de conexão (4 com o `db_reset`). Herança usada para reaproveitar uma dependência.
   - Correção: um único `PrismaClient` criado no composition root e **injetado** no construtor dos repositórios (composição).
   - Junto: encerramento gracioso (`SIGTERM`/`SIGINT` → `server.close()` → `prisma.$disconnect()` e parada do `ExpiredDataCleaner`).

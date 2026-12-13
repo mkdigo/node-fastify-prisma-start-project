@@ -6,10 +6,10 @@ import { PrimitiveValidator } from '#infra/http/validators/zod/PrimitiveValidato
 
 export class ValidatorFactory extends Factory {
   public static getEnvFileValidator(): IEnvFileValidator {
-    return this.make('envFileValidator', EnvFileValidator);
+    return this.make('envFileValidator', () => new EnvFileValidator());
   }
 
   public static getPrimitiveValidator(): IPrimitiveValidator {
-    return this.make('primitiveValidator', PrimitiveValidator);
+    return this.make('primitiveValidator', () => new PrimitiveValidator());
   }
 }

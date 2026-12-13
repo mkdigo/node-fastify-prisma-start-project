@@ -3,9 +3,11 @@ import {
   ITokenRepository,
   TTokenCreateInput,
 } from '#/domain/repositories/ITokenRepository.js';
-import { Prisma } from './Prisma.js';
+import { PrismaClient } from '#infra/database/prisma/generated/client.js';
 
-export class TokenRepositoryPrisma extends Prisma implements ITokenRepository {
+export class TokenRepositoryPrisma implements ITokenRepository {
+  constructor(private readonly prisma: PrismaClient) {}
+
   async create(input: TTokenCreateInput): Promise<Token> {
     const token = await this.prisma.token.create({
       data: {

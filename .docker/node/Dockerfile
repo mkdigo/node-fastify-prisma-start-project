@@ -32,4 +32,5 @@ USER node
 
 EXPOSE 3000
 
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/main.js"]
+# exec: o node substitui o sh e recebe o SIGTERM do docker stop.
+CMD ["sh", "-c", "npx prisma migrate deploy && exec node dist/main.js"]

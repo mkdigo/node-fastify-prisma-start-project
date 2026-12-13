@@ -1,9 +1,9 @@
 export class Factory {
   protected static instances: Map<string, any> = new Map();
 
-  protected static make(key: string, Repository: any): any {
+  protected static make<T>(key: string, create: () => T): T {
     if (!this.instances.has(key)) {
-      this.instances.set(key, new Repository());
+      this.instances.set(key, create());
     }
 
     return this.instances.get(key);

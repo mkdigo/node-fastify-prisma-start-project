@@ -3,9 +3,11 @@ import {
   ICodeRepository,
   TCreateInput,
 } from '#/domain/repositories/ICodeRepository.js';
-import { Prisma } from './Prisma.js';
+import { PrismaClient } from '#infra/database/prisma/generated/client.js';
 
-export class CodeRepositoryPrisma extends Prisma implements ICodeRepository {
+export class CodeRepositoryPrisma implements ICodeRepository {
+  constructor(private readonly prisma: PrismaClient) {}
+
   async create(input: TCreateInput): Promise<Code> {
     await this.deleteAll(input.user_id);
     const code = Code.create(input);

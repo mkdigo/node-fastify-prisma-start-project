@@ -3,15 +3,19 @@ import {
   TUserCreateInput,
   TUserUpdateInput,
 } from '#/domain/repositories/IUserRepository.js';
-import { Prisma } from './Prisma.js';
-import { Prisma as PrismaClientNamespace } from '#infra/database/prisma/generated/client.js';
+import {
+  PrismaClient,
+  Prisma as PrismaClientNamespace,
+} from '#infra/database/prisma/generated/client.js';
 import { Exception } from '#/Exception.js';
 import { User } from '#/domain/entities/User.js';
 import { Email } from '#/domain/value-objects/Email.js';
 import { Cellphone } from '#/domain/value-objects/Cellphone.js';
 import { Zipcode } from '#/domain/value-objects/Zipcode.js';
 
-export class UserRepositoryPrisma extends Prisma implements IUserRepository {
+export class UserRepositoryPrisma implements IUserRepository {
+  constructor(private readonly prisma: PrismaClient) {}
+
   private static readonly uniqueConflicts: Record<string, string> = {
     users_email_key: 'This email has already been taken.',
     users_username_key: 'This username has already been taken.',

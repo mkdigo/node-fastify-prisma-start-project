@@ -88,7 +88,11 @@ export class HttpServer {
       { name: 'tokens', repository: RepositoryFactory.getTokenRepository() },
       { name: 'codes', repository: RepositoryFactory.getCodeRepository() },
     ]);
-    this.server.addHook('onClose', async () => dataCleaner.stop());
+    this.server.addHook('onClose', async () => {
+      dataCleaner.stop();
+      await RepositoryFactory.getPrismaClient().$disconnect();
+    });
+    this.closeOnSignals();
 
     await this.build();
     dataCleaner.start();
@@ -100,6 +104,23 @@ export class HttpServer {
       console.error(error);
       process.exit(1);
     }
+  }
+
+  // process.on, e não once: o tsx (npm run dev) encerra o processo na hora
+  // se não houver mais nenhum listener do sinal.
+  private closeOnSignals(): void {
+    let closing = false;
+    const close = (signal: NodeJS.Signals) => {
+      if (closing) return;
+      closing = true;
+      console.log(`${signal} received, closing the server.`);
+      this.server.close().catch((error) => {
+        console.error(error);
+        process.exitCode = 1;
+      });
+    };
+    process.on('SIGINT', () => close('SIGINT'));
+    process.on('SIGTERM', () => close('SIGTERM'));
   }
 
   private async pluginsRegister() {

@@ -10,18 +10,18 @@ import { Factory } from './Factory.js';
 
 export class ServiceFactory extends Factory {
   public static getPasswordHasher(): IPasswordHasher {
-    return this.make('passwordHasher', BcryptHasher);
+    return this.make('passwordHasher', () => new BcryptHasher());
   }
 
   public static getMail(): IMail {
-    return this.make('mail', Nodemailer);
+    return this.make('mail', () => new Nodemailer());
   }
 
   public static getRancomCode(): IRandomCode {
-    return this.make('randomCode', RandomCode);
+    return this.make('randomCode', () => new RandomCode());
   }
 
   public static getCodeHasher(): ICodeHasher {
-    return this.make('codeHasher', HmacCodeHasher);
+    return this.make('codeHasher', () => new HmacCodeHasher());
   }
 }

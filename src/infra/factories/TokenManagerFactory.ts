@@ -4,6 +4,6 @@ import { Factory } from './Factory.js';
 
 export class TokenManagerFactory extends Factory {
   public static get(): ITokenManager {
-    return this.make('tokenManager', JWTTokenManager);
+    return this.make('tokenManager', () => new JWTTokenManager());
   }
 }
