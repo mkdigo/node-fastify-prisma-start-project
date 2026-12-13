@@ -1,6 +1,5 @@
 import { Cellphone } from '#domain/value-objects/Cellphone.js';
 import { Email } from '#domain/value-objects/Email.js';
-import { Password } from '#domain/value-objects/Password.js';
 import { Zipcode } from '#domain/value-objects/Zipcode.js';
 import { randomUUID } from 'crypto';
 
@@ -31,7 +30,7 @@ type TCreateInput = {
   district: string;
   address: string;
   username: string;
-  password: Password;
+  passwordHash: string;
 };
 
 export class User {
@@ -45,6 +44,7 @@ export class User {
   public district: string;
   public address: string;
   public username: string;
+  /** Hash da senha (IPasswordHasher), nunca a senha em texto. */
   public password: string;
   public email_verified_at: Date | null;
   public created_at: Date;
@@ -81,7 +81,7 @@ export class User {
       district: input.district,
       address: input.address,
       username: input.username,
-      password: input.password.value,
+      password: input.passwordHash,
       email_verified_at: null,
       created_at: now,
       updated_at: now,

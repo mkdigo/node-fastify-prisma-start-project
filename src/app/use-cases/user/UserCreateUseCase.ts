@@ -25,10 +25,9 @@ export class UserCreateUseCase {
         code: 409,
         message: 'This username has already been taken.',
       });
-    const password = await this.passwordHasher.hashPassword(
-      input.password.value,
-    );
-    const newUser = this.userRepository.create({ ...input, password });
+    const { password, ...data } = input;
+    const passwordHash = await this.passwordHasher.hashPassword(password.value);
+    const newUser = this.userRepository.create({ ...data, passwordHash });
     return newUser;
   }
 }

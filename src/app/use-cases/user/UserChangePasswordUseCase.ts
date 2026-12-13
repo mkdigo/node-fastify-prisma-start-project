@@ -11,8 +11,10 @@ export class UserChangePasswordUseCase {
   ) {}
 
   async execute(userId: string, newPassword: Password): Promise<void> {
-    const hash = await this.passwordHasher.hashPassword(newPassword.value);
-    await this.userRepository.changePassword(userId, hash);
+    const passwordHash = await this.passwordHasher.hashPassword(
+      newPassword.value,
+    );
+    await this.userRepository.changePassword(userId, passwordHash);
     await this.tokenRepository.banAll(userId);
   }
 }

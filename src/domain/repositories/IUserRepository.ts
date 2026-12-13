@@ -13,10 +13,10 @@ export type TUserCreateInput = {
   city: string;
   address: string;
   username: string;
-  password: string;
+  passwordHash: string;
 };
 
-export type TUserUpdateInput = Omit<TUserCreateInput, 'email' | 'password'>;
+export type TUserUpdateInput = Omit<TUserCreateInput, 'email' | 'passwordHash'>;
 
 export interface IUserRepository {
   findById(id: string): Promise<User | null>;
@@ -25,7 +25,7 @@ export interface IUserRepository {
   list(search: string): Promise<User[]>;
   create(input: TUserCreateInput): Promise<User>;
   update(id: string, input: TUserUpdateInput): Promise<User>;
-  changePassword(id: string, password: string): Promise<void>;
+  changePassword(id: string, passwordHash: string): Promise<void>;
   delete(id: string): Promise<void>;
   emailVerify(id: string): Promise<void>;
 }

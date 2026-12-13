@@ -8,7 +8,6 @@ import { User } from '#/domain/entities/User.js';
 import { Email } from '#/domain/value-objects/Email.js';
 import { Cellphone } from '#/domain/value-objects/Cellphone.js';
 import { Zipcode } from '#/domain/value-objects/Zipcode.js';
-import { Password } from '#/domain/value-objects/Password.js';
 
 export class UserRepositoryPrisma extends Prisma implements IUserRepository {
   async findById(id: string): Promise<User | null> {
@@ -77,10 +76,7 @@ export class UserRepositoryPrisma extends Prisma implements IUserRepository {
   }
 
   async create(input: TUserCreateInput): Promise<User> {
-    const user = User.create({
-      ...input,
-      password: new Password(input.password),
-    });
+    const user = User.create(input);
     const createdUser = await this.prisma.user.create({
       data: {
         ...user,
@@ -121,13 +117,13 @@ export class UserRepositoryPrisma extends Prisma implements IUserRepository {
     });
   }
 
-  async changePassword(id: string, password: string): Promise<void> {
+  async changePassword(id: string, passwordHash: string): Promise<void> {
     await this.prisma.user.update({
       where: {
         id,
       },
       data: {
-        password,
+        password: passwordHash,
       },
     });
   }

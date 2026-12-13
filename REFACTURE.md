@@ -59,7 +59,7 @@ Todo item deve manter estes comportamentos. Os testes da Fase 0 devem cobrir cad
   - Correção: recusar quando `NODE_ENV !== 'development'` e tratar o erro com `await` (ou `.catch`), saindo com código diferente de 0.
   - Verificação: rodar com `NODE_ENV=production` e ver a recusa.
 
-- [ ] **1.2. Senha em texto e hash misturados no mesmo tipo** (`User.ts`, `UserRepositoryPrisma.ts`, `UserRepositoryFake.ts`)
+- [x] **1.2. Senha em texto e hash misturados no mesmo tipo** (`User.ts`, `UserRepositoryPrisma.ts`, `UserRepositoryFake.ts`)
   `User.create` recebe um `Password` (VO da senha em texto), mas os repositórios passam o **hash** dentro de `new Password(hash)`. Só funciona porque o hash do bcrypt passa por acaso nas regras de força. É fácil, num próximo caso de uso, gravar a senha em texto sem perceber.
   - Correção: `User.create` e `TUserCreateInput` recebem `passwordHash: string`; o `Password` só existe antes do hash. Opcional: um tipo próprio (`PasswordHash`) para o compilador barrar a troca.
   - Segurança: reforça o invariante 9.

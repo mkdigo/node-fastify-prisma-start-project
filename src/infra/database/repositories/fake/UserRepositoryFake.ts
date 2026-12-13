@@ -6,7 +6,6 @@ import {
 } from '#/domain/repositories/IUserRepository.js';
 import { Cellphone } from '#/domain/value-objects/Cellphone.js';
 import { Email } from '#/domain/value-objects/Email.js';
-import { Password } from '#/domain/value-objects/Password.js';
 import { Zipcode } from '#/domain/value-objects/Zipcode.js';
 import { Exception } from '#/Exception.js';
 
@@ -23,9 +22,8 @@ export class UserRepositoryFake implements IUserRepository {
       address: 'Some address, 123',
       username: 'admin',
       // password: 'admin'
-      password: new Password(
+      passwordHash:
         '$2b$10$2cSuVHfo6u00KbwUQu8cCeGD0Ysyzu5rykchxUOsMi5CkQxsR7n5S',
-      ),
     }),
     User.create({
       name: 'Common User',
@@ -38,9 +36,8 @@ export class UserRepositoryFake implements IUserRepository {
       address: 'Some address, 123',
       username: 'user',
       // password: '123'
-      password: new Password(
+      passwordHash:
         '$2b$10$tgwjPZNgiNoWdWVnwvxrb.F5hAPL.UenUJr5W2tax00IpZGGrPZeC',
-      ),
     }),
   ];
 
@@ -75,10 +72,7 @@ export class UserRepositoryFake implements IUserRepository {
   }
 
   async create(input: TUserCreateInput): Promise<User> {
-    const user = User.create({
-      ...input,
-      password: new Password(input.password),
-    });
+    const user = User.create(input);
     this.users.push(user);
     return user;
   }
@@ -95,11 +89,11 @@ export class UserRepositoryFake implements IUserRepository {
     return updatedUser;
   }
 
-  async changePassword(id: string, password: string): Promise<void> {
+  async changePassword(id: string, passwordHash: string): Promise<void> {
     const foundUser = await this.findById(id);
     if (!foundUser)
       throw new Exception({ message: 'User not found.', code: 404 });
-    const updatedUser = { ...foundUser, password };
+    const updatedUser = { ...foundUser, password: passwordHash };
     this.users = this.users.map((user) => {
       if (user.id !== id) return user;
       return updatedUser;
