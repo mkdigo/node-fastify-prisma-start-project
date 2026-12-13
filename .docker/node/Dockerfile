@@ -1,5 +1,5 @@
 # Estágio 1: Build e Geração do Prisma
-FROM node:24.14.1-slim AS builder
+FROM node:26.15.0-slim AS builder
 WORKDIR /app
 
 COPY . .
@@ -12,7 +12,7 @@ RUN POSTGRES_USER=build POSTGRES_PASSWORD=build POSTGRES_HOST=db \
 RUN npm run build
 
 # Estágio 2: Imagem Final de Produção
-FROM node:24.14.1-slim AS runner
+FROM node:26.15.0-slim AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 
