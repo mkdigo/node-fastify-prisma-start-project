@@ -72,15 +72,13 @@ export class HttpServer {
 
   /** Registra plugins, rotas e o handler de erros, sem abrir a porta. */
   public async build(): Promise<TServer> {
-    // Plugins Register
     await this.pluginsRegister();
 
-    // Declare routes
-    const router = new Router();
-    this.server.register(router.routes);
-
-    // Error Handler
+    // Antes das rotas: os contextos delas herdam o handler no registro.
     this.server.setErrorHandler(new HttpErrorHandler().handle);
+
+    const router = new Router();
+    await this.server.register(router.routes);
 
     return this.server;
   }
@@ -95,17 +93,17 @@ export class HttpServer {
     await this.build();
     dataCleaner.start();
 
-    this.server.listen({ port: env.APP_PORT, host: '0.0.0.0' }, (err) => {
+    try {
+      await this.server.listen({ port: env.APP_PORT, host: '0.0.0.0' });
       console.log(`Server running on port ${env.APP_PORT}`);
-      if (err) {
-        console.error(err);
-        process.exit(1);
-      }
-    });
+    } catch (error) {
+      console.error(error);
+      process.exit(1);
+    }
   }
 
   private async pluginsRegister() {
-    this.server.register(cors, {
+    await this.server.register(cors, {
       origin: env.APP_CORS_ORIGIN,
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
@@ -122,7 +120,7 @@ export class HttpServer {
       },
     });
 
-    this.server.register(fastifyCookie, {
+    await this.server.register(fastifyCookie, {
       secret: env.APP_SECRET,
     });
 
@@ -177,7 +175,5 @@ export class HttpServer {
 
     this.server.setValidatorCompiler(validatorCompiler);
     this.server.setSerializerCompiler(serializerCompiler);
-
-    this.server.ready();
   }
 }

@@ -77,7 +77,7 @@ Todo item deve manter estes comportamentos. Os testes da Fase 0 devem cobrir cad
   `/Bearer\s\S*/` aceita `xxBearer abc` e `Bearer ` (token vazio). Hoje o `verify` barra, mas o parse está frouxo.
   - Correção: `/^Bearer (\S+)$/` e usar o grupo capturado. Tirar o `reply` não usado dos handlers.
 
-- [ ] **1.6. Inicialização do Fastify** (`HttpServer.ts`)
+- [x] **1.6. Inicialização do Fastify** (`HttpServer.ts`)
   - `this.server.ready()` é chamado no fim de `pluginsRegister()`, sem `await` e **antes** de registrar as rotas e o error handler;
   - `cors` e `cookie` são registrados sem `await`, ao contrário dos outros plugins;
   - o callback do `listen` imprime "Server running" mesmo quando houve erro.
