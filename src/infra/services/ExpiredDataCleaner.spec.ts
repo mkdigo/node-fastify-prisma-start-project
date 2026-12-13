@@ -1,7 +1,7 @@
 import { jest } from '@jest/globals';
 import { randomUUID } from 'crypto';
-import { TokenRepositoryFake } from '#infra/database/repositories/fake/TokenRepositoryFake.js';
-import { CodeRepositoryFake } from '#infra/database/repositories/fake/CodeRepositoryFake.js';
+import { TokenRepositoryFake } from '#tests/fakes/TokenRepositoryFake.js';
+import { CodeRepositoryFake } from '#tests/fakes/CodeRepositoryFake.js';
 import { ExpiredDataCleaner } from './ExpiredDataCleaner.js';
 
 const createToken = (repository: TokenRepositoryFake, expiresAt: Date) =>

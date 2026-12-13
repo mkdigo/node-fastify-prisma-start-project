@@ -1,4 +1,4 @@
-import { UserRepositoryFake } from '#infra/database/repositories/fake/UserRepositoryFake.js';
+import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
 import { UserUpdateUseCase } from './UserUpdateUseCase.js';
 import { Zipcode } from '#domain/value-objects/Zipcode.js';
 import { Cellphone } from '#domain/value-objects/Cellphone.js';

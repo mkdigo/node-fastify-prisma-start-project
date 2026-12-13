@@ -1,9 +1,9 @@
 import { ServiceFactory } from '#infra/factories/ServiceFactory.js';
-import { UserRepositoryFake } from '#infra/database/repositories/fake/UserRepositoryFake.js';
-import { CodeRepositoryFake } from '#infra/database/repositories/fake/CodeRepositoryFake.js';
+import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
+import { CodeRepositoryFake } from '#tests/fakes/CodeRepositoryFake.js';
 import { TokenManagerFactory } from '#infra/factories/TokenManagerFactory.js';
 import { Email } from '#domain/value-objects/Email.js';
-import { TokenRepositoryFake } from '#infra/database/repositories/fake/TokenRepositoryFake.js';
+import { TokenRepositoryFake } from '#tests/fakes/TokenRepositoryFake.js';
 import { Exception } from '#/Exception.js';
 import { UserCreatePasswordResetTokenUseCase } from './UserCreatePasswordResetTokenUseCase.js';
 

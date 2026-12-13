@@ -89,9 +89,9 @@ Todo item deve manter estes comportamentos. Os testes da Fase 0 devem cobrir cad
   - Correção: um único `PrismaClient` criado no composition root e **injetado** no construtor dos repositórios (composição).
   - Junto: encerramento gracioso (`SIGTERM`/`SIGINT` → `server.close()` → `prisma.$disconnect()` e parada do `ExpiredDataCleaner`).
 
-- [ ] **1.8. Repositórios fake no build de produção** (`src/infra/database/repositories/fake`)
+- [x] **1.8. Repositórios fake no build de produção** (`src/infra/database/repositories/fake`)
   Os fakes são compilados para `dist` e o `UserRepositoryFake` tem usuários com senhas conhecidas (`admin`). Não estão ligados a nada, mas não deveriam existir no artefato de produção.
-  - Correção: mover para uma pasta de testes (ver Fase 3) e excluí-la no `tsconfig.build.json`.
+  - Correção: movidos para `tests/fakes/` (alias `#tests/*`). Ficam fora do `rootDir` do `tsconfig.build.json`, então importar um fake em código de produção quebra o build.
 
 - [ ] **1.9. Payload do JWT sem validação** (`JWTTokenManager.ts`) — *defesa em profundidade, opcional*
   `verify` faz `as TDecoded` sem conferir o formato. Só o servidor assina, mas validar `id`, `userId`, `sessionId` e `type` (Zod ou checagem manual) impede que um payload inesperado chegue aos casos de uso.
@@ -228,7 +228,7 @@ tests/
 - [ ] **3.2. Portas técnicas de `domain/` para `app/ports/`** e tirar os tipos de bibliotecas do domínio (`ms` → `string` ou tipo próprio; `IMail.html` → `string`).
 - [ ] **3.3. `infra/config/`**: `env.ts`, validador do `.env` e `DatabaseUrl` (atenção: o `prisma.config.ts` importa o `DatabaseUrl`, que não pode importar nada do projeto).
 - [ ] **3.4. Separar `infra/services/`** em `crypto/`, `mail/` (com `emails/`) e `jobs/`.
-- [ ] **3.5. Fakes para `tests/fakes/`** — junto com o item 1.8.
+- [x] **3.5. Fakes para `tests/fakes/`** — junto com o item 1.8.
 - [ ] **3.6. Padronizar nomes**: `Router/` → `routes/`, `resources/` → `presenters/`, remover os níveis `zod/`, DTOs de auth em `dtos/auth/` e um `SessionTokensDTO` no lugar dos dois iguais.
 
 Atenção: mover arquivos muda os imports em massa. Fazer cada item num commit só de movimentação (sem mudar lógica), para o diff ficar fácil de revisar. Conferir os aliases (`#app`, `#domain`, `#infra`) no `package.json`, no `tsconfig.json` e no `jest.config.js`, e rodar `npm run build` para conferir o `dist` (incluindo os templates `.html`).

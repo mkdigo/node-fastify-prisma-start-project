@@ -1,4 +1,4 @@
-import { UserRepositoryFake } from '#infra/database/repositories/fake/UserRepositoryFake.js';
+import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
 import { UserDeleteUseCase } from './UserDeleteUseCase.js';
 
 describe('UserDeleteUseCase', () => {

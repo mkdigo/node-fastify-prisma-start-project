@@ -11,7 +11,7 @@
     "esModuleInterop": true,
     "strict": true,
     "skipLibCheck": true,
-    "rootDir": "./src",
+    "rootDir": ".",
     "outDir": "./dist",
     "types": ["node", "jest"],
     "isolatedModules": true,
@@ -19,8 +19,9 @@
       "#/*": ["./src/*"],
       "#app/*": ["./src/app/*"],
       "#domain/*": ["./src/domain/*"],
-      "#infra/*": ["./src/infra/*"]
+      "#infra/*": ["./src/infra/*"],
+      "#tests/*": ["./tests/*"]
     }
   },
-  "include": ["src/**/*"]
+  "include": ["src/**/*", "tests/**/*"]
 }

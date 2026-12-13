@@ -3,9 +3,9 @@ import { Logger } from '#/Logger.js';
 import { IMail, TMailSend } from '#domain/services/IMail.js';
 import { IRandomCode } from '#domain/services/IRandomCode.js';
 import { Factory } from '#infra/factories/Factory.js';
-import { UserRepositoryFake } from '#infra/database/repositories/fake/UserRepositoryFake.js';
-import { CodeRepositoryFake } from '#infra/database/repositories/fake/CodeRepositoryFake.js';
-import { TokenRepositoryFake } from '#infra/database/repositories/fake/TokenRepositoryFake.js';
+import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
+import { CodeRepositoryFake } from '#tests/fakes/CodeRepositoryFake.js';
+import { TokenRepositoryFake } from '#tests/fakes/TokenRepositoryFake.js';
 import { HttpServer, TServer } from './HttpServer.js';
 
 // Testes de ponta a ponta dos invariantes de segurança (ver REFACTURE.md),

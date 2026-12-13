@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import { JWTTokenManager } from '#infra/auth/JWTTokenManager.js';
-import { TokenRepositoryFake } from '#infra/database/repositories/fake/TokenRepositoryFake.js';
+import { TokenRepositoryFake } from '#tests/fakes/TokenRepositoryFake.js';
 import { SessionTokenIssuer } from '#app/services/SessionTokenIssuer.js';
 import { AuthMiddleware } from './AuthMiddleware.js';
 import { TRequest } from '../HttpServer.js';

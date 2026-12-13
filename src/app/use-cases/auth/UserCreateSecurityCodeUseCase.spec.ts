@@ -1,7 +1,7 @@
-import { CodeRepositoryFake } from '#infra/database/repositories/fake/CodeRepositoryFake.js';
+import { CodeRepositoryFake } from '#tests/fakes/CodeRepositoryFake.js';
 import { UserCreateSecurityCodeUseCase } from './UserCreateSecurityCodeUseCase.js';
 import { ServiceFactory } from '#infra/factories/ServiceFactory.js';
-import { UserRepositoryFake } from '#infra/database/repositories/fake/UserRepositoryFake.js';
+import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
 import { Email } from '#domain/value-objects/Email.js';
 import { User } from '#domain/entities/User.js';
 

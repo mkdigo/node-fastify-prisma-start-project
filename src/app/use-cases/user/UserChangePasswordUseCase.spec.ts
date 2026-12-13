@@ -1,7 +1,7 @@
 import { Exception } from '#/Exception.js';
 import { Password } from '#domain/value-objects/Password.js';
-import { TokenRepositoryFake } from '#infra/database/repositories/fake/TokenRepositoryFake.js';
-import { UserRepositoryFake } from '#infra/database/repositories/fake/UserRepositoryFake.js';
+import { TokenRepositoryFake } from '#tests/fakes/TokenRepositoryFake.js';
+import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
 import { BcryptHasher } from '#infra/services/BcryptHasher.js';
 import { UserChangePasswordUseCase } from './UserChangePasswordUseCase.js';
 

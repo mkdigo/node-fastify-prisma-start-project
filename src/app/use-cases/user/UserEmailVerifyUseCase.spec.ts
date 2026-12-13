@@ -1,8 +1,8 @@
-import { UserRepositoryFake } from '#infra/database/repositories/fake/UserRepositoryFake.js';
+import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
 import { UserEmailVerifyUseCase } from './UserEmailVerifyUseCase.js';
-import { CodeRepositoryFake } from '#infra/database/repositories/fake/CodeRepositoryFake.js';
+import { CodeRepositoryFake } from '#tests/fakes/CodeRepositoryFake.js';
 import { ServiceFactory } from '#infra/factories/ServiceFactory.js';
-import { TokenRepositoryFake } from '#infra/database/repositories/fake/TokenRepositoryFake.js';
+import { TokenRepositoryFake } from '#tests/fakes/TokenRepositoryFake.js';
 import { JWTTokenManager } from '#infra/auth/JWTTokenManager.js';
 import { UserCreateSecurityCodeUseCase } from '../auth/UserCreateSecurityCodeUseCase.js';
 import { SessionTokenIssuer } from '#app/services/SessionTokenIssuer.js';
