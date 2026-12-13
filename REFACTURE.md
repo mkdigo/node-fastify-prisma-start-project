@@ -54,7 +54,7 @@ Todo item deve manter estes comportamentos. Os testes da Fase 0 devem cobrir cad
 
 ## Fase 1: correções pequenas com impacto em segurança ou robustez
 
-- [ ] **1.1. `db:reset` sem proteção contra produção** (`src/scripts/db_reset.ts`)
+- [x] **1.1. `db:reset` sem proteção contra produção** (`src/scripts/db_reset.ts`)
   O script faz `DROP SCHEMA public CASCADE` sem conferir o ambiente. Além disso, o `try/catch` envolve uma função `async` sem `await`: um erro vira rejeição não tratada e a mensagem de erro nunca aparece.
   - Correção: recusar quando `NODE_ENV !== 'development'` e tratar o erro com `await` (ou `.catch`), saindo com código diferente de 0.
   - Verificação: rodar com `NODE_ENV=production` e ver a recusa.
