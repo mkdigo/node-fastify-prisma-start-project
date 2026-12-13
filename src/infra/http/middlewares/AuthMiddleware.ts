@@ -2,7 +2,7 @@ import { ITokenManager, TDecoded, TTokenType } from '#domain/auth/ITokenManager.
 import { ITokenRepository } from '#domain/repositories/ITokenRepository.js';
 import { RepositoryFactory } from '#infra/factories/RepositoryFactory.js';
 import { TokenManagerFactory } from '#infra/factories/TokenManagerFactory.js';
-import { TReply, TRequest } from '../HttpServer.js';
+import { TRequest } from '../HttpServer.js';
 import { Exception } from '#/Exception.js';
 
 export class AuthMiddleware {
@@ -12,12 +12,9 @@ export class AuthMiddleware {
   ) {}
 
   private tokenDecode = (request: TRequest): TDecoded | null => {
-    const authorization = request.headers.authorization;
-    const regex = new RegExp(/Bearer\s\S*/);
-    if (!authorization || !regex.test(authorization)) return null;
-    const splited = authorization.split(' ');
-    const token = splited[1];
-    return this.tokenManager.verify(token);
+    const match = request.headers.authorization?.match(/^Bearer (\S+)$/);
+    if (!match) return null;
+    return this.tokenManager.verify(match[1]);
   };
 
   private setAuth = (request: TRequest, tokenDecoded: TDecoded) => {
@@ -48,11 +45,11 @@ export class AuthMiddleware {
     });
   };
 
-  public defaultLogin = async (request: TRequest, reply: TReply) => {
+  public defaultLogin = async (request: TRequest) => {
     await this.authenticate(request, 'access');
   };
 
-  public passwordReset = async (request: TRequest, reply: TReply) => {
+  public passwordReset = async (request: TRequest) => {
     await this.authenticate(request, 'password-reset');
   };
 }

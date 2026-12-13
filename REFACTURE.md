@@ -73,7 +73,7 @@ Todo item deve manter estes comportamentos. Os testes da Fase 0 devem cobrir cad
   - Correção: o repositório converte o P2002 em um erro de conflito (409), com a mesma mensagem da checagem prévia.
   - Segurança: a resposta não pode incluir detalhes do Prisma (nome do índice, SQL).
 
-- [ ] **1.5. Header `Authorization` com regex sem âncora** (`AuthMiddleware.ts`)
+- [x] **1.5. Header `Authorization` com regex sem âncora** (`AuthMiddleware.ts`)
   `/Bearer\s\S*/` aceita `xxBearer abc` e `Bearer ` (token vazio). Hoje o `verify` barra, mas o parse está frouxo.
   - Correção: `/^Bearer (\S+)$/` e usar o grupo capturado. Tirar o `reply` não usado dos handlers.
 

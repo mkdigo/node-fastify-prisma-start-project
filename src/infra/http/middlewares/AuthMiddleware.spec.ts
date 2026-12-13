@@ -13,7 +13,6 @@ describe('AuthMiddleware', () => {
     tokenRepository,
   );
   const authMiddleware = new AuthMiddleware(tokenRepository, tokenManager);
-  const reply = {} as any;
 
   const requestWith = (token: string) =>
     ({ headers: { authorization: `Bearer ${token}` } }) as TRequest;
@@ -23,7 +22,7 @@ describe('AuthMiddleware', () => {
     const { token } = await sessionTokenIssuer.issue(userId);
     const request = requestWith(token.content);
 
-    await authMiddleware.defaultLogin(request, reply);
+    await authMiddleware.defaultLogin(request);
 
     expect(request.auth?.user.id).toBe(userId);
     expect(request.auth?.sessionId).toBe(
@@ -31,11 +30,39 @@ describe('AuthMiddleware', () => {
     );
   });
 
+  it.each([
+    ['a prefix before the scheme', (token: string) => `xxBearer ${token}`],
+    ['text after the token', (token: string) => `Bearer ${token} extra`],
+    ['two spaces', (token: string) => `Bearer  ${token}`],
+    ['another scheme', (token: string) => `Basic ${token}`],
+    ['an empty token', () => 'Bearer '],
+    ['no token', () => 'Bearer'],
+  ])(
+    'should not authenticate an Authorization header with %s',
+    async (_, header) => {
+      const { token } = await sessionTokenIssuer.issue(randomUUID());
+      const request = {
+        headers: { authorization: header(token.content) },
+      } as TRequest;
+
+      await expect(authMiddleware.defaultLogin(request)).rejects.toMatchObject({
+        code: 401,
+      });
+      expect(request.auth).toBeUndefined();
+    },
+  );
+
+  it('should not authenticate without an Authorization header', async () => {
+    await expect(
+      authMiddleware.defaultLogin({ headers: {} } as TRequest),
+    ).rejects.toMatchObject({ code: 401 });
+  });
+
   it('should not authenticate with a refresh token', async () => {
     const { refreshToken } = await sessionTokenIssuer.issue(randomUUID());
 
     await expect(
-      authMiddleware.defaultLogin(requestWith(refreshToken.content), reply),
+      authMiddleware.defaultLogin(requestWith(refreshToken.content)),
     ).rejects.toMatchObject({ code: 401 });
   });
 
@@ -43,7 +70,7 @@ describe('AuthMiddleware', () => {
     const { token } = await sessionTokenIssuer.issue(randomUUID());
 
     await expect(
-      authMiddleware.passwordReset(requestWith(token.content), reply),
+      authMiddleware.passwordReset(requestWith(token.content)),
     ).rejects.toMatchObject({ code: 401 });
   });
 
@@ -54,7 +81,7 @@ describe('AuthMiddleware', () => {
     );
 
     await expect(
-      authMiddleware.defaultLogin(requestWith(token.content), reply),
+      authMiddleware.defaultLogin(requestWith(token.content)),
     ).rejects.toMatchObject({ code: 401 });
   });
 
@@ -67,7 +94,7 @@ describe('AuthMiddleware', () => {
     );
 
     const request = requestWith(second.token.content);
-    await authMiddleware.defaultLogin(request, reply);
+    await authMiddleware.defaultLogin(request);
     expect(request.auth?.user.id).toBe(userId);
   });
 });
