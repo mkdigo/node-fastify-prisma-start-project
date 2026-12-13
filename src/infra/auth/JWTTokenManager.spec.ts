@@ -73,8 +73,42 @@ describe('JWTToken', () => {
       const token = jwt.sign(payload, env.JWT_SECRET, {
         ...valid,
         algorithm: 'HS256',
+        expiresIn: '1m',
       });
       expect(new JWTTokenManager().verify(token)).toMatchObject(payload);
+    });
+
+    it('no exp (it would never expire)', () => {
+      const token = jwt.sign(payload, env.JWT_SECRET, {
+        ...valid,
+        algorithm: 'HS256',
+      });
+      expect(() => new JWTTokenManager().verify(token)).toThrow(
+        expect.objectContaining({ code: 401, message: 'Invalid token' }),
+      );
+    });
+
+    const { id, userId, sessionId } = payload;
+    const payloads: [string, string | object][] = [
+      ['no id', { userId, sessionId, type: 'access' }],
+      ['no userId', { id, sessionId, type: 'access' }],
+      ['no sessionId', { id, userId, type: 'refresh' }],
+      ['an empty userId', { ...payload, userId: '' }],
+      ['a userId that is not a string', { ...payload, userId: 1 }],
+      ['an unknown type', { ...payload, type: 'admin' }],
+      ['no type', { id, userId, sessionId }],
+      ['a string payload', 'just-a-string'],
+    ];
+
+    it.each(payloads)('%s', (_, content) => {
+      const options: jwt.SignOptions =
+        typeof content === 'string'
+          ? { algorithm: 'HS256' }
+          : { ...valid, algorithm: 'HS256', expiresIn: '1m' };
+      const token = jwt.sign(content, env.JWT_SECRET, options);
+      expect(() => new JWTTokenManager().verify(token)).toThrow(
+        expect.objectContaining({ code: 401, message: 'Invalid token' }),
+      );
     });
   });
 

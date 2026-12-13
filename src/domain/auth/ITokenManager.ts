@@ -5,7 +5,8 @@ import { StringValue } from 'ms';
  * refresh: serve somente para obter um novo par de tokens.
  * password-reset: serve somente para redefinir a senha.
  */
-export type TTokenType = 'access' | 'refresh' | 'password-reset';
+export const TOKEN_TYPES = ['access', 'refresh', 'password-reset'] as const;
+export type TTokenType = (typeof TOKEN_TYPES)[number];
 
 type TUserPayload = {
   userId: string;

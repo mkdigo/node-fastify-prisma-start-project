@@ -3,6 +3,7 @@ import { randomUUID } from 'crypto';
 import {
   ITokenManager,
   TDecoded,
+  TOKEN_TYPES,
   TPayload,
   TTokenCreateOptions,
   TTokenCreateOutput,
@@ -38,19 +39,42 @@ export class JWTTokenManager implements ITokenManager {
   }
 
   public verify(token: string): TDecoded {
+    let decoded: unknown;
     try {
-      return jwt.verify(token, this.secret, {
+      decoded = jwt.verify(token, this.secret, {
         algorithms: [this.algorithm],
         issuer: this.issuer,
         audience: this.audience,
-      }) as TDecoded;
+      });
     } catch (error: any) {
       // A mensagem da biblioteca ("invalid signature", "jwt malformed" etc.)
       // não vai para o cliente. Só o token expirado é diferenciado, porque
       // o cliente pode usar essa informação para renovar a sessão.
       const message =
-        error instanceof jwt.TokenExpiredError ? 'Token expired' : 'Invalid token';
+        error instanceof jwt.TokenExpiredError
+          ? 'Token expired'
+          : 'Invalid token';
       throw new Exception({ code: 401, message });
     }
+    if (!this.isDecoded(decoded))
+      throw new Exception({ code: 401, message: 'Invalid token' });
+    return decoded;
+  }
+
+  private isDecoded(value: unknown): value is TDecoded {
+    if (typeof value !== 'object' || value === null) return false;
+    const { id, userId, sessionId, type, exp, iat } = value as Record<
+      string,
+      unknown
+    >;
+    const isId = (v: unknown) => typeof v === 'string' && v.length > 0;
+    return (
+      isId(id) &&
+      isId(userId) &&
+      isId(sessionId) &&
+      TOKEN_TYPES.includes(type as TDecoded['type']) &&
+      typeof exp === 'number' &&
+      typeof iat === 'number'
+    );
   }
 }

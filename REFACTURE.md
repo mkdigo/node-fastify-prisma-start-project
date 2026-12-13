@@ -93,8 +93,9 @@ Todo item deve manter estes comportamentos. Os testes da Fase 0 devem cobrir cad
   Os fakes são compilados para `dist` e o `UserRepositoryFake` tem usuários com senhas conhecidas (`admin`). Não estão ligados a nada, mas não deveriam existir no artefato de produção.
   - Correção: movidos para `tests/fakes/` (alias `#tests/*`). Ficam fora do `rootDir` do `tsconfig.build.json`, então importar um fake em código de produção quebra o build.
 
-- [ ] **1.9. Payload do JWT sem validação** (`JWTTokenManager.ts`) — *defesa em profundidade, opcional*
+- [x] **1.9. Payload do JWT sem validação** (`JWTTokenManager.ts`) — *defesa em profundidade, opcional*
   `verify` faz `as TDecoded` sem conferir o formato. Só o servidor assina, mas validar `id`, `userId`, `sessionId` e `type` (Zod ou checagem manual) impede que um payload inesperado chegue aos casos de uso.
+  - Feito: um campo ausente virava filtro `undefined`, que o Prisma ignora (`user.findFirst({ where: { id: undefined } })` devolve um usuário). Também passa a exigir `exp`: o `jwt.verify` aceita token sem `exp`, que nunca expira.
 
 ---
 
