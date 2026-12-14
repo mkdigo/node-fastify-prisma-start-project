@@ -289,9 +289,10 @@ Atenção: mover arquivos muda os imports em massa. Os itens de movimentação (
   - O mesmo para `UserController.create`, que repassa `...request.body` ao caso de uso (o Zod remove campos extras hoje, mas o mapeamento explícito não depende disso).
   - Feito: `UserMapper`, `SecurityCodeMapper` e `TokenMapper` em `infra/persistence/` de cada módulo, campo a campo; o tipo de retorno é a linha do Prisma, então um campo esquecido não compila. `findUnique` em `users` (id, email, username), `codes.id` e `tokens.id`; o `findByUserId` dos códigos continua com `findFirst` (`user_id` não é único). `create` grava com os campos explícitos; o `UserController.create` monta o DTO campo a campo.
   - Verificação: script temporário contra o Postgres de desenvolvimento (criar, buscar pelos três campos, atualizar perfil, trocar senha, verificar e-mail, códigos com incremento atômico, tokens com consume e banAll, exclusão em cascata), e `findUnique` com `undefined` lançando erro em vez de devolver uma linha.
-- [ ] **4.5. Eventos de domínio** — *avaliar quando surgir a necessidade*
+- [x] **4.5. Eventos de domínio** — *avaliar quando surgir a necessidade*
   Ex.: `UserRegistered` disparando o envio do código de verificação, para o `users` não chamar o `auth` direto. Só vale a pena com mais de um interessado no mesmo evento; até lá, a chamada pela API pública basta.
   - Segurança: se for adotado, o envio de código nas rotas públicas continua sem esperar o SMTP (invariante 2).
+  - Avaliado (não adotado por enquanto): há um único interessado (o cadastro dispara o envio do código), atendido pela `IAuthApi.sendSecurityCode`. Um barramento de eventos acrescentaria indireção e esconderia a ordem que o invariante 2 exige. Rever quando um segundo módulo precisar reagir ao mesmo fato (ex.: `UserRegistered`).
 
 ---
 
