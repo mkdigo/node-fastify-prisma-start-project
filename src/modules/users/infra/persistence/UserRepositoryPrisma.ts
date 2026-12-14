@@ -10,8 +10,7 @@ import {
 import { ConflictError } from '#shared/domain/errors/AppError.js';
 import { User } from '#modules/users/domain/entities/User.js';
 import { Email } from '#shared/domain/value-objects/Email.js';
-import { Cellphone } from '#modules/users/domain/value-objects/Cellphone.js';
-import { Zipcode } from '#modules/users/domain/value-objects/Zipcode.js';
+import { UserMapper } from '#modules/users/infra/persistence/UserMapper.js';
 
 export class UserRepositoryPrisma implements IUserRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -38,48 +37,33 @@ export class UserRepositoryPrisma implements IUserRepository {
   }
 
   async findById(id: string): Promise<User | null> {
-    const foundUser = await this.prisma.user.findFirst({
+    const foundUser = await this.prisma.user.findUnique({
       where: {
         id,
       },
     });
     if (!foundUser) return null;
-    return new User({
-      ...foundUser,
-      email: new Email(foundUser.email),
-      cellphone: new Cellphone(foundUser.cellphone),
-      zipcode: new Zipcode(foundUser.zipcode),
-    });
+    return UserMapper.toDomain(foundUser);
   }
 
   async findByUsername(username: string): Promise<User | null> {
-    const foundUser = await this.prisma.user.findFirst({
+    const foundUser = await this.prisma.user.findUnique({
       where: {
         username,
       },
     });
     if (!foundUser) return null;
-    return new User({
-      ...foundUser,
-      email: new Email(foundUser.email),
-      cellphone: new Cellphone(foundUser.cellphone),
-      zipcode: new Zipcode(foundUser.zipcode),
-    });
+    return UserMapper.toDomain(foundUser);
   }
 
   async findByEmail(email: Email): Promise<User | null> {
-    const foundUser = await this.prisma.user.findFirst({
+    const foundUser = await this.prisma.user.findUnique({
       where: {
         email: email.address,
       },
     });
     if (!foundUser) return null;
-    return new User({
-      ...foundUser,
-      email: new Email(foundUser.email),
-      cellphone: new Cellphone(foundUser.cellphone),
-      zipcode: new Zipcode(foundUser.zipcode),
-    });
+    return UserMapper.toDomain(foundUser);
   }
 
   async list(search: string): Promise<User[]> {
@@ -93,12 +77,7 @@ export class UserRepositoryPrisma implements IUserRepository {
     });
     return users.map(
       (user) =>
-        new User({
-          ...user,
-          email: new Email(user.email),
-          cellphone: new Cellphone(user.cellphone),
-          zipcode: new Zipcode(user.zipcode),
-        }),
+        UserMapper.toDomain(user),
     );
   }
 
@@ -106,22 +85,12 @@ export class UserRepositoryPrisma implements IUserRepository {
     const user = User.create(input);
     const createdUser = await this.prisma.user
       .create({
-        data: {
-          ...user,
-          email: user.email.address,
-          cellphone: user.cellphone.value,
-          zipcode: user.zipcode.value,
-        },
+        data: UserMapper.toPersistence(user),
       })
       .catch((error) => {
         throw this.toConflict(error);
       });
-    return new User({
-      ...createdUser,
-      email: new Email(createdUser.email),
-      cellphone: new Cellphone(createdUser.cellphone),
-      zipcode: new Zipcode(createdUser.zipcode),
-    });
+    return UserMapper.toDomain(createdUser);
   }
 
   async update(id: string, input: TUserUpdateInput): Promise<User> {
@@ -144,12 +113,7 @@ export class UserRepositoryPrisma implements IUserRepository {
       .catch((error) => {
         throw this.toConflict(error);
       });
-    return new User({
-      ...updatedUser,
-      email: new Email(updatedUser.email),
-      cellphone: new Cellphone(updatedUser.cellphone),
-      zipcode: new Zipcode(updatedUser.zipcode),
-    });
+    return UserMapper.toDomain(updatedUser);
   }
 
   async changePassword(id: string, passwordHash: string): Promise<void> {

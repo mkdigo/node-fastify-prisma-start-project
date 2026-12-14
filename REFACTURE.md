@@ -282,11 +282,13 @@ Atenção: mover arquivos muda os imports em massa. Os itens de movimentação (
   - Feito: `User` imutável (todos os campos `readonly`), com `updateProfile` (devolve uma instância nova e só copia os campos de perfil: um campo extra no input, como `password`, é ignorado) e `isEmailVerified` (usado pela `UsersApi`). O `UserUpdateUseCase` não altera mais a entidade campo a campo.
   - Decisão (segurança): sem `save(user)` gravando o usuário inteiro. A senha e a verificação de e-mail continuam sendo gravadas pelo repositório campo a campo (`changePassword`, `emailVerify`): regravar o usuário inteiro abriria um *lost update*, em que uma edição de perfil concorrente desfaria uma troca de senha. Por isso não foram criados `verifyEmail()`/`changePassword()` na entidade (ficariam sem uso). O `PasswordHash` (opcional) não foi feito.
   - O fake deixou de criar objetos comuns com spread (perdiam os métodos). Mutações (mass assignment, todo e-mail verificado, username ignorado) derrubaram testes.
-- [ ] **4.4. Mappers e repositórios por agregado** (antes 2.9)
+- [x] **4.4. Mappers e repositórios por agregado** (antes 2.9)
   - O mapeamento linha → `User` aparece 6 vezes: extrair `UserMapper.toDomain/toPersistence` (e os mappers de `SecurityCode` e da sessão);
   - `findFirst` em campos únicos → `findUnique`;
   - `create` grava com `...user` / `...code`: um campo novo na entidade iria para o banco sem ninguém decidir. Mapear os campos explicitamente.
   - O mesmo para `UserController.create`, que repassa `...request.body` ao caso de uso (o Zod remove campos extras hoje, mas o mapeamento explícito não depende disso).
+  - Feito: `UserMapper`, `SecurityCodeMapper` e `TokenMapper` em `infra/persistence/` de cada módulo, campo a campo; o tipo de retorno é a linha do Prisma, então um campo esquecido não compila. `findUnique` em `users` (id, email, username), `codes.id` e `tokens.id`; o `findByUserId` dos códigos continua com `findFirst` (`user_id` não é único). `create` grava com os campos explícitos; o `UserController.create` monta o DTO campo a campo.
+  - Verificação: script temporário contra o Postgres de desenvolvimento (criar, buscar pelos três campos, atualizar perfil, trocar senha, verificar e-mail, códigos com incremento atômico, tokens com consume e banAll, exclusão em cascata), e `findUnique` com `undefined` lançando erro em vez de devolver uma linha.
 - [ ] **4.5. Eventos de domínio** — *avaliar quando surgir a necessidade*
   Ex.: `UserRegistered` disparando o envio do código de verificação, para o `users` não chamar o `auth` direto. Só vale a pena com mais de um interessado no mesmo evento; até lá, a chamada pela API pública basta.
   - Segurança: se for adotado, o envio de código nas rotas públicas continua sem esperar o SMTP (invariante 2).

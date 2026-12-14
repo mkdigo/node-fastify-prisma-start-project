@@ -3,6 +3,7 @@ import {
   ITokenRepository,
   TTokenCreateInput,
 } from '#modules/auth/domain/repositories/ITokenRepository.js';
+import { TokenMapper } from '#modules/auth/infra/persistence/TokenMapper.js';
 import { PrismaClient } from '#shared/infra/database/prisma/generated/client.js';
 
 export class TokenRepositoryPrisma implements ITokenRepository {
@@ -11,20 +12,23 @@ export class TokenRepositoryPrisma implements ITokenRepository {
   async create(input: TTokenCreateInput): Promise<Token> {
     const token = await this.prisma.token.create({
       data: {
-        ...input,
+        id: input.id,
+        user_id: input.user_id,
+        session_id: input.session_id,
+        expires_at: input.expires_at,
       },
     });
-    return new Token({ ...token });
+    return TokenMapper.toDomain(token);
   }
 
   async findById(id: string): Promise<Token | null> {
-    const token = await this.prisma.token.findFirst({
+    const token = await this.prisma.token.findUnique({
       where: {
         id,
       },
     });
     if (!token) return null;
-    return new Token({ ...token });
+    return TokenMapper.toDomain(token);
   }
 
   async consume(id: string): Promise<boolean> {

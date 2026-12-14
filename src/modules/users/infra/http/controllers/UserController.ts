@@ -6,6 +6,7 @@ import { Cellphone } from '#modules/users/domain/value-objects/Cellphone.js';
 import { Zipcode } from '#modules/users/domain/value-objects/Zipcode.js';
 import { Password } from '#modules/users/domain/value-objects/Password.js';
 
+import { UserCreateInputDTO } from '#modules/users/application/dtos/UserCreateInputDTO.js';
 import { UserCreateUseCase } from '#modules/users/application/use-cases/UserCreateUseCase.js';
 import { UserUpdateUseCase } from '#modules/users/application/use-cases/UserUpdateUseCase.js';
 import { UserDeleteUseCase } from '#modules/users/application/use-cases/UserDeleteUseCase.js';
@@ -60,12 +61,18 @@ export class UserController {
     reply: TReply,
   ) => {
     UserPolicy.create(request);
-    const input = {
-      ...request.body,
-      email: new Email(request.body.email),
-      cellphone: new Cellphone(request.body.cellphone),
-      zipcode: new Zipcode(request.body.zipcode),
-      password: new Password(request.body.password),
+    const { body } = request;
+    const input: UserCreateInputDTO = {
+      name: body.name,
+      email: new Email(body.email),
+      cellphone: new Cellphone(body.cellphone),
+      zipcode: new Zipcode(body.zipcode),
+      state: body.state,
+      city: body.city,
+      district: body.district,
+      address: body.address,
+      username: body.username,
+      password: new Password(body.password),
     };
     const user = await this.deps.userCreate.execute(input);
     await this.deps.auth.sendSecurityCode(user.email, 'email_verification');

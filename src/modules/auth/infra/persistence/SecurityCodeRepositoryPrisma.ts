@@ -3,6 +3,7 @@ import {
   ISecurityCodeRepository,
   TCreateInput,
 } from '#modules/auth/domain/repositories/ISecurityCodeRepository.js';
+import { SecurityCodeMapper } from '#modules/auth/infra/persistence/SecurityCodeMapper.js';
 import { PrismaClient } from '#shared/infra/database/prisma/generated/client.js';
 
 export class SecurityCodeRepositoryPrisma implements ISecurityCodeRepository {
@@ -12,21 +13,19 @@ export class SecurityCodeRepositoryPrisma implements ISecurityCodeRepository {
     await this.deleteAll(input.user_id);
     const code = SecurityCode.create(input);
     await this.prisma.code.create({
-      data: {
-        ...code,
-      },
+      data: SecurityCodeMapper.toPersistence(code),
     });
     return code;
   }
 
   async findById(id: string): Promise<SecurityCode | null> {
-    const foundCode = await this.prisma.code.findFirst({
+    const foundCode = await this.prisma.code.findUnique({
       where: {
         id,
       },
     });
     if (!foundCode) return null;
-    return new SecurityCode({ ...foundCode });
+    return SecurityCodeMapper.toDomain(foundCode);
   }
 
   async findByUserId(userId: string): Promise<SecurityCode | null> {
@@ -36,7 +35,7 @@ export class SecurityCodeRepositoryPrisma implements ISecurityCodeRepository {
       },
     });
     if (!foundCode) return null;
-    return new SecurityCode({ ...foundCode });
+    return SecurityCodeMapper.toDomain(foundCode);
   }
 
   async incrementAttempts(id: string, maxAttempts: number): Promise<boolean> {
