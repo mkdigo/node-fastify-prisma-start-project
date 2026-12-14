@@ -66,21 +66,6 @@ export class UserRepositoryPrisma implements IUserRepository {
     return UserMapper.toDomain(foundUser);
   }
 
-  async list(search: string): Promise<User[]> {
-    const users = await this.prisma.user.findMany({
-      where: {
-        OR: [
-          { name: { contains: search, mode: 'insensitive' } },
-          { cellphone: { contains: search, mode: 'insensitive' } },
-        ],
-      },
-    });
-    return users.map(
-      (user) =>
-        UserMapper.toDomain(user),
-    );
-  }
-
   async create(input: TUserCreateInput): Promise<User> {
     const user = User.create(input);
     const createdUser = await this.prisma.user

@@ -23,10 +23,4 @@ describe('RandomCode', () => {
       expect(count).toBeLessThan(2250);
     }
   });
-
-  it('should be able to generate a random numeric code', () => {
-    const randomCode = new RandomCode();
-    const code = randomCode.number(8);
-    expect(code.length).toBe(8);
-  });
 });

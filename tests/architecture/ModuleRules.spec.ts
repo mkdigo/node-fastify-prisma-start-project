@@ -18,7 +18,7 @@ describe('Module rules', () => {
     expect(violations).toEqual([]);
   });
 
-  it('should not let shared import modules, the composition root or old folders', () => {
+  it('should not let shared import modules or the composition root', () => {
     const shared = path.join('src', 'shared') + path.sep;
     const violations = imports
       .filter(({ file }) => file.startsWith(shared))

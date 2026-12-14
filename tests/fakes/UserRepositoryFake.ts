@@ -64,13 +64,6 @@ export class UserRepositoryFake implements IUserRepository {
     return filteredUsers.length > 0 ? filteredUsers[0] : null;
   }
 
-  async list(search: string): Promise<User[]> {
-    const regex = new RegExp(search, 'i');
-    return this.users.filter(
-      (user) => regex.test(user.name) || regex.test(user.cellphone.value),
-    );
-  }
-
   async create(input: TUserCreateInput): Promise<User> {
     const user = User.create(input);
     this.users.push(user);

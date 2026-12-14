@@ -60,7 +60,6 @@ export class UserController {
     request: TRequest<{ Body: TUserCreateBody }>,
     reply: TReply,
   ) => {
-    UserPolicy.create(request);
     const { body } = request;
     const input: UserCreateInputDTO = {
       name: body.name,

@@ -54,11 +54,12 @@ export class SourceImports {
     }));
   }
 
-  /** Camada pela pasta: src/shared/<camada>, src/modules/<módulo>/<camada> ou src/<camada>. */
+  /** Camada pela pasta: src/shared/<camada> ou src/modules/<módulo>/<camada>. */
   public static layerOf(file: string): TLayer | null {
     const parts = path.normalize(file).split(path.sep);
     if (parts[0] !== 'src') return null;
-    const index = parts[1] === 'shared' ? 2 : parts[1] === 'modules' ? 3 : 1;
+    const index = parts[1] === 'shared' ? 2 : parts[1] === 'modules' ? 3 : -1;
+    if (index < 0) return null;
     const layer = parts[index] as TLayer;
     return SourceImports.LAYERS.includes(layer) ? layer : null;
   }

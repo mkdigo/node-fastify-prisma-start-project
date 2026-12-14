@@ -38,10 +38,6 @@ export class Nodemailer implements IMail {
     };
   }
 
-  public verify = async (): Promise<true> => {
-    return await this.transporter.verify();
-  };
-
   public send = async ({ to, subject, text, html }: TMailSend) => {
     await this.transporter.sendMail({
       from: { name: this.config.APP_NAME, address: this.config.MAIL_FROM },

@@ -32,8 +32,4 @@ export class UserResource {
       updated_at: user.updated_at.toISOString(),
     };
   }
-
-  public collection(users: User[]): TOutput[] {
-    return users.map((user) => this.single(user));
-  }
 }

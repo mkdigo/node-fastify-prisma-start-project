@@ -336,8 +336,9 @@ Atenção: mover arquivos muda os imports em massa. Os itens de movimentação (
 
 ## Fase 6: limpeza
 
-- [ ] **6.1. Código sem uso** (antes 4.1): `UserListUseCase` (e `IUserRepository.list`, cujo fake usa `new RegExp(search)` com texto do usuário), `PrimitiveValidator`/`IPrimitiveValidator`, `ErrorSchema`, `UserResource.collection`, `UserPolicy.create` e `UserPolicy.changePassword`, `IRandomCode.number`, `Nodemailer.verify`. O `UserFindByIdUseCase` passa a ser usado no item 5.2.
+- [x] **6.1. Código sem uso** (antes 4.1): `UserListUseCase` (e `IUserRepository.list`, cujo fake usa `new RegExp(search)` com texto do usuário), `PrimitiveValidator`/`IPrimitiveValidator`, `ErrorSchema`, `UserResource.collection`, `UserPolicy.create` e `UserPolicy.changePassword`, `IRandomCode.number`, `Nodemailer.verify`. O `UserFindByIdUseCase` passa a ser usado no item 5.2.
   - Segurança: se o `list` voltar a ser usado, a busca precisa de paginação, limite e rota autenticada.
+  - Feito: removidos `UserListUseCase` e `IUserRepository.list` (com a busca por `RegExp` do fake), `PrimitiveValidator`/`IPrimitiveValidator`, `ErrorSchema`, `UserResource.collection`, `UserPolicy.create` (sempre `true`, chamado no cadastro sem proteger nada) e `UserPolicy.changePassword`, `IRandomCode.number` e `Nodemailer.verify`. Com isso `src/app`, `src/domain` e `src/infra` deixaram de existir, e os aliases `#app`, `#domain` e `#infra` saíram do `package.json` e dos tsconfigs.
 - [ ] **6.2. Nomes** (antes 4.2): `createJwtSecret` dentro do `create_app_secret.ts`; `Code.expires_in` guarda uma data de expiração (renomear para `expires_at` exige migration; o projeto é uma base, então dá para juntar de novo na migration inicial).
 - [ ] **6.3. Scripts de segredo duplicados** (antes 4.3; `create_app_secret.ts`, `create_jwt_secret.ts`): uma função comum para gravar uma chave no `.env`.
 - [ ] **6.4. Textos do Swagger desatualizados** (antes 4.4): "código de 6 dígitos" (é alfanumérico), "válido por 1 hora" (depende do `JWT_EXPIRES_IN`), "Autentication"; respostas de erro (4xx) não documentadas.

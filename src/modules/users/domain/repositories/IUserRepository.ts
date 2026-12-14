@@ -22,7 +22,6 @@ export interface IUserRepository {
   findById(id: string): Promise<User | null>;
   findByUsername(username: string): Promise<User | null>;
   findByEmail(email: Email): Promise<User | null>;
-  list(search: string): Promise<User[]>;
   create(input: TUserCreateInput): Promise<User>;
   update(id: string, input: TUserUpdateInput): Promise<User>;
   changePassword(id: string, passwordHash: string): Promise<void>;
