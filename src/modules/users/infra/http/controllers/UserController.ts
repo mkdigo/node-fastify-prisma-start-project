@@ -7,7 +7,7 @@ import { Zipcode } from '#modules/users/domain/value-objects/Zipcode.js';
 import { Password } from '#modules/users/domain/value-objects/Password.js';
 
 import { UserCreateInputDTO } from '#modules/users/application/dtos/UserCreateInputDTO.js';
-import { UserCreateUseCase } from '#modules/users/application/use-cases/UserCreateUseCase.js';
+import { UserRegisterUseCase } from '#modules/users/application/use-cases/UserRegisterUseCase.js';
 import { UserUpdateUseCase } from '#modules/users/application/use-cases/UserUpdateUseCase.js';
 import { UserDeleteUseCase } from '#modules/users/application/use-cases/UserDeleteUseCase.js';
 import { UserEmailVerifyUseCase } from '#modules/users/application/use-cases/UserEmailVerifyUseCase.js';
@@ -28,9 +28,9 @@ import {
 } from '#modules/users/infra/http/schemas/UserSchemas.js';
 
 type TUserControllerDeps = {
-  auth: Pick<IAuthApi, 'sendSecurityCode' | 'sendSecurityCodeInBackground'>;
+  auth: Pick<IAuthApi, 'sendSecurityCodeInBackground'>;
   refreshTokenCookie: RefreshTokenCookie;
-  userCreate: UserCreateUseCase;
+  userRegister: UserRegisterUseCase;
   userUpdate: UserUpdateUseCase;
   userDelete: UserDeleteUseCase;
   userFindById: UserFindByIdUseCase;
@@ -74,8 +74,7 @@ export class UserController {
       username: body.username,
       password: new Password(body.password),
     };
-    const user = await this.deps.userCreate.execute(input);
-    await this.deps.auth.sendSecurityCode(user.email, 'email_verification');
+    const user = await this.deps.userRegister.execute(input);
     const userResource = new UserResource();
     reply.code(201).send({ user: userResource.single(user) });
   };

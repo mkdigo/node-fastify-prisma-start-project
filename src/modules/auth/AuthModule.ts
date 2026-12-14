@@ -4,6 +4,8 @@ import { SecurityCodeVerifier } from '#modules/auth/application/services/Securit
 import { UserAuthenticationUseCase } from '#modules/auth/application/use-cases/UserAuthenticationUseCase.js';
 import { UserRefreshTokenUseCase } from '#modules/auth/application/use-cases/UserRefreshTokenUseCase.js';
 import { UserCreateSecurityCodeUseCase } from '#modules/auth/application/use-cases/UserCreateSecurityCodeUseCase.js';
+import { UserLogoutUseCase } from '#modules/auth/application/use-cases/UserLogoutUseCase.js';
+import { UserLogoutAllDevicesUseCase } from '#modules/auth/application/use-cases/UserLogoutAllDevicesUseCase.js';
 import { UserCreatePasswordResetTokenUseCase } from '#modules/auth/application/use-cases/UserCreatePasswordResetTokenUseCase.js';
 import { VerificationCodeMail } from '#modules/auth/infra/mail/VerificationCodeMail.js';
 import { RefreshTokenCookie } from '#modules/auth/infra/http/cookies/RefreshTokenCookie.js';
@@ -47,7 +49,8 @@ export class AuthModule {
     });
 
     const controller = new AuthController({
-      tokenRepository: token,
+      userLogout: new UserLogoutUseCase(token),
+      userLogoutAllDevices: new UserLogoutAllDevicesUseCase(token),
       refreshTokenCookie: new RefreshTokenCookie(),
       securityCodeSender,
       userAuthentication: new UserAuthenticationUseCase(

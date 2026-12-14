@@ -305,12 +305,14 @@ Atenção: mover arquivos muda os imports em massa. Os itens de movimentação (
   - Feito: `JWTTokenManager`, `HmacCodeHasher`, `Nodemailer`, `Prisma.createClient` e `HttpServer` recebem a configuração no construtor (um `Pick` do tipo do `.env`); o `Services` e o `main.ts` montam com o `env`. O `env.ts` passa o `process.env` direto ao validador e congela o resultado. As conversões que ele fazia (porta padrão 3000, `LOGGER`/`MAIL_TLS` só com 'true', `JWT_EXPIRES_IN` padrão 1h) foram para o schema, com um teste para cada caso, conferidos contra o código antigo. Nenhum segredo ganhou valor padrão. O `HttpServer.spec.ts` passa a configuração em vez de alterar o `env` global.
   - Regra nova no teste de arquitetura: só o composition root e os scripts importam o `env`.
   - Verificação: com `APP_SECRET` curto e `JWT_SECRET` vazio, `node dist/main.js` sai com código 1 e lista os dois campos; com o `.env` válido, o servidor sobe e responde.
-- [ ] **5.2. Fluxo nos controllers** (antes 2.5; `UserController.create`, `emailVerifySendCode`, `AuthController.createPasswordResetCode`, `me`, `logout`, `logoutAllDevices`)
+- [x] **5.2. Fluxo nos controllers** (antes 2.5; `UserController.create`, `emailVerifySendCode`, `AuthController.createPasswordResetCode`, `me`, `logout`, `logoutAllDevices`)
   Os controllers orquestram "criar usuário + gerar código + enviar e-mail" e chamam repositórios direto (`me`, `logout`). O controller deveria só traduzir HTTP ↔ caso de uso (SRP).
   - Correção:
     - `RegisterUserUseCase` (criar + código + e-mail) e `SendSecurityCodeUseCase` (gerar + enviar), usando a porta `IVerificationCodeSender` implementada pelo `VerificationCodeMail`;
     - `LogoutUseCase`, `LogoutAllDevicesUseCase`, e o `me` usando o `UserFindByIdUseCase` (hoje sem uso).
   - Segurança: o envio nas rotas públicas continua **sem esperar** o SMTP, e a resposta continua igual com ou sem usuário (invariantes 1 e 2).
+  - Feito: o `SecurityCodeSender`, a porta `IVerificationCodeSender` e o `/me` com o `UserFindByIdUseCase` vieram no 3.7. Agora: `UserRegisterUseCase` (cria e envia o código), `UserLogoutUseCase` e `UserLogoutAllDevicesUseCase`. Nenhum controller usa repositório. Mutações (logout sem revogar, cadastro sem código) derrubaram testes.
+  - A falha do SMTP no cadastro continua igual (ver observações): resolver muda o comportamento da rota e fica para decisão.
 - [ ] **5.3. Caso de uso devolvendo a entidade com o hash** (antes 2.6; `UserCreateSecurityCodeUseCase`)
   Devolve `{ code, user }` com o `User` inteiro (hash da senha incluído) para o controller, que só usa o e-mail.
   - Correção: devolver só o necessário (`{ code, email }`), ou nada, depois do item 5.2.
@@ -345,6 +347,6 @@ Atenção: mover arquivos muda os imports em massa. Os itens de movimentação (
 Encontradas durante a revisão. Não entram nos itens acima porque mudam comportamento; ficam para decisão.
 
 - **Cadastro revela e-mails e usernames existentes**: `POST /users` responde `This email has already been taken.` (409). É uma enumeração de usuários, limitada pelo rate limit de 10 cadastros por hora por IP. Alternativa: responder sempre igual e avisar por e-mail o usuário já cadastrado. É uma troca de usabilidade por privacidade.
-- **Falha no SMTP no cadastro**: `UserController.create` espera o envio do e-mail; se o SMTP falhar, o usuário fica criado e o cliente recebe 500. Não é falha de segurança (o código pode ser reenviado), mas a resposta é enganosa. Resolver junto com o item 5.2.
+- **Falha no SMTP no cadastro**: o `UserRegisterUseCase` espera o envio do e-mail; se o SMTP falhar, o usuário fica criado e o cliente recebe 500. Não é falha de segurança (o código pode ser reenviado), mas a resposta é enganosa. Alternativa: enviar em segundo plano e responder 201 (o código pode ser reenviado por `/codes/email-verify`). Fica para decisão, porque muda o comportamento da rota.
 - **Rate limits em memória**: já documentado no `RateLimits.ts`; com mais de uma instância é preciso um store compartilhado (Redis).
 - **(Resolvido no 4.2)** **JWT sem vínculo com o dono do token no banco**: o `AuthMiddleware` confere se o token existe e não foi revogado, mas não se o `userId` do JWT é o dono do registro. Só importa se o `JWT_SECRET` vazar (aí o sistema já está comprometido). Pode entrar no item 4.2.

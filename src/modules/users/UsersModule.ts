@@ -1,4 +1,5 @@
 import { UserCreateUseCase } from '#modules/users/application/use-cases/UserCreateUseCase.js';
+import { UserRegisterUseCase } from '#modules/users/application/use-cases/UserRegisterUseCase.js';
 import { UserUpdateUseCase } from '#modules/users/application/use-cases/UserUpdateUseCase.js';
 import { UserDeleteUseCase } from '#modules/users/application/use-cases/UserDeleteUseCase.js';
 import { UserFindByIdUseCase } from '#modules/users/application/use-cases/UserFindByIdUseCase.js';
@@ -25,7 +26,10 @@ export class UsersModule {
     const controller = new UserController({
       auth,
       refreshTokenCookie: new RefreshTokenCookie(),
-      userCreate: new UserCreateUseCase(user, passwordHasher),
+      userRegister: new UserRegisterUseCase(
+        new UserCreateUseCase(user, passwordHasher),
+        auth,
+      ),
       userUpdate: new UserUpdateUseCase(user),
       userDelete: new UserDeleteUseCase(user),
       userFindById: new UserFindByIdUseCase(user),

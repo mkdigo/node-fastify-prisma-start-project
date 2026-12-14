@@ -1,12 +1,13 @@
 import { TReply, TRequest } from '#shared/infra/http/HttpServer.js';
 
-import { ITokenRepository } from '#modules/auth/domain/repositories/ITokenRepository.js';
 import { Email } from '#shared/domain/value-objects/Email.js';
 import { AuthenticationError } from '#shared/domain/errors/AppError.js';
 
 import { UserAuthenticationUseCase } from '#modules/auth/application/use-cases/UserAuthenticationUseCase.js';
 import { UserCreatePasswordResetTokenUseCase } from '#modules/auth/application/use-cases/UserCreatePasswordResetTokenUseCase.js';
 import { UserRefreshTokenUseCase } from '#modules/auth/application/use-cases/UserRefreshTokenUseCase.js';
+import { UserLogoutUseCase } from '#modules/auth/application/use-cases/UserLogoutUseCase.js';
+import { UserLogoutAllDevicesUseCase } from '#modules/auth/application/use-cases/UserLogoutAllDevicesUseCase.js';
 
 import { SecurityCodeSender } from '#modules/auth/application/services/SecurityCodeSender.js';
 import {
@@ -18,20 +19,19 @@ import {
 import { RefreshTokenCookie } from '#modules/auth/infra/http/cookies/RefreshTokenCookie.js';
 
 type TAuthControllerDeps = {
-  tokenRepository: ITokenRepository;
   refreshTokenCookie: RefreshTokenCookie;
   securityCodeSender: SecurityCodeSender;
   userAuthentication: UserAuthenticationUseCase;
   userRefreshToken: UserRefreshTokenUseCase;
   userCreatePasswordResetToken: UserCreatePasswordResetTokenUseCase;
+  userLogout: UserLogoutUseCase;
+  userLogoutAllDevices: UserLogoutAllDevicesUseCase;
 };
 
 export class AuthController {
-  private tokenRepository: ITokenRepository;
   private refreshTokenCookie: RefreshTokenCookie;
 
   constructor(private readonly deps: TAuthControllerDeps) {
-    this.tokenRepository = deps.tokenRepository;
     this.refreshTokenCookie = deps.refreshTokenCookie;
   }
 
@@ -57,14 +57,13 @@ export class AuthController {
   };
 
   public logout = async (request: TRequest, reply: TReply) => {
-    // Revoga o access e o refresh token da sessão atual.
-    await this.tokenRepository.banSession(request.auth!.sessionId);
+    await this.deps.userLogout.execute(request.auth!.sessionId);
     this.refreshTokenCookie.clear(reply);
     reply.send({ success: true });
   };
 
   public logoutAllDevices = async (request: TRequest, reply: TReply) => {
-    await this.tokenRepository.banAll(request.auth!.user.id);
+    await this.deps.userLogoutAllDevices.execute(request.auth!.user.id);
     this.refreshTokenCookie.clear(reply);
     reply.send({ success: true });
   };
