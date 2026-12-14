@@ -1,15 +1,15 @@
-import { UserCreateUseCase } from '#app/use-cases/user/UserCreateUseCase.js';
-import { UserUpdateUseCase } from '#app/use-cases/user/UserUpdateUseCase.js';
-import { UserDeleteUseCase } from '#app/use-cases/user/UserDeleteUseCase.js';
-import { UserEmailVerifyUseCase } from '#app/use-cases/user/UserEmailVerifyUseCase.js';
+import { UserCreateUseCase } from '#modules/users/application/use-cases/UserCreateUseCase.js';
+import { UserUpdateUseCase } from '#modules/users/application/use-cases/UserUpdateUseCase.js';
+import { UserDeleteUseCase } from '#modules/users/application/use-cases/UserDeleteUseCase.js';
+import { UserEmailVerifyUseCase } from '#modules/users/application/use-cases/UserEmailVerifyUseCase.js';
 import { VerificationCodeMail } from '#infra/emails/VerificationCodeMail.js';
 import { RefreshTokenCookie } from '#infra/http/cookies/RefreshTokenCookie.js';
-import { UserController } from '#infra/http/controllers/UserController.js';
-import { IRepositories } from '../Repositories.js';
-import { IServices } from '../Services.js';
-import { AuthModule } from './AuthModule.js';
+import { UserController } from '#modules/users/infra/http/controllers/UserController.js';
+import { IRepositories } from '#/main/Repositories.js';
+import { IServices } from '#/main/Services.js';
+import { AuthModule } from '#/main/modules/AuthModule.js';
 
-export class UserModule {
+export class UsersModule {
   readonly controller: UserController;
 
   constructor(

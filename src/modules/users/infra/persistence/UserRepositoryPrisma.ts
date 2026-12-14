@@ -2,16 +2,16 @@ import {
   IUserRepository,
   TUserCreateInput,
   TUserUpdateInput,
-} from '#/domain/repositories/IUserRepository.js';
+} from '#modules/users/domain/repositories/IUserRepository.js';
 import {
   PrismaClient,
   Prisma as PrismaClientNamespace,
 } from '#shared/infra/database/prisma/generated/client.js';
 import { ConflictError } from '#shared/domain/errors/AppError.js';
-import { User } from '#/domain/entities/User.js';
+import { User } from '#modules/users/domain/entities/User.js';
 import { Email } from '#shared/domain/value-objects/Email.js';
-import { Cellphone } from '#/domain/value-objects/Cellphone.js';
-import { Zipcode } from '#/domain/value-objects/Zipcode.js';
+import { Cellphone } from '#modules/users/domain/value-objects/Cellphone.js';
+import { Zipcode } from '#modules/users/domain/value-objects/Zipcode.js';
 
 export class UserRepositoryPrisma implements IUserRepository {
   constructor(private readonly prisma: PrismaClient) {}

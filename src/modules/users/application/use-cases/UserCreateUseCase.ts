@@ -1,8 +1,8 @@
-import { User } from '#domain/entities/User.js';
-import { IUserRepository } from '#domain/repositories/IUserRepository.js';
+import { User } from '#modules/users/domain/entities/User.js';
+import { IUserRepository } from '#modules/users/domain/repositories/IUserRepository.js';
 import { ConflictError } from '#shared/domain/errors/AppError.js';
-import { IPasswordHasher } from '#domain/services/IPasswordHasher.js';
-import { UserCreateInputDTO } from '#app/dtos/user/UserCreateInputDTO.js';
+import { IPasswordHasher } from '#modules/users/application/ports/IPasswordHasher.js';
+import { UserCreateInputDTO } from '#modules/users/application/dtos/UserCreateInputDTO.js';
 
 export class UserCreateUseCase {
   constructor(

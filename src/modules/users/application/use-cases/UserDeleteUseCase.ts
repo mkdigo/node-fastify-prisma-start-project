@@ -1,4 +1,4 @@
-import { IUserRepository } from '#domain/repositories/IUserRepository.js';
+import { IUserRepository } from '#modules/users/domain/repositories/IUserRepository.js';
 import { NotFoundError } from '#shared/domain/errors/AppError.js';
 
 export class UserDeleteUseCase {

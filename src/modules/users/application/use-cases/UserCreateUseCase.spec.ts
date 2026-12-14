@@ -1,11 +1,11 @@
-import { Cellphone } from '#domain/value-objects/Cellphone.js';
+import { Cellphone } from '#modules/users/domain/value-objects/Cellphone.js';
 import { Email } from '#shared/domain/value-objects/Email.js';
-import { Zipcode } from '#domain/value-objects/Zipcode.js';
+import { Zipcode } from '#modules/users/domain/value-objects/Zipcode.js';
 import { UserCreateUseCase } from './UserCreateUseCase.js';
 import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
-import { User } from '#domain/entities/User.js';
-import { BcryptHasher } from '#infra/services/BcryptHasher.js';
-import { Password } from '#domain/value-objects/Password.js';
+import { User } from '#modules/users/domain/entities/User.js';
+import { BcryptHasher } from '#modules/users/infra/crypto/BcryptHasher.js';
+import { Password } from '#modules/users/domain/value-objects/Password.js';
 
 describe('UserCreateUseCase', () => {
   const input = {

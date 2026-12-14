@@ -1,5 +1,5 @@
 import { IRepositories } from '#/main/Repositories.js';
-import { IUserRepository } from '#domain/repositories/IUserRepository.js';
+import { IUserRepository } from '#modules/users/domain/repositories/IUserRepository.js';
 import { ICodeRepository } from '#domain/repositories/ICodeRepository.js';
 import { ITokenRepository } from '#domain/repositories/ITokenRepository.js';
 import { UserRepositoryFake } from './UserRepositoryFake.js';

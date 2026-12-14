@@ -1,28 +1,28 @@
 import { TReply, TRequest } from '#shared/infra/http/HttpServer.js';
 
 import { Email } from '#shared/domain/value-objects/Email.js';
-import { Cellphone } from '#domain/value-objects/Cellphone.js';
-import { Zipcode } from '#domain/value-objects/Zipcode.js';
-import { Password } from '#domain/value-objects/Password.js';
+import { Cellphone } from '#modules/users/domain/value-objects/Cellphone.js';
+import { Zipcode } from '#modules/users/domain/value-objects/Zipcode.js';
+import { Password } from '#modules/users/domain/value-objects/Password.js';
 
-import { UserCreateUseCase } from '#app/use-cases/user/UserCreateUseCase.js';
-import { UserUpdateUseCase } from '#app/use-cases/user/UserUpdateUseCase.js';
-import { UserDeleteUseCase } from '#app/use-cases/user/UserDeleteUseCase.js';
-import { UserEmailVerifyUseCase } from '#app/use-cases/user/UserEmailVerifyUseCase.js';
+import { UserCreateUseCase } from '#modules/users/application/use-cases/UserCreateUseCase.js';
+import { UserUpdateUseCase } from '#modules/users/application/use-cases/UserUpdateUseCase.js';
+import { UserDeleteUseCase } from '#modules/users/application/use-cases/UserDeleteUseCase.js';
+import { UserEmailVerifyUseCase } from '#modules/users/application/use-cases/UserEmailVerifyUseCase.js';
 import { UserCreateSecurityCodeUseCase } from '#app/use-cases/auth/UserCreateSecurityCodeUseCase.js';
 
 import { VerificationCodeMail } from '#infra/emails/VerificationCodeMail.js';
 
-import { UserResource } from '../resources/UserResource.js';
-import { UserPolicy } from '../policies/UserPolicy.js';
-import { RefreshTokenCookie } from '../cookies/RefreshTokenCookie.js';
+import { UserResource } from '#modules/users/infra/http/presenters/UserResource.js';
+import { UserPolicy } from '#modules/users/infra/http/policies/UserPolicy.js';
+import { RefreshTokenCookie } from '#infra/http/cookies/RefreshTokenCookie.js';
 import {
   TUserCreateBody,
   TUserUpdateBody,
   TUserIdParams,
   TUserEmailVerifySendCodeBody,
   TUserEmailVerifyBody,
-} from '../schemas/zod/UserSchemas.js';
+} from '#modules/users/infra/http/schemas/UserSchemas.js';
 
 type TUserControllerDeps = {
   refreshTokenCookie: RefreshTokenCookie;

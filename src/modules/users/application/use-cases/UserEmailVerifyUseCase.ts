@@ -1,10 +1,10 @@
 import { ICodeRepository } from '#domain/repositories/ICodeRepository.js';
-import { IUserRepository } from '#domain/repositories/IUserRepository.js';
+import { IUserRepository } from '#modules/users/domain/repositories/IUserRepository.js';
 import { AuthenticationError } from '#shared/domain/errors/AppError.js';
 import { Code } from '#domain/entities/Code.js';
 import { ICodeHasher } from '#domain/services/ICodeHasher.js';
-import { UserEmailVerifyInputDTO } from '#app/dtos/user/UserEmailVerifyInputDTO.js';
-import { UserEmailVerifyOutputDTO } from '#app/dtos/user/UserEmailVerifyOutputDTO.js';
+import { UserEmailVerifyInputDTO } from '#modules/users/application/dtos/UserEmailVerifyInputDTO.js';
+import { UserEmailVerifyOutputDTO } from '#modules/users/application/dtos/UserEmailVerifyOutputDTO.js';
 import { SessionTokenIssuer } from '#app/services/SessionTokenIssuer.js';
 
 export class UserEmailVerifyUseCase {

@@ -1,8 +1,8 @@
 import { ValidationError } from '#shared/domain/errors/AppError.js';
-import { Password } from '#domain/value-objects/Password.js';
+import { Password } from '#modules/users/domain/value-objects/Password.js';
 import { TokenRepositoryFake } from '#tests/fakes/TokenRepositoryFake.js';
 import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
-import { BcryptHasher } from '#infra/services/BcryptHasher.js';
+import { BcryptHasher } from '#modules/users/infra/crypto/BcryptHasher.js';
 import { UserChangePasswordUseCase } from './UserChangePasswordUseCase.js';
 
 describe('UserChangePasswordUseCase', () => {

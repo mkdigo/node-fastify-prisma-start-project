@@ -1,5 +1,5 @@
-import { User } from '#domain/entities/User.js';
-import { IUserRepository } from '#domain/repositories/IUserRepository.js';
+import { User } from '#modules/users/domain/entities/User.js';
+import { IUserRepository } from '#modules/users/domain/repositories/IUserRepository.js';
 
 export class UserFindByIdUseCase {
   constructor(private userRepository: IUserRepository) {}

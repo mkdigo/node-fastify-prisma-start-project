@@ -1,6 +1,6 @@
 import z from 'zod';
-import { userSchema } from './UserSchemas.js';
-import { Fields } from './Fields.js';
+import { userSchema } from '#modules/users/infra/http/schemas/UserSchemas.js';
+import { Fields } from '#modules/users/infra/http/schemas/Fields.js';
 
 export type TUserLoginBody = z.infer<
   typeof AuthenticationSchemas.userLoginSchema.schema.body

@@ -1,5 +1,5 @@
 import bcrypt from 'bcrypt';
-import { IPasswordHasher } from '#domain/services/IPasswordHasher.js';
+import { IPasswordHasher } from '#modules/users/application/ports/IPasswordHasher.js';
 
 export class BcryptHasher implements IPasswordHasher {
   private SALT_ROUNDS = 10;

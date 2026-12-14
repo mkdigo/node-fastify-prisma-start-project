@@ -1,7 +1,7 @@
 import { TCodeType } from '#domain/entities/Code.js';
-import { User } from '#domain/entities/User.js';
+import { User } from '#modules/users/domain/entities/User.js';
 import { ICodeRepository } from '#domain/repositories/ICodeRepository.js';
-import { IUserRepository } from '#domain/repositories/IUserRepository.js';
+import { IUserRepository } from '#modules/users/domain/repositories/IUserRepository.js';
 import { ICodeHasher } from '#domain/services/ICodeHasher.js';
 import { IRandomCode } from '#domain/services/IRandomCode.js';
 import { Email } from '#shared/domain/value-objects/Email.js';

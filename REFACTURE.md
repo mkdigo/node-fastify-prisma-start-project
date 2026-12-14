@@ -19,13 +19,13 @@ A ordem importa: a **Fase 0** cria a rede de testes que protege os comportamento
 
 Todo item deve manter estes comportamentos. Os testes da Fase 0 devem cobrir cada um.
 
-1. **Sem enumeração de contas** em login, envio de código e validação de código: mesma resposta e mesma mensagem (`Invalid credentials`), exista o usuário ou não. O login compara com um hash falso (`dummyHash`) quando o usuário não existe, para o tempo de resposta ser igual.
+1. **Sem enumeração de usuários** em login, envio de código e validação de código: mesma resposta e mesma mensagem (`Invalid credentials`), exista o usuário ou não. O login compara com um hash falso (`dummyHash`) quando o usuário não existe, para o tempo de resposta ser igual.
 2. **E-mails de código nas rotas públicas** são enviados em segundo plano (`sendInBackground`): o tempo de resposta não pode depender de o e-mail existir.
 3. **Códigos de segurança**: guardados só como HMAC, comparados em tempo constante, com incremento atômico de tentativas (`incrementAttempts` com `lt`), apagados ao chegar em `MAX_ATTEMPTS`, expiram em 10 minutos e são de uso único.
 4. **Tokens**: tipo conferido em cada uso (`access`, `refresh`, `password-reset`); o refresh token é de uso único (`consume` atômico) e reutilizá-lo revoga todas as sessões (`banAll`); a troca de senha revoga todas as sessões; o logout revoga a sessão inteira.
 5. **JWT**: algoritmo fixo (`HS256`), `issuer` e `audience` conferidos, mensagem genérica para o cliente.
 6. **Erros**: 5xx e erros inesperados respondem com mensagem genérica e vão para o log com a stack; o log escapa valores vindos do cliente.
-7. **Autorização**: o usuário só altera e apaga a própria conta (`UserPolicy`), e a checagem acontece antes do caso de uso.
+7. **Autorização**: o usuário só altera e apaga o próprio cadastro (`UserPolicy`), e a checagem acontece antes do caso de uso.
 8. **HTTP**: rate limits (global e por rota) registrados antes das rotas; helmet/CSP; cookie do refresh token `httpOnly`, `secure`, `sameSite=strict` e restrito a `/tokens/refresh`; Swagger só em `development`.
 9. **Senhas**: bcrypt, limite de 72 bytes, regras de força do `Password`.
 10. **Configuração**: o servidor não sobe com `.env` inválido; `APP_TRUST_PROXY` não aceita `true` nem número de proxies.
@@ -48,26 +48,26 @@ O projeto tem que respeitar o DDD. Estes princípios valem para todo item e para
 
 | Termo | Significado | No código hoje |
 |---|---|---|
-| Conta (account) | O usuário cadastrado: dados de perfil, e-mail, senha (hash) e se o e-mail foi verificado. | `User` |
+| Usuário (user) | A pessoa cadastrada: dados de perfil, e-mail, senha (hash) e se o e-mail foi verificado. Não usar "conta"/"account": em sistemas com contabilidade, conta tem outro significado. | `User` |
 | Credenciais | Username e senha usados no login. | `UserAuthenticationInputDTO` |
 | Sessão | Um login. Tem um id (`sessionId`) e os tokens emitidos para ela; revogar a sessão revoga os tokens. | `session_id` nos `Token` |
 | Token de acesso / de renovação / de redefinição | `access`, `refresh`, `password-reset`. Cada um vale só para o próprio uso. | `Token` + `TTokenType` |
 | Código de segurança | Código curto enviado por e-mail para verificar o e-mail ou redefinir a senha. Uso único, expira e tem limite de tentativas. | `Code` |
-| Verificação de e-mail | Confirmar que o dono da conta recebe e-mails no endereço cadastrado. | `email_verified_at` |
+| Verificação de e-mail | Confirmar que o usuário recebe e-mails no endereço cadastrado. | `email_verified_at` |
 | Redefinição de senha | Trocar a senha sem a senha atual: código → token de redefinição → nova senha. | `password_reset` / `password-reset` |
 
 ### Mapa de módulos
 
-`accounts` e `auth` formam o contexto **Identidade**. São muito ligados (o login lê a conta; a troca de senha revoga as sessões), por isso conversam só pelas APIs públicas:
+`users` e `auth` formam o contexto **Identidade**. São muito ligados (o login lê o usuário; a troca de senha revoga as sessões), por isso conversam só pelas APIs públicas:
 
 | Módulo | Agregados | Responsabilidade | Usa de outro módulo |
 |---|---|---|---|
-| `accounts` | Conta (`User`) | cadastro, perfil, exclusão, verificação de e-mail (marcar como verificado), troca de senha | `auth`: revogar todas as sessões, abrir sessão, criar código de segurança |
-| `auth` | Sessão/Token, Código de segurança | login, renovação, logout, códigos de segurança, redefinição de senha, limpeza de expirados | `accounts`: conferir credenciais, buscar conta por e-mail |
+| `users` | Usuário (`User`) | cadastro, perfil, exclusão, verificação de e-mail (marcar como verificado), troca de senha | `auth`: revogar todas as sessões, abrir sessão, criar código de segurança |
+| `auth` | Sessão/Token, Código de segurança | login, renovação, logout, códigos de segurança, redefinição de senha, limpeza de expirados | `users`: conferir credenciais, buscar usuário por e-mail |
 
-Um contexto novo (ex.: pedidos) entra como outro módulo em `src/modules/` e referencia a conta só pelo id.
+Um contexto novo (ex.: pedidos) entra como outro módulo em `src/modules/` e referencia o usuário só pelo id.
 
-Atenção (segurança): conferir as credenciais passa a ser uma operação da API pública do `accounts`. A defesa de tempo do login (comparar com o `dummyHash` quando a conta não existe, invariante 1) vai junto e continua coberta pelos testes.
+Atenção (segurança): conferir as credenciais passa a ser uma operação da API pública do `users`. A defesa de tempo do login (comparar com o `dummyHash` quando o usuário não existe, invariante 1) vai junto e continua coberta pelos testes.
 
 ---
 
@@ -80,13 +80,13 @@ Atenção (segurança): conferir as credenciais passa a ser uma operação da AP
 
 - [x] **0.2. Testes de ponta a ponta dos invariantes** (`src/infra/http/SecurityInvariants.spec.ts`)
   Testes pelas rotas (`server.inject`) com os repositórios fake, cobrindo os invariantes 1, 2, 3, 4, 7 e o cookie do 8:
-  - rotas de código, login e validação de código respondem igual para conta existente e inexistente;
+  - rotas de código, login e validação de código respondem igual para usuário existente e inexistente;
   - as rotas públicas de código respondem sem esperar o envio do e-mail;
   - o código vale uma vez e só para o seu tipo;
   - o refresh token reutilizado revoga todas as sessões; o logout revoga a sessão; o logout geral revoga todas;
   - a troca de senha revoga todas as sessões e o próprio token de reset;
   - token `access` não redefine senha e token `password-reset` não acessa rotas privadas;
-  - um usuário não altera nem apaga a conta de outro.
+  - um usuário não altera nem apaga o cadastro de outro.
   - Verificado com mutações: quebrar cada um desses comportamentos faz algum teste falhar.
   - Feito no item 2.2: os fakes entram pelo `Container` da aplicação (`FakeRepositories` e `TestServices`).
 
@@ -163,7 +163,7 @@ Os demais itens da Fase 2 foram redistribuídos no replanejamento DDD (Fases 3 a
 
 Problemas encontrados:
 - As pastas são por camada (`domain/`, `app/`, `infra/`), com `auth` e `user` misturados em cada uma; os módulos só existem na montagem (`src/main/modules`). Já há inconsistência: o `UserChangePasswordUseCase` fica em `use-cases/user/`, mas é usado pelo fluxo de redefinição de senha (`AuthModule`).
-- Os casos de uso de autenticação usam o `IUserRepository` direto (login, códigos, redefinição), e os de conta usam peças de autenticação direto (`ITokenRepository` na troca de senha, `SessionTokenIssuer` na verificação de e-mail). Não há fronteira entre os módulos.
+- Os casos de uso de autenticação usam o `IUserRepository` direto (login, códigos, redefinição), e os de usuário usam peças de autenticação direto (`ITokenRepository` na troca de senha, `SessionTokenIssuer` na verificação de e-mail). Não há fronteira entre os módulos.
 - `Logger.ts` solto na raiz de `src/`, usado por todas as camadas.
 - `domain/` guarda portas técnicas (`ITokenManager`, `IMail`, `IPasswordHasher`, `ICodeHasher`, `IRandomCode`) e de configuração (`IEnvFileValidator`, `IPrimitiveValidator`), e importa tipos de bibliotecas (`ms` em `ITokenManager` e `IEnvFileValidator`; `Stream`/`Buffer` do Node em `IMail`).
 - `infra/http/validators/zod/EnvFileValidator.ts`: a validação do `.env` não tem relação com HTTP.
@@ -192,9 +192,9 @@ src/
       logging/                  # FileLogger
       mail/                     # Nodemailer (IMail)
   modules/
-    accounts/
+    users/
       index.ts                  # API pública do módulo
-      AccountsModule.ts         # montagem do módulo (hoje main/modules/UserModule.ts)
+      UsersModule.ts            # montagem do módulo (hoje main/modules/UserModule.ts)
       domain/                   # User (agregado), Password, Cellphone, Zipcode, IUserRepository
       application/
         ports/                  # IPasswordHasher
@@ -234,14 +234,17 @@ Atenção: mover arquivos muda os imports em massa. Os itens de movimentação (
   - Atenção: o `prisma.config.ts` importa o `DatabaseUrl`, que não pode importar nada do projeto.
   - Feito: alias `#shared/*`. A pasta do Prisma (schema, migrations, client gerado) foi para `src/shared/infra/database/prisma/`, com os caminhos atualizados no `prisma.config.ts`, no `Dockerfile`, no `.gitignore` e no `.dockerignore`. O `IMail` foi para `shared/application/ports/`. Ficaram para depois: `Router/` (3.8) e o `PrimitiveValidator`/`IPrimitiveValidator`, sem uso (6.1).
   - Pendente: o `HttpServer` ainda depende de código dos módulos: importa o `Router` de `#infra/http/Router/` e o `TRouterDeps` cita os controllers e o `AuthMiddleware` pelo nome. Isso fere a regra do shared kernel até o 3.8, quando o servidor passa a receber os módulos de forma genérica. O campo `auth` do `TRequest` também é um conceito do `auth` dentro do shared; fica para o 5.5.
-- [ ] **3.3. Módulo `accounts`**: mover a conta (`User`, `Password`, `Cellphone`, `Zipcode`, `IUserRepository`), os casos de uso de conta, o `IPasswordHasher`/`BcryptHasher`, o `UserRepositoryPrisma` e a parte HTTP (controller, schemas, presenters, policy). A montagem sai de `main/modules/UserModule.ts` para `modules/accounts/AccountsModule.ts`. Junto: os nomes de pasta da Fase 3 antiga (`resources/` → `presenters/`, sem os níveis `zod/`).
+- [x] **3.3. Módulo `users`**: mover o usuário (`User`, `Password`, `Cellphone`, `Zipcode`, `IUserRepository`), os casos de uso de usuário, o `IPasswordHasher`/`BcryptHasher`, o `UserRepositoryPrisma` e a parte HTTP (controller, schemas, presenters, policy). A montagem sai de `main/modules/UserModule.ts` para `modules/users/UsersModule.ts`. Junto: os nomes de pasta da Fase 3 antiga (`resources/` → `presenters/`, sem os níveis `zod/`).
+  - Feito: alias `#modules/*`. Pastas em `src/modules/users/`: `domain/{entities,repositories,value-objects}`, `application/{ports,dtos,use-cases}`, `infra/{persistence,crypto,http/{controllers,schemas,presenters,policies}}`. O `UserModule` virou `UsersModule`. Só imports mudaram (e o nome da classe).
+  - O `Fields` (campos dos schemas) foi junto porque depende do `Password`; o `AuthenticationSchemas` o importa. A troca de senha e a verificação de e-mail ficaram no `users`, como diz o mapa de módulos.
+  - Pendente até o 3.4/3.7: `auth` ainda importa direto do `users` (`IUserRepository`, `IPasswordHasher`/`BcryptHasher`, `UserChangePasswordUseCase`, `UserSchemas`, `UserResource`, `Password`), e o `users` importa peças do `auth` (ainda em `src/app`, `src/domain` e `src/infra`): `UserCreateSecurityCodeUseCase`, `SessionTokenIssuer`, `Code`/`ICodeRepository`, `ITokenRepository`, `ICodeHasher`, `VerificationCodeMail` e `RefreshTokenCookie`; os specs usam `JWTTokenManager`, `HmacCodeHasher` e `RandomCode` reais. O `UsersModule` ainda recebe `IRepositories`/`IServices` de `src/main/`.
 - [ ] **3.4. Módulo `auth`**: mover `Code`, `Token`, os repositórios deles, as portas técnicas que hoje estão em `domain/` (antes 3.2, tirando os tipos de bibliotecas: `ms` → tipo próprio), JWT, HMAC, `RandomCode`, `VerificationCodeMail`, `ExpiredDataCleaner` (antes 3.4) e a parte HTTP (controller, middleware, cookie, schemas). DTOs de auth em `dtos/` do módulo, com um `SessionTokensDTO` no lugar dos dois iguais (antes 3.6).
-  - Até o item 3.7, `auth` ainda importa coisas de `accounts` direto (ex.: `IUserRepository` no login). O teste de módulos só é ligado no 3.7.
+  - Até o item 3.7, `auth` ainda importa coisas de `users` direto (ex.: `IUserRepository` no login). O teste de módulos só é ligado no 3.7.
 - [x] **3.5. Fakes para `tests/fakes/`** — junto com o item 1.8.
 - [ ] **3.6. Testes de arquitetura** (`tests/architecture/`): um teste que lê os imports de `src/` e falha se `domain` importar `application`, `infra` ou biblioteca externa, ou se `application` importar `infra`.
   - Verificação: um import proibido de propósito faz o teste falhar.
-- [ ] **3.7. Fronteira entre `accounts` e `auth`**: cada módulo expõe a API pública no `index.ts`, e o outro passa a usar só ela (ver o mapa de módulos). Ligar no teste de arquitetura a regra "módulo só importa outro pelo `index.ts`".
-  - `accounts` expõe: conferir credenciais, buscar conta por e-mail, marcar e-mail como verificado.
+- [ ] **3.7. Fronteira entre `users` e `auth`**: cada módulo expõe a API pública no `index.ts`, e o outro passa a usar só ela (ver o mapa de módulos). Ligar no teste de arquitetura a regra "módulo só importa outro pelo `index.ts`".
+  - `users` expõe: conferir credenciais, buscar usuário por e-mail, marcar e-mail como verificado.
   - `auth` expõe: abrir sessão, revogar todas as sessões, criar código de segurança.
   - Segurança: é o item mais delicado desta fase. A conferência de credenciais leva junto o `dummyHash` (invariante 1); a troca de senha continua revogando todas as sessões (invariante 4). O `SecurityInvariants.spec.ts` tem que passar sem alteração nas asserções.
 - [ ] **3.8. Rotas por módulo**: cada módulo registra as próprias rotas (hoje todas estão em `PublicRoutes`/`PrivateRoutes`), e o `Container` só junta os módulos. `Router/` → `routes/`.
@@ -259,7 +262,7 @@ Atenção: mover arquivos muda os imports em massa. Os itens de movimentação (
   Os `Token` são linhas soltas; as regras (uso único do refresh, revogação da sessão, revogação geral, validades de 7 dias e 10 minutos, `maxAge` do cookie) ficam espalhadas no `SessionTokenIssuer`, no `RefreshTokenCookie` e nos casos de uso.
   - Correção: uma `TokenPolicy` com as validades, usada pelo emissor e pelo cookie; entidade com comportamento (`revoke`, tipo conferido) e nomes do glossário. Decisão pendente: chamar o agregado de `Session` (com os tokens dentro) ou manter `Token`. A tabela não precisa mudar.
   - Segurança: `consume` e `banAll` continuam operações atômicas do repositório (invariante 4). As validades atuais não mudam.
-- [ ] **4.3. Agregado Conta** (`accounts`; antes 2.10)
+- [ ] **4.3. Agregado Usuário** (`users`; antes 2.10)
   Todos os campos do `User` são públicos e mutáveis; o `UserUpdateUseCase` altera a entidade campo a campo e a passa ao repositório como se fosse o DTO.
   - Correção: `User.updateProfile(input)`, `User.verifyEmail()`, `User.changePassword(hash)`, campos `readonly` onde fizer sentido. Opcional: um value object `PasswordHash` para o compilador barrar a troca com a senha em texto (complemento do item 1.2).
 - [ ] **4.4. Mappers e repositórios por agregado** (antes 2.9)
@@ -268,7 +271,7 @@ Atenção: mover arquivos muda os imports em massa. Os itens de movimentação (
   - `create` grava com `...user` / `...code`: um campo novo na entidade iria para o banco sem ninguém decidir. Mapear os campos explicitamente.
   - O mesmo para `UserController.create`, que repassa `...request.body` ao caso de uso (o Zod remove campos extras hoje, mas o mapeamento explícito não depende disso).
 - [ ] **4.5. Eventos de domínio** — *avaliar quando surgir a necessidade*
-  Ex.: `AccountRegistered` disparando o envio do código de verificação, para o `accounts` não chamar o `auth` direto. Só vale a pena com mais de um interessado no mesmo evento; até lá, a chamada pela API pública basta.
+  Ex.: `UserRegistered` disparando o envio do código de verificação, para o `users` não chamar o `auth` direto. Só vale a pena com mais de um interessado no mesmo evento; até lá, a chamada pela API pública basta.
   - Segurança: se for adotado, o envio de código nas rotas públicas continua sem esperar o SMTP (invariante 2).
 
 ---
@@ -280,11 +283,11 @@ Atenção: mover arquivos muda os imports em massa. Os itens de movimentação (
   - Correção: cada classe recebe sua configuração no construtor (ex.: `new JWTTokenManager({ secret, issuer, audience, expiresIn })`), montada no composition root. O `env.ts` passa a validar `process.env` direto, e o resultado é congelado (`Object.freeze`).
   - Segurança: a validação do `.env` continua bloqueando a subida (invariante 10). Segredos não podem ganhar valor padrão.
 - [ ] **5.2. Fluxo nos controllers** (antes 2.5; `UserController.create`, `emailVerifySendCode`, `AuthController.createPasswordResetCode`, `me`, `logout`, `logoutAllDevices`)
-  Os controllers orquestram "criar conta + gerar código + enviar e-mail" e chamam repositórios direto (`me`, `logout`). O controller deveria só traduzir HTTP ↔ caso de uso (SRP).
+  Os controllers orquestram "criar usuário + gerar código + enviar e-mail" e chamam repositórios direto (`me`, `logout`). O controller deveria só traduzir HTTP ↔ caso de uso (SRP).
   - Correção:
-    - `RegisterAccountUseCase` (criar + código + e-mail) e `SendSecurityCodeUseCase` (gerar + enviar), usando a porta `IVerificationCodeSender` implementada pelo `VerificationCodeMail`;
+    - `RegisterUserUseCase` (criar + código + e-mail) e `SendSecurityCodeUseCase` (gerar + enviar), usando a porta `IVerificationCodeSender` implementada pelo `VerificationCodeMail`;
     - `LogoutUseCase`, `LogoutAllDevicesUseCase`, e o `me` usando o `UserFindByIdUseCase` (hoje sem uso).
-  - Segurança: o envio nas rotas públicas continua **sem esperar** o SMTP, e a resposta continua igual com ou sem conta (invariantes 1 e 2).
+  - Segurança: o envio nas rotas públicas continua **sem esperar** o SMTP, e a resposta continua igual com ou sem usuário (invariantes 1 e 2).
 - [ ] **5.3. Caso de uso devolvendo a entidade com o hash** (antes 2.6; `UserCreateSecurityCodeUseCase`)
   Devolve `{ code, user }` com o `User` inteiro (hash da senha incluído) para o controller, que só usa o e-mail.
   - Correção: devolver só o necessário (`{ code, email }`), ou nada, depois do item 5.2.
@@ -318,7 +321,7 @@ Atenção: mover arquivos muda os imports em massa. Os itens de movimentação (
 
 Encontradas durante a revisão. Não entram nos itens acima porque mudam comportamento; ficam para decisão.
 
-- **Cadastro revela e-mails e usernames existentes**: `POST /users` responde `This email has already been taken.` (409). É uma enumeração de contas, limitada pelo rate limit de 10 cadastros por hora por IP. Alternativa: responder sempre igual e avisar por e-mail o dono da conta existente. É uma troca de usabilidade por privacidade.
-- **Falha no SMTP no cadastro**: `UserController.create` espera o envio do e-mail; se o SMTP falhar, a conta fica criada e o cliente recebe 500. Não é falha de segurança (o código pode ser reenviado), mas a resposta é enganosa. Resolver junto com o item 5.2.
+- **Cadastro revela e-mails e usernames existentes**: `POST /users` responde `This email has already been taken.` (409). É uma enumeração de usuários, limitada pelo rate limit de 10 cadastros por hora por IP. Alternativa: responder sempre igual e avisar por e-mail o usuário já cadastrado. É uma troca de usabilidade por privacidade.
+- **Falha no SMTP no cadastro**: `UserController.create` espera o envio do e-mail; se o SMTP falhar, o usuário fica criado e o cliente recebe 500. Não é falha de segurança (o código pode ser reenviado), mas a resposta é enganosa. Resolver junto com o item 5.2.
 - **Rate limits em memória**: já documentado no `RateLimits.ts`; com mais de uma instância é preciso um store compartilhado (Redis).
 - **JWT sem vínculo com o dono do token no banco**: o `AuthMiddleware` confere se o token existe e não foi revogado, mas não se o `userId` do JWT é o dono do registro. Só importa se o `JWT_SECRET` vazar (aí o sistema já está comprometido). Pode entrar no item 4.2.

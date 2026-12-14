@@ -1,4 +1,4 @@
-import { User } from '#domain/entities/User.js';
+import { User } from '#modules/users/domain/entities/User.js';
 
 type TOutput = {
   id: string;

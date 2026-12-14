@@ -1,12 +1,12 @@
-import { User } from '#/domain/entities/User.js';
+import { User } from '#modules/users/domain/entities/User.js';
 import {
   IUserRepository,
   TUserCreateInput,
   TUserUpdateInput,
-} from '#/domain/repositories/IUserRepository.js';
-import { Cellphone } from '#/domain/value-objects/Cellphone.js';
+} from '#modules/users/domain/repositories/IUserRepository.js';
+import { Cellphone } from '#modules/users/domain/value-objects/Cellphone.js';
 import { Email } from '#shared/domain/value-objects/Email.js';
-import { Zipcode } from '#/domain/value-objects/Zipcode.js';
+import { Zipcode } from '#modules/users/domain/value-objects/Zipcode.js';
 import { NotFoundError } from '#shared/domain/errors/AppError.js';
 
 export class UserRepositoryFake implements IUserRepository {

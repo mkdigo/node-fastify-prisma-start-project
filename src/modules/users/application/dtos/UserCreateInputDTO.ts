@@ -1,7 +1,7 @@
-import { Cellphone } from '#/domain/value-objects/Cellphone.js';
+import { Cellphone } from '#modules/users/domain/value-objects/Cellphone.js';
 import { Email } from '#shared/domain/value-objects/Email.js';
-import { Password } from '#/domain/value-objects/Password.js';
-import { Zipcode } from '#/domain/value-objects/Zipcode.js';
+import { Password } from '#modules/users/domain/value-objects/Password.js';
+import { Zipcode } from '#modules/users/domain/value-objects/Zipcode.js';
 
 export type UserCreateInputDTO = {
   name: string;

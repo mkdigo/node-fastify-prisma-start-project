@@ -1,7 +1,7 @@
-import { User } from '#domain/entities/User.js';
-import { IUserRepository } from '#domain/repositories/IUserRepository.js';
+import { User } from '#modules/users/domain/entities/User.js';
+import { IUserRepository } from '#modules/users/domain/repositories/IUserRepository.js';
 import { ConflictError, NotFoundError } from '#shared/domain/errors/AppError.js';
-import { UserUpdateInputDTO } from '#app/dtos/user/UserUpdateInputDTO.js';
+import { UserUpdateInputDTO } from '#modules/users/application/dtos/UserUpdateInputDTO.js';
 
 export class UserUpdateUseCase {
   constructor(private userRepository: IUserRepository) {}

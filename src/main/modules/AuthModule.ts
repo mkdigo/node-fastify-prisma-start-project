@@ -3,7 +3,7 @@ import { UserAuthenticationUseCase } from '#app/use-cases/auth/UserAuthenticatio
 import { UserRefreshTokenUseCase } from '#app/use-cases/auth/UserRefreshTokenUseCase.js';
 import { UserCreateSecurityCodeUseCase } from '#app/use-cases/auth/UserCreateSecurityCodeUseCase.js';
 import { UserCreatePasswordResetTokenUseCase } from '#app/use-cases/auth/UserCreatePasswordResetTokenUseCase.js';
-import { UserChangePasswordUseCase } from '#app/use-cases/user/UserChangePasswordUseCase.js';
+import { UserChangePasswordUseCase } from '#modules/users/application/use-cases/UserChangePasswordUseCase.js';
 import { VerificationCodeMail } from '#infra/emails/VerificationCodeMail.js';
 import { RefreshTokenCookie } from '#infra/http/cookies/RefreshTokenCookie.js';
 import { AuthMiddleware } from '#infra/http/middlewares/AuthMiddleware.js';

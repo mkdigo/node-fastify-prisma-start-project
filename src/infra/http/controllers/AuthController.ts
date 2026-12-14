@@ -1,15 +1,15 @@
 import { TReply, TRequest } from '#shared/infra/http/HttpServer.js';
 
-import { IUserRepository } from '#domain/repositories/IUserRepository.js';
+import { IUserRepository } from '#modules/users/domain/repositories/IUserRepository.js';
 import { ITokenRepository } from '#domain/repositories/ITokenRepository.js';
 import { Email } from '#shared/domain/value-objects/Email.js';
-import { Password } from '#domain/value-objects/Password.js';
+import { Password } from '#modules/users/domain/value-objects/Password.js';
 import { AuthenticationError, NotFoundError } from '#shared/domain/errors/AppError.js';
 
 import { UserAuthenticationUseCase } from '#app/use-cases/auth/UserAuthenticationUseCase.js';
 import { UserCreateSecurityCodeUseCase } from '#app/use-cases/auth/UserCreateSecurityCodeUseCase.js';
 import { UserCreatePasswordResetTokenUseCase } from '#app/use-cases/auth/UserCreatePasswordResetTokenUseCase.js';
-import { UserChangePasswordUseCase } from '#app/use-cases/user/UserChangePasswordUseCase.js';
+import { UserChangePasswordUseCase } from '#modules/users/application/use-cases/UserChangePasswordUseCase.js';
 import { UserRefreshTokenUseCase } from '#app/use-cases/auth/UserRefreshTokenUseCase.js';
 
 import { VerificationCodeMail } from '#infra/emails/VerificationCodeMail.js';
@@ -18,8 +18,8 @@ import {
   TUserPasswordResetCodeBody,
   TUserPasswordResetTokenBody,
 } from '../schemas/zod/AuthenticationSchemas.js';
-import { TUserPasswordResetBody } from '../schemas/zod/UserSchemas.js';
-import { UserResource } from '../resources/UserResource.js';
+import { TUserPasswordResetBody } from '#modules/users/infra/http/schemas/UserSchemas.js';
+import { UserResource } from '#modules/users/infra/http/presenters/UserResource.js';
 
 import { RefreshTokenCookie } from '../cookies/RefreshTokenCookie.js';
 

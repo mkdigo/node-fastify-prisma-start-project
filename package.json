@@ -36,6 +36,9 @@
     },
     "#shared/*": {
       "default": "./src/shared/*"
+    },
+    "#modules/*": {
+      "default": "./src/modules/*"
     }
   },
   "dependencies": {

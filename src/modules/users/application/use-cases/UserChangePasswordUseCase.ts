@@ -1,7 +1,7 @@
 import { ITokenRepository } from '#domain/repositories/ITokenRepository.js';
-import { IUserRepository } from '#domain/repositories/IUserRepository.js';
-import { IPasswordHasher } from '#domain/services/IPasswordHasher.js';
-import { Password } from '#domain/value-objects/Password.js';
+import { IUserRepository } from '#modules/users/domain/repositories/IUserRepository.js';
+import { IPasswordHasher } from '#modules/users/application/ports/IPasswordHasher.js';
+import { Password } from '#modules/users/domain/value-objects/Password.js';
 
 export class UserChangePasswordUseCase {
   constructor(

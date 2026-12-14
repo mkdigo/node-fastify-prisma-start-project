@@ -21,6 +21,7 @@
       "#domain/*": ["./src/domain/*"],
       "#infra/*": ["./src/infra/*"],
       "#shared/*": ["./src/shared/*"],
+      "#modules/*": ["./src/modules/*"],
       "#tests/*": ["./tests/*"]
     }
   },

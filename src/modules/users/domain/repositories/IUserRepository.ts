@@ -1,7 +1,7 @@
-import { User } from '#domain/entities/User.js';
-import { Cellphone } from '#domain/value-objects/Cellphone.js';
+import { User } from '#modules/users/domain/entities/User.js';
+import { Cellphone } from '#modules/users/domain/value-objects/Cellphone.js';
 import { Email } from '#shared/domain/value-objects/Email.js';
-import { Zipcode } from '#domain/value-objects/Zipcode.js';
+import { Zipcode } from '#modules/users/domain/value-objects/Zipcode.js';
 
 export type TUserCreateInput = {
   name: string;

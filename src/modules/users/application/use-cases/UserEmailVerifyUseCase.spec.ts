@@ -5,7 +5,7 @@ import { UserEmailVerifyUseCase } from './UserEmailVerifyUseCase.js';
 import { CodeRepositoryFake } from '#tests/fakes/CodeRepositoryFake.js';
 import { TokenRepositoryFake } from '#tests/fakes/TokenRepositoryFake.js';
 import { JWTTokenManager } from '#infra/auth/JWTTokenManager.js';
-import { UserCreateSecurityCodeUseCase } from '../auth/UserCreateSecurityCodeUseCase.js';
+import { UserCreateSecurityCodeUseCase } from '#app/use-cases/auth/UserCreateSecurityCodeUseCase.js';
 import { SessionTokenIssuer } from '#app/services/SessionTokenIssuer.js';
 
 describe('UserEmailVerifyUseCase', () => {

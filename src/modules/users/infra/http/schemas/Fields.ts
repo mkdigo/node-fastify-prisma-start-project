@@ -1,5 +1,5 @@
 import z from 'zod';
-import { Password } from '#domain/value-objects/Password.js';
+import { Password } from '#modules/users/domain/value-objects/Password.js';
 
 /** Campos reutilizados pelos schemas, com limites de tamanho e normalização. */
 export class Fields {

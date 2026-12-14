@@ -5,8 +5,8 @@ import { PublicRoutes } from './PublicRoutes.js';
 import { PrivateRoutes } from './PrivateRoutes.js';
 import { AuthMiddleware } from '../middlewares/AuthMiddleware.js';
 import { AuthController } from '../controllers/AuthController.js';
-import { UserController } from '../controllers/UserController.js';
-import { UserSchemas } from '../schemas/zod/UserSchemas.js';
+import { UserController } from '#modules/users/infra/http/controllers/UserController.js';
+import { UserSchemas } from '#modules/users/infra/http/schemas/UserSchemas.js';
 
 export type TRouterDeps = {
   authController: AuthController;

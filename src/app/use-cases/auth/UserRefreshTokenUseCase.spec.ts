@@ -1,6 +1,6 @@
 import { JWTTokenManager } from '#infra/auth/JWTTokenManager.js';
 import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
-import { BcryptHasher } from '#infra/services/BcryptHasher.js';
+import { BcryptHasher } from '#modules/users/infra/crypto/BcryptHasher.js';
 import { UserAuthenticationUseCase } from './UserAuthenticationUseCase.js';
 import { UserRefreshTokenUseCase } from './UserRefreshTokenUseCase.js';
 import { TokenRepositoryFake } from '#tests/fakes/TokenRepositoryFake.js';
