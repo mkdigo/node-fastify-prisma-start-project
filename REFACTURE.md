@@ -313,9 +313,10 @@ Atenção: mover arquivos muda os imports em massa. Os itens de movimentação (
   - Segurança: o envio nas rotas públicas continua **sem esperar** o SMTP, e a resposta continua igual com ou sem usuário (invariantes 1 e 2).
   - Feito: o `SecurityCodeSender`, a porta `IVerificationCodeSender` e o `/me` com o `UserFindByIdUseCase` vieram no 3.7. Agora: `UserRegisterUseCase` (cria e envia o código), `UserLogoutUseCase` e `UserLogoutAllDevicesUseCase`. Nenhum controller usa repositório. Mutações (logout sem revogar, cadastro sem código) derrubaram testes.
   - A falha do SMTP no cadastro continua igual (ver observações): resolver muda o comportamento da rota e fica para decisão.
-- [ ] **5.3. Caso de uso devolvendo a entidade com o hash** (antes 2.6; `UserCreateSecurityCodeUseCase`)
+- [x] **5.3. Caso de uso devolvendo a entidade com o hash** (antes 2.6; `UserCreateSecurityCodeUseCase`)
   Devolve `{ code, user }` com o `User` inteiro (hash da senha incluído) para o controller, que só usa o e-mail.
   - Correção: devolver só o necessário (`{ code, email }`), ou nada, depois do item 5.2.
+  - Feito no 3.7: devolve `{ code, user }` com a identidade (`UserIdentityDTO`: id, e-mail e se está verificado), sem perfil nem hash. O `UserCreateSecurityCodeUseCase.spec.ts` confere o formato.
 - [ ] **5.4. Logger concreto usado em todo lugar** (antes 2.7 e 3.1; `src/Logger.ts`)
   `HttpErrorHandler`, `ExpiredDataCleaner` e `VerificationCodeMail` criam `new Logger()` como padrão e tipam com `Pick<Logger, ...>`.
   - Correção: porta `ILogger` no shared kernel; `FileLogger` na infra; injetado pelo composition root.
