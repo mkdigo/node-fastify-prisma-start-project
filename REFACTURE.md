@@ -327,9 +327,10 @@ Atenção: mover arquivos muda os imports em massa. Os itens de movimentação (
   - Correção: *module augmentation* (`declare module 'fastify' { interface FastifyRequest { auth?: TAuth } }`) e um helper `requireAuth(request)` que lança 401 se faltar.
   - Feito: `shared/infra/http/RequestAuth.ts` com o tipo `TRequestAuth`, a *module augmentation* e `RequestAuth.require(request)` (401 se faltar). O `TRequest` virou um alias do `FastifyRequest` (body, params e query por rota). Os `request.auth!` saíram dos controllers; o `UserPolicy` já falhava do lado seguro (403 sem identidade) e ficou igual.
   - Decisão (pendência do 3.2): a identidade da requisição fica no shared, porque todos os módulos a usam (políticas, controllers e o log do `HttpErrorHandler`); quem a preenche continua sendo o `AuthMiddleware` do `auth`.
-- [ ] **5.6. `Validator.parseError` decide pelo nome da subclasse** (antes 2.12; validador do `.env`)
+- [x] **5.6. `Validator.parseError` decide pelo nome da subclasse** (antes 2.12; validador do `.env`)
   `this.constructor.name === 'EnvFileValidator'` fere o OCP/LSP (a base conhece a filha, e o nome some com minificação).
   - Correção: a mensagem vira parâmetro (ou método sobrescrito).
+  - Feito: `parseError(error, message = 'Invalid input')`; o `EnvFileValidator` passa a própria mensagem (o mesmo texto de antes). Teste novo confere a mensagem; sem o parâmetro, ele falha.
 
 ---
 

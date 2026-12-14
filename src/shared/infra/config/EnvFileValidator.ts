@@ -69,7 +69,7 @@ export class EnvFileValidator extends Validator implements IEnvFileValidator {
 
     const result = schema.safeParse(input);
 
-    if (!result.success) throw this.parseError(result.error);
+    if (!result.success) throw this.parseError(result.error, 'EnvFileValidator');
 
     return { ...result.data, DATABASE_URL: DatabaseUrl.build(result.data) };
   }

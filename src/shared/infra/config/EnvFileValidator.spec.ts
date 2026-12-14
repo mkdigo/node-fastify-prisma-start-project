@@ -53,6 +53,14 @@ describe('EnvFileValidator', () => {
     );
   });
 
+  it('should name the .env in the error message', () => {
+    expect(() =>
+      new EnvFileValidator().execute({ ...validEnv, APP_NAME: '' }),
+    ).toThrow(
+      expect.objectContaining({ name: 'ValidationError', message: 'EnvFileValidator' }),
+    );
+  });
+
   it('should accept secrets with 32 characters or more', () => {
     expect(() => new EnvFileValidator().execute(validEnv)).not.toThrow();
   });
