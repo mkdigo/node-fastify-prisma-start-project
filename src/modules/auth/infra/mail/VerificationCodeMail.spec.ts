@@ -64,7 +64,7 @@ describe('VerificationCodeMail', () => {
     process.env.MAIL_INTEGRATION_TEST === 'true' ? it : it.skip;
 
   itSendsRealMail('should be able to send email verification code', async () => {
-    await new VerificationCodeMail(new Nodemailer(env)).send({
+    await new VerificationCodeMail(new Nodemailer(env), silentLogger).send({
       email: new Email('user@mail.com'),
       code: 'ABC123',
       subject: 'Verifique seu e-mail',

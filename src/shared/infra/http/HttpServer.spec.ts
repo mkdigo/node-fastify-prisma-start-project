@@ -8,10 +8,11 @@ describe('HttpServer', () => {
   // A configuração é passada ao servidor: não é preciso alterar o env global.
   const build = async (nodeEnv: typeof env.NODE_ENV) => {
     const container = new Container(new FakeRepositories(), new TestServices());
-    const server = await new HttpServer(container.http, {
-      ...env,
-      NODE_ENV: nodeEnv,
-    }).build();
+    const server = await new HttpServer(
+      container.http,
+      { ...env, NODE_ENV: nodeEnv },
+      container.logger,
+    ).build();
     await server.ready();
     return server;
   };

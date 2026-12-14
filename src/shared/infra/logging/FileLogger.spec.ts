@@ -2,9 +2,9 @@ import { jest } from '@jest/globals';
 import * as fs from 'fs/promises';
 import * as os from 'os';
 import * as path from 'path';
-import { Logger } from './Logger.js';
+import { FileLogger } from './FileLogger.js';
 
-describe('Logger', () => {
+describe('FileLogger', () => {
   let dir: string;
   const today = () => new Date().toISOString().split('T')[0];
   const read = () => fs.readFile(path.join(dir, `${today()}.log`), 'utf-8');
@@ -25,7 +25,7 @@ describe('Logger', () => {
   });
 
   it('should write a warning in a single line, without stack', async () => {
-    await new Logger(dir).warn(new Error('Body is not valid JSON'), {
+    await new FileLogger(dir).warn(new Error('Body is not valid JSON'), {
       ip: '10.0.0.1',
       endpoint: '/login',
     });
@@ -38,15 +38,15 @@ describe('Logger', () => {
   });
 
   it('should truncate long warnings', async () => {
-    await new Logger(dir).warn(new Error('x'.repeat(5000)));
+    await new FileLogger(dir).warn(new Error('x'.repeat(5000)));
     const [line] = (await read()).trimEnd().split('\n');
-    expect(line.length).toBeLessThan(Logger.WARN_MAX_LENGTH + 50);
+    expect(line.length).toBeLessThan(FileLogger.WARN_MAX_LENGTH + 50);
     expect(line.endsWith('...')).toBe(true);
   });
 
   it('should not let a line break in client data forge a new log line', async () => {
     const forged = 'x\n[2026-01-01 00:00:00] [ERROR] [User: admin] forged';
-    const logger = new Logger(dir);
+    const logger = new FileLogger(dir);
     await logger.warn(new Error(forged), {
       endpoint: `/login?${forged}`,
     });
@@ -59,20 +59,20 @@ describe('Logger', () => {
   });
 
   it('should keep the stack frames of errors', async () => {
-    await new Logger(dir).error(new Error('boom'));
+    await new FileLogger(dir).error(new Error('boom'));
     const content = await read();
     expect(content).toContain('[ERROR] boom\nStack:\n');
     expect(content).toMatch(/\n\s+at /);
   });
 
   it('should delete log files older than the retention period', async () => {
-    const old = `${daysAgo(Logger.RETENTION_DAYS + 1)}.log`;
-    const recent = `${daysAgo(Logger.RETENTION_DAYS - 1)}.log`;
+    const old = `${daysAgo(FileLogger.RETENTION_DAYS + 1)}.log`;
+    const recent = `${daysAgo(FileLogger.RETENTION_DAYS - 1)}.log`;
     const other = 'notes.txt';
     for (const file of [old, recent, other])
       await fs.writeFile(path.join(dir, file), 'x');
 
-    await new Logger(dir).warn('first write of the day');
+    await new FileLogger(dir).warn('first write of the day');
 
     const files = await fs.readdir(dir);
     expect(files).not.toContain(old);

@@ -4,6 +4,7 @@ import { TokenRepositoryFake } from '#tests/fakes/TokenRepositoryFake.js';
 import { SecurityCodeRepositoryFake } from '#tests/fakes/SecurityCodeRepositoryFake.js';
 import { SecurityCode } from '#modules/auth/domain/entities/SecurityCode.js';
 import { ExpiredDataCleaner } from './ExpiredDataCleaner.js';
+import { LoggerFake } from '#tests/fakes/LoggerFake.js';
 
 const createToken = (repository: TokenRepositoryFake, expiresAt: Date) =>
   repository.create({
@@ -36,9 +37,10 @@ describe('ExpiredDataCleaner', () => {
     await repository.banSession(expired.session_id);
     await repository.banSession(valid.session_id);
 
-    const deleted = await new ExpiredDataCleaner([
-      { name: 'tokens', repository },
-    ]).clean();
+    const deleted = await new ExpiredDataCleaner(
+      [{ name: 'tokens', repository }],
+      new LoggerFake(),
+    ).clean();
 
     expect(deleted).toEqual({ tokens: 1 });
     expect(await repository.findById(expired.id)).toBeNull();
@@ -50,9 +52,10 @@ describe('ExpiredDataCleaner', () => {
     const expired = await createCode(repository, nowInSeconds() - 1);
     const valid = await createCode(repository, nowInSeconds() + 60);
 
-    const deleted = await new ExpiredDataCleaner([
-      { name: 'codes', repository },
-    ]).clean();
+    const deleted = await new ExpiredDataCleaner(
+      [{ name: 'codes', repository }],
+      new LoggerFake(),
+    ).clean();
 
     expect(deleted).toEqual({ codes: 1 });
     expect(await repository.findById(expired.id)).toBeNull();
@@ -86,7 +89,10 @@ describe('ExpiredDataCleaner', () => {
   it('should clean on start and stop the timer', async () => {
     const repository = new TokenRepositoryFake();
     const deleteExpired = jest.spyOn(repository, 'deleteExpired');
-    const cleaner = new ExpiredDataCleaner([{ name: 'tokens', repository }]);
+    const cleaner = new ExpiredDataCleaner(
+      [{ name: 'tokens', repository }],
+      new LoggerFake(),
+    );
 
     cleaner.start();
     cleaner.start();

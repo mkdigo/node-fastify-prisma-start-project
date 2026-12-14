@@ -1,4 +1,5 @@
 import { IHttpRoutes } from '#shared/infra/http/IHttpRoutes.js';
+import { ILogger } from '#shared/application/ports/ILogger.js';
 import { IRepositories } from './Repositories.js';
 import { IServices } from './Services.js';
 import { AuthModule } from '#modules/auth/index.js';
@@ -12,6 +13,7 @@ import { UsersApi, UsersModule } from '#modules/users/index.js';
 export class Container {
   readonly http: IHttpRoutes[];
   readonly dataCleaner: AuthModule['dataCleaner'];
+  readonly logger: ILogger;
 
   constructor(repositories: IRepositories, services: IServices) {
     // Os módulos conversam só pelas APIs públicas. A do users não depende de
@@ -22,5 +24,6 @@ export class Container {
 
     this.http = [auth.routes, users.routes];
     this.dataCleaner = auth.dataCleaner;
+    this.logger = services.logger;
   }
 }

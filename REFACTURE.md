@@ -317,10 +317,11 @@ Atenção: mover arquivos muda os imports em massa. Os itens de movimentação (
   Devolve `{ code, user }` com o `User` inteiro (hash da senha incluído) para o controller, que só usa o e-mail.
   - Correção: devolver só o necessário (`{ code, email }`), ou nada, depois do item 5.2.
   - Feito no 3.7: devolve `{ code, user }` com a identidade (`UserIdentityDTO`: id, e-mail e se está verificado), sem perfil nem hash. O `UserCreateSecurityCodeUseCase.spec.ts` confere o formato.
-- [ ] **5.4. Logger concreto usado em todo lugar** (antes 2.7 e 3.1; `src/Logger.ts`)
+- [x] **5.4. Logger concreto usado em todo lugar** (antes 2.7 e 3.1; `src/Logger.ts`)
   `HttpErrorHandler`, `ExpiredDataCleaner` e `VerificationCodeMail` criam `new Logger()` como padrão e tipam com `Pick<Logger, ...>`.
   - Correção: porta `ILogger` no shared kernel; `FileLogger` na infra; injetado pelo composition root.
   - Segurança: manter o escape de valores do cliente e a stack só nos erros (invariante 6).
+  - Feito: porta `ILogger` (com o `TLogContext`) em `shared/application/ports`; o `Logger` virou `FileLogger implements ILogger`. `HttpErrorHandler`, `HttpServer`, `VerificationCodeMail` e `ExpiredDataCleaner` recebem o logger obrigatório pelo construtor (sem `new Logger()` como padrão). O `Services` cria o `FileLogger`; o `Container` o expõe para o `main.ts`. Nos testes, o `LoggerFake` silencioso substitui os `spyOn` no protótipo. O `FileLogger.spec.ts` (escape e stack) não mudou além do nome. No app real, um 401 gravou a linha de WARN no arquivo do dia.
 - [ ] **5.5. Tipo `TRequest` próprio no lugar do Fastify** (antes 2.8; `HttpServer.ts`, controllers, middleware)
   `TRequest` duplica parte do `FastifyRequest` e obriga `request.auth!` nos controllers.
   - Correção: *module augmentation* (`declare module 'fastify' { interface FastifyRequest { auth?: TAuth } }`) e um helper `requireAuth(request)` que lança 401 se faltar.

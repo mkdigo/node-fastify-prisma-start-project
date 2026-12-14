@@ -1,5 +1,4 @@
 import { jest } from '@jest/globals';
-import { Logger } from '#shared/infra/logging/Logger.js';
 import { IRandomCode } from '#modules/auth/application/ports/IRandomCode.js';
 import { Container } from '#/main/Container.js';
 import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
@@ -83,8 +82,6 @@ describe('Security invariants (HTTP)', () => {
   };
 
   beforeEach(async () => {
-    jest.spyOn(Logger.prototype, 'warn').mockResolvedValue();
-    jest.spyOn(Logger.prototype, 'error').mockResolvedValue();
 
     userRepository = new UserRepositoryFake();
     mail = new MailFake();
@@ -93,7 +90,7 @@ describe('Security invariants (HTTP)', () => {
       new TestServices({ mail, randomCode: new RandomCodeFake() }),
     );
 
-    server = await new HttpServer(container.http, env).build();
+    server = await new HttpServer(container.http, env, container.logger).build();
     await server.ready();
   });
 

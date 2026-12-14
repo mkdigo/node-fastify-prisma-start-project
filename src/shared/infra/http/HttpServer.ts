@@ -18,6 +18,7 @@ import {
 import type { TEnvValidatorOutput } from '#shared/infra/config/IEnvFileValidator.js';
 import { TooManyRequestsError } from '#shared/domain/errors/AppError.js';
 import { HttpErrorHandler } from './errors/HttpErrorHandler.js';
+import { ILogger } from '#shared/application/ports/ILogger.js';
 import { IHttpRoutes } from './IHttpRoutes.js';
 import { RateLimits } from './rate-limit/RateLimits.js';
 
@@ -76,6 +77,7 @@ export class HttpServer {
   constructor(
     private readonly modules: IHttpRoutes[],
     private readonly config: THttpServerConfig,
+    private readonly logger: ILogger,
   ) {
     this.server = Fastify({
       logger: config.LOGGER,
@@ -88,7 +90,7 @@ export class HttpServer {
     await this.pluginsRegister();
 
     // Antes das rotas: os contextos delas herdam o handler no registro.
-    this.server.setErrorHandler(new HttpErrorHandler().handle);
+    this.server.setErrorHandler(new HttpErrorHandler(this.logger).handle);
 
     await this.server.register(this.routes);
 

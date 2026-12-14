@@ -1,5 +1,4 @@
 import { jest } from '@jest/globals';
-import { Logger } from '#shared/infra/logging/Logger.js';
 import { Container } from '#/main/Container.js';
 import { FakeRepositories } from '#tests/fakes/FakeRepositories.js';
 import { TestServices } from '#tests/helpers/TestServices.js';
@@ -24,10 +23,8 @@ describe('Rate limits on the routes', () => {
   };
 
   beforeEach(async () => {
-    jest.spyOn(Logger.prototype, 'warn').mockResolvedValue();
-    jest.spyOn(Logger.prototype, 'error').mockResolvedValue();
     const container = new Container(new FakeRepositories(), new TestServices());
-    server = await new HttpServer(container.http, env).build();
+    server = await new HttpServer(container.http, env, container.logger).build();
     await server.ready();
   });
 

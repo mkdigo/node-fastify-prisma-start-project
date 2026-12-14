@@ -32,13 +32,13 @@ export class AuthModule {
     users: IUsersApi,
   ) {
     const { code, token } = repositories;
-    const { codeHasher, randomCode, tokenManager, mail } = services;
+    const { codeHasher, randomCode, tokenManager, mail, logger } = services;
 
     const sessionTokenIssuer = new SessionTokenIssuer(tokenManager, token);
     const securityCodeVerifier = new SecurityCodeVerifier(code, codeHasher);
     const securityCodeSender = new SecurityCodeSender(
       new UserCreateSecurityCodeUseCase(users, code, randomCode, codeHasher),
-      new VerificationCodeMail(mail),
+      new VerificationCodeMail(mail, logger),
     );
 
     this.api = new AuthApi({
@@ -78,6 +78,6 @@ export class AuthModule {
     this.dataCleaner = new ExpiredDataCleaner([
       { name: 'tokens', repository: token },
       { name: 'codes', repository: code },
-    ]);
+    ], logger);
   }
 }

@@ -1,11 +1,11 @@
 import * as fs from 'fs/promises';
 import * as path from 'path';
+import { ILogger, TLogContext } from '#shared/application/ports/ILogger.js';
 
 export type LogLevel = 'INFO' | 'WARN' | 'ERROR' | 'DEBUG';
 
-export type TLogContext = { ip?: string; userId?: string; endpoint?: string };
-
-export class Logger {
+/** Um arquivo por dia em logs/, com retenção de RETENTION_DAYS dias. */
+export class FileLogger implements ILogger {
   public static readonly RETENTION_DAYS = 30;
   public static readonly WARN_MAX_LENGTH = 500;
 
@@ -54,10 +54,10 @@ export class Logger {
   /** Apaga os arquivos de log mais antigos que RETENTION_DAYS. */
   private async removeExpiredFiles(): Promise<void> {
     const today = this.getToday();
-    if (Logger.lastCleanup.get(this.logDirectory) === today) return;
-    Logger.lastCleanup.set(this.logDirectory, today);
+    if (FileLogger.lastCleanup.get(this.logDirectory) === today) return;
+    FileLogger.lastCleanup.set(this.logDirectory, today);
 
-    const retentionMs = Logger.RETENTION_DAYS * 24 * 60 * 60 * 1000;
+    const retentionMs = FileLogger.RETENTION_DAYS * 24 * 60 * 60 * 1000;
     const oldestKept = new Date(Date.now() - retentionMs)
       .toISOString()
       .split('T')[0];
@@ -150,8 +150,8 @@ export class Logger {
   public async warn(warning: any, context?: TLogContext): Promise<void> {
     const line = `${this.formatContext(context)}${this.escape(this.getMessage(warning))}`;
     const truncated =
-      line.length > Logger.WARN_MAX_LENGTH
-        ? `${line.slice(0, Logger.WARN_MAX_LENGTH)}...`
+      line.length > FileLogger.WARN_MAX_LENGTH
+        ? `${line.slice(0, FileLogger.WARN_MAX_LENGTH)}...`
         : line;
     await this.write('WARN', truncated);
   }

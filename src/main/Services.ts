@@ -2,6 +2,8 @@ import { IPasswordHasher } from '#modules/users/application/ports/IPasswordHashe
 import { ICodeHasher } from '#modules/auth/application/ports/ICodeHasher.js';
 import { IRandomCode } from '#modules/auth/application/ports/IRandomCode.js';
 import { IMail } from '#shared/application/ports/IMail.js';
+import { ILogger } from '#shared/application/ports/ILogger.js';
+import { FileLogger } from '#shared/infra/logging/FileLogger.js';
 import { ITokenManager } from '#modules/auth/application/ports/ITokenManager.js';
 import { BcryptHasher } from '#modules/users/infra/crypto/BcryptHasher.js';
 import { HmacCodeHasher } from '#modules/auth/infra/crypto/HmacCodeHasher.js';
@@ -16,6 +18,7 @@ export interface IServices {
   readonly randomCode: IRandomCode;
   readonly tokenManager: ITokenManager;
   readonly mail: IMail;
+  readonly logger: ILogger;
 }
 
 export class Services implements IServices {
@@ -24,6 +27,7 @@ export class Services implements IServices {
   readonly randomCode: IRandomCode;
   readonly tokenManager: ITokenManager;
   readonly mail: IMail;
+  readonly logger: ILogger;
 
   constructor(config: TEnvValidatorOutput) {
     this.passwordHasher = new BcryptHasher();
@@ -31,5 +35,6 @@ export class Services implements IServices {
     this.randomCode = new RandomCode();
     this.tokenManager = new JWTTokenManager(config);
     this.mail = new Nodemailer(config);
+    this.logger = new FileLogger();
   }
 }

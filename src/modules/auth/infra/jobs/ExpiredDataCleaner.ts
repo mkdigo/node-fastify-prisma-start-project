@@ -1,4 +1,4 @@
-import { Logger } from '#shared/infra/logging/Logger.js';
+import { ILogger } from '#shared/application/ports/ILogger.js';
 
 export type TCleanupTarget = {
   name: string;
@@ -12,7 +12,7 @@ export class ExpiredDataCleaner {
 
   constructor(
     private readonly targets: TCleanupTarget[],
-    private readonly logger: Pick<Logger, 'error'> = new Logger(),
+    private readonly logger: Pick<ILogger, 'error'>,
   ) {}
 
   public start(): void {

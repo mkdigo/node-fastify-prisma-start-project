@@ -8,10 +8,10 @@ import {
   TooManyRequestsError,
   ValidationError,
 } from '#shared/domain/errors/AppError.js';
-import { Logger } from '#shared/infra/logging/Logger.js';
+import { ILogger } from '#shared/application/ports/ILogger.js';
 import { TReply, TRequest } from '#shared/infra/http/HttpServer.js';
 
-type TErrorLogger = Pick<Logger, 'error' | 'warn'>;
+type TErrorLogger = Pick<ILogger, 'error' | 'warn'>;
 
 type TResponse = {
   statusCode: number;
@@ -42,7 +42,7 @@ export class HttpErrorHandler {
     body: { message: 'Internal server error.' },
   };
 
-  constructor(private readonly logger: TErrorLogger = new Logger()) {}
+  constructor(private readonly logger: TErrorLogger) {}
 
   public handle = (error: any, request: TRequest, reply: TReply) => {
     const response = this.toResponse(error, request);

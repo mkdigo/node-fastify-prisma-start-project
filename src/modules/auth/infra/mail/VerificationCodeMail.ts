@@ -1,7 +1,7 @@
 import { resolve, dirname } from 'node:path';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'node:url';
-import { Logger } from '#shared/infra/logging/Logger.js';
+import { ILogger } from '#shared/application/ports/ILogger.js';
 import { IMail } from '#shared/application/ports/IMail.js';
 import {
   IVerificationCodeSender,
@@ -11,7 +11,7 @@ import {
 export class VerificationCodeMail implements IVerificationCodeSender {
   constructor(
     private readonly mail: IMail,
-    private readonly logger: Pick<Logger, 'error'> = new Logger(),
+    private readonly logger: Pick<ILogger, 'error'>,
   ) {}
 
   /**
