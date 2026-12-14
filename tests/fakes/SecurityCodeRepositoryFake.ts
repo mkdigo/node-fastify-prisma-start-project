@@ -44,7 +44,7 @@ export class SecurityCodeRepositoryFake implements ISecurityCodeRepository {
   async deleteExpired(): Promise<number> {
     const now = Math.round(Date.now() / 1000);
     const total = this.codes.length;
-    this.codes = this.codes.filter((code) => code.expires_in >= now);
+    this.codes = this.codes.filter((code) => code.expires_at >= now);
     return total - this.codes.length;
   }
 }

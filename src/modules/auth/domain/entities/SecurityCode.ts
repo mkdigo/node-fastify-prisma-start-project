@@ -7,11 +7,11 @@ type TConstructorInput = {
   user_id: string;
   code: string;
   type: TCodeType;
-  expires_in: number;
+  expires_at: number;
   attempts: number;
 };
 
-type TCreateInput = Omit<TConstructorInput, 'id' | 'expires_in' | 'attempts'>;
+type TCreateInput = Omit<TConstructorInput, 'id' | 'expires_at' | 'attempts'>;
 
 /**
  * Código de segurança: enviado por e-mail para verificar o e-mail ou
@@ -28,7 +28,7 @@ export class SecurityCode {
   public readonly code: string;
   public readonly type: TCodeType;
   /** Data de expiração, em segundos desde a época Unix. */
-  public readonly expires_in: number;
+  public readonly expires_at: number;
   /** Tentativas já feitas, lidas antes da tentativa atual. */
   public readonly attempts: number;
 
@@ -37,7 +37,7 @@ export class SecurityCode {
     this.user_id = input.user_id;
     this.code = input.code;
     this.type = input.type;
-    this.expires_in = input.expires_in;
+    this.expires_at = input.expires_at;
     this.attempts = input.attempts;
   }
 
@@ -48,7 +48,7 @@ export class SecurityCode {
       user_id: input.user_id,
       code: input.code,
       type: input.type,
-      expires_in: Math.round((now.getTime() + validityMs) / 1000),
+      expires_at: Math.round((now.getTime() + validityMs) / 1000),
       attempts: 0,
     });
   }
@@ -58,7 +58,7 @@ export class SecurityCode {
   }
 
   public isExpired(now = Date.now()): boolean {
-    return this.expires_in < Math.round(now / 1000);
+    return this.expires_at < Math.round(now / 1000);
   }
 
   /**

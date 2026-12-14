@@ -9,7 +9,7 @@ export class SecurityCodeMapper {
       user_id: row.user_id,
       code: row.code,
       type: row.type,
-      expires_in: row.expires_in,
+      expires_at: row.expires_at,
       attempts: row.attempts,
     });
   }
@@ -20,7 +20,7 @@ export class SecurityCodeMapper {
       user_id: code.user_id,
       code: code.code,
       type: code.type,
-      expires_in: code.expires_in,
+      expires_at: code.expires_at,
       attempts: code.attempts,
     };
   }

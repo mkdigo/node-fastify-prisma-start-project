@@ -14,13 +14,13 @@ const createToken = (repository: TokenRepositoryFake, expiresAt: Date) =>
     expires_at: expiresAt,
   });
 
-const createCode = async (repository: SecurityCodeRepositoryFake, expiresIn: number) => {
+const createCode = async (repository: SecurityCodeRepositoryFake, expiresAt: number) => {
   const code = new SecurityCode({
     id: randomUUID(),
     user_id: randomUUID(),
     code: 'hash',
     type: 'email_verification',
-    expires_in: expiresIn,
+    expires_at: expiresAt,
     attempts: 0,
   });
   repository.add(code);

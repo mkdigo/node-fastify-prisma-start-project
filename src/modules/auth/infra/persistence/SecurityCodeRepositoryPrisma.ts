@@ -62,7 +62,7 @@ export class SecurityCodeRepositoryPrisma implements ISecurityCodeRepository {
   async deleteExpired(): Promise<number> {
     const { count } = await this.prisma.code.deleteMany({
       where: {
-        expires_in: { lt: Math.round(Date.now() / 1000) },
+        expires_at: { lt: Math.round(Date.now() / 1000) },
       },
     });
     return count;

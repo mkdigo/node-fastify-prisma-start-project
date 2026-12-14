@@ -39,7 +39,7 @@ model Code {
   user_id    String
   code       String
   type       CodeType
-  expires_in Int
+  expires_at Int
   attempts   Int      @db.SmallInt
   user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
