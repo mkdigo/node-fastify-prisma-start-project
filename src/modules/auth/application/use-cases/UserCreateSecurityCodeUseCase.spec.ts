@@ -1,6 +1,6 @@
 import { RandomCode } from '#modules/auth/infra/crypto/RandomCode.js';
 import { HmacCodeHasher } from '#modules/auth/infra/crypto/HmacCodeHasher.js';
-import { CodeRepositoryFake } from '#tests/fakes/CodeRepositoryFake.js';
+import { SecurityCodeRepositoryFake } from '#tests/fakes/SecurityCodeRepositoryFake.js';
 import { UserCreateSecurityCodeUseCase } from './UserCreateSecurityCodeUseCase.js';
 import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
 import { Email } from '#shared/domain/value-objects/Email.js';
@@ -13,7 +13,7 @@ describe('UserCreateSecurityCodeUseCase', () => {
 
   const build = () => {
     const userRepository = new UserRepositoryFake();
-    const codeRepository = new CodeRepositoryFake();
+    const codeRepository = new SecurityCodeRepositoryFake();
     const useCase = new UserCreateSecurityCodeUseCase(
       new UsersApi(new FakeRepositories({ user: userRepository }), new TestServices()),
       codeRepository,
@@ -41,7 +41,7 @@ describe('UserCreateSecurityCodeUseCase', () => {
     const stored = await codeRepository.findByUserId(result!.user.id);
     expect(stored?.code).not.toBe(result!.code);
     expect(stored?.code).toBe(codeHasher.hash(result!.code));
-    expect(stored?.compare(codeHasher.hash(result!.code))).toBe(true);
+    expect(stored?.accepts(codeHasher.hash(result!.code))).toBe(true);
   });
 
   it('should return null without creating a code when the email does not exist', async () => {

@@ -52,7 +52,7 @@ O projeto tem que respeitar o DDD. Estes princípios valem para todo item e para
 | Credenciais | Username e senha usados no login. | `UserAuthenticationInputDTO` |
 | Sessão | Um login. Tem um id (`sessionId`) e os tokens emitidos para ela; revogar a sessão revoga os tokens. | `session_id` nos `Token` |
 | Token de acesso / de renovação / de redefinição | `access`, `refresh`, `password-reset`. Cada um vale só para o próprio uso. | `Token` + `TTokenType` |
-| Código de segurança | Código curto enviado por e-mail para verificar o e-mail ou redefinir a senha. Uso único, expira e tem limite de tentativas. | `Code` |
+| Código de segurança | Código curto enviado por e-mail para verificar o e-mail ou redefinir a senha. Uso único, expira e tem limite de tentativas. | `SecurityCode` |
 | Verificação de e-mail | Confirmar que o usuário recebe e-mails no endereço cadastrado. | `email_verified_at` |
 | Redefinição de senha | Trocar a senha sem a senha atual: código → token de redefinição → nova senha. | `password_reset` / `password-reset` |
 
@@ -264,10 +264,11 @@ Atenção: mover arquivos muda os imports em massa. Os itens de movimentação (
 
 ## Fase 4: modelo de domínio (DDD tático)
 
-- [ ] **4.1. Agregado Código de segurança** (`auth`; antes 2.4, 2.10 e 2.11)
+- [x] **4.1. Agregado Código de segurança** (`auth`; antes 2.4, 2.10 e 2.11)
   Hoje o `Code` é quase só dados, e as ~25 linhas de busca, incremento de tentativas, comparação e limpeza se repetem no `UserEmailVerifyUseCase` e no `UserCreatePasswordResetTokenUseCase`. A validade de 10 minutos também aparece em mais de um lugar.
   - Correção: o `SecurityCode` cria o código com a validade e o tipo, sabe se expirou, se atingiu o limite de tentativas e se o valor confere. Um serviço de aplicação `SecurityCodeVerifier.verify(email, code, type)` orquestra, e os dois casos de uso passam a usá-lo.
   - O `SecurityCodeVerifier.verify(userId, code, type)` já foi criado no 3.7; falta o comportamento no agregado.
+  - Feito: `Code` virou `SecurityCode` (e `ISecurityCodeRepository`, `SecurityCodeRepositoryPrisma`, `SecurityCodeRepositoryFake`); a tabela não mudou. O agregado tem `create` (validade em `VALIDITY_MINUTES`), `isFor`, `isExpired`, `accepts` (tempo constante + validade) e `isLastAttempt`, com campos `readonly`. O `SecurityCodeVerifier` só orquestra; o incremento atômico continua no repositório, antes da comparação. Mutações (aceitar expirado, limite errado, nunca apagar no limite, tipo trocado, validade em horas) derrubaram testes.
   - Segurança: é o trecho mais sensível do projeto (invariante 3). O incremento de tentativas continua **atômico no banco e antes da comparação** (a entidade decide a regra, o repositório garante a atomicidade); comparação em tempo constante; `deleteAll` no limite e no sucesso; mesma mensagem em todos os caminhos. Os testes atuais dos dois casos de uso devem passar sem alteração.
 - [ ] **4.2. Agregado Sessão** (`auth`; antes 2.10 e 2.11)
   Os `Token` são linhas soltas; as regras (uso único do refresh, revogação da sessão, revogação geral, validades de 7 dias e 10 minutos, `maxAge` do cookie) ficam espalhadas no `SessionTokenIssuer`, no `RefreshTokenCookie` e nos casos de uso.

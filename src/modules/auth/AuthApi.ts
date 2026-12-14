@@ -1,4 +1,4 @@
-import { TCodeType } from '#modules/auth/domain/entities/Code.js';
+import { TCodeType } from '#modules/auth/domain/entities/SecurityCode.js';
 import { ITokenRepository } from '#modules/auth/domain/repositories/ITokenRepository.js';
 import { SessionTokensDTO } from '#modules/auth/application/dtos/SessionTokensDTO.js';
 import { SessionTokenIssuer } from '#modules/auth/application/services/SessionTokenIssuer.js';

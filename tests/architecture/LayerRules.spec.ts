@@ -1,7 +1,7 @@
 import { SourceImports, TSourceImport } from './SourceImports.js';
 
 // Módulos nativos permitidos no domínio: gerar ids e comparar em tempo
-// constante (Code). Qualquer outra biblioteca no domínio é violação.
+// constante (SecurityCode). Qualquer outra biblioteca no domínio é violação.
 const DOMAIN_ALLOWED_PACKAGES = ['crypto', 'node:crypto'];
 
 const sources = new SourceImports();

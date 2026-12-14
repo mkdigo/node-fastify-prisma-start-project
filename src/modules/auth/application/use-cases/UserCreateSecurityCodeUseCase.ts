@@ -1,5 +1,5 @@
-import { TCodeType } from '#modules/auth/domain/entities/Code.js';
-import { ICodeRepository } from '#modules/auth/domain/repositories/ICodeRepository.js';
+import { TCodeType } from '#modules/auth/domain/entities/SecurityCode.js';
+import { ISecurityCodeRepository } from '#modules/auth/domain/repositories/ISecurityCodeRepository.js';
 import { ICodeHasher } from '#modules/auth/application/ports/ICodeHasher.js';
 import { IRandomCode } from '#modules/auth/application/ports/IRandomCode.js';
 import type { IUsersApi, UserIdentityDTO } from '#modules/users/index.js';
@@ -18,7 +18,7 @@ type TInput = {
 export class UserCreateSecurityCodeUseCase {
   constructor(
     private users: Pick<IUsersApi, 'findByEmail'>,
-    private codeRepository: ICodeRepository,
+    private codeRepository: ISecurityCodeRepository,
     private randomCode: IRandomCode,
     private codeHasher: ICodeHasher,
   ) {}

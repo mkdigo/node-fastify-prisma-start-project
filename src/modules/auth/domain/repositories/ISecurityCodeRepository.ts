@@ -1,4 +1,4 @@
-import { Code, TCodeType } from '#modules/auth/domain/entities/Code.js';
+import { SecurityCode, TCodeType } from '#modules/auth/domain/entities/SecurityCode.js';
 
 export type TCreateInput = {
   user_id: string;
@@ -6,10 +6,10 @@ export type TCreateInput = {
   type: TCodeType;
 };
 
-export interface ICodeRepository {
-  create(input: TCreateInput): Promise<Code>;
-  findById(id: string): Promise<Code | null>;
-  findByUserId(userId: string): Promise<Code | null>;
+export interface ISecurityCodeRepository {
+  create(input: TCreateInput): Promise<SecurityCode>;
+  findById(id: string): Promise<SecurityCode | null>;
+  findByUserId(userId: string): Promise<SecurityCode | null>;
   /**
    * Incrementa as tentativas somente se ainda estiverem abaixo de maxAttempts
    * (operação atômica). Retorna false se o limite já foi atingido.

@@ -2,7 +2,7 @@ import { RandomCode } from '#modules/auth/infra/crypto/RandomCode.js';
 import { HmacCodeHasher } from '#modules/auth/infra/crypto/HmacCodeHasher.js';
 import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
 import { UserEmailVerifyUseCase } from './UserEmailVerifyUseCase.js';
-import { CodeRepositoryFake } from '#tests/fakes/CodeRepositoryFake.js';
+import { SecurityCodeRepositoryFake } from '#tests/fakes/SecurityCodeRepositoryFake.js';
 import { TokenRepositoryFake } from '#tests/fakes/TokenRepositoryFake.js';
 import { JWTTokenManager } from '#modules/auth/infra/jwt/JWTTokenManager.js';
 import { UserCreateSecurityCodeUseCase } from '#modules/auth/application/use-cases/UserCreateSecurityCodeUseCase.js';
@@ -16,7 +16,7 @@ describe('UserEmailVerifyUseCase', () => {
 
   it('should be able to verify a email', async () => {
     const userRepository = new UserRepositoryFake();
-    const codeRepository = new CodeRepositoryFake();
+    const codeRepository = new SecurityCodeRepositoryFake();
     const tokenRepository = new TokenRepositoryFake();
     const tokenManager = new JWTTokenManager();
     const randomCode = new RandomCode();
@@ -59,7 +59,7 @@ describe('UserEmailVerifyUseCase', () => {
 
   it('should not exceed the attempts limit with concurrent requests', async () => {
     const userRepository = new UserRepositoryFake();
-    const codeRepository = new CodeRepositoryFake();
+    const codeRepository = new SecurityCodeRepositoryFake();
     const tokenRepository = new TokenRepositoryFake();
     const tokenManager = new JWTTokenManager();
     const user = await userRepository.findByUsername('user');

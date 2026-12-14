@@ -1,4 +1,4 @@
-import { TCodeType } from '#modules/auth/domain/entities/Code.js';
+import { TCodeType } from '#modules/auth/domain/entities/SecurityCode.js';
 import { IVerificationCodeSender } from '#modules/auth/application/ports/IVerificationCodeSender.js';
 import { UserCreateSecurityCodeUseCase } from '#modules/auth/application/use-cases/UserCreateSecurityCodeUseCase.js';
 import { Email } from '#shared/domain/value-objects/Email.js';

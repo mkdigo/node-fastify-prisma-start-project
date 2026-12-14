@@ -1,16 +1,16 @@
-import { Code } from '#modules/auth/domain/entities/Code.js';
+import { SecurityCode } from '#modules/auth/domain/entities/SecurityCode.js';
 import {
-  ICodeRepository,
+  ISecurityCodeRepository,
   TCreateInput,
-} from '#modules/auth/domain/repositories/ICodeRepository.js';
+} from '#modules/auth/domain/repositories/ISecurityCodeRepository.js';
 import { PrismaClient } from '#shared/infra/database/prisma/generated/client.js';
 
-export class CodeRepositoryPrisma implements ICodeRepository {
+export class SecurityCodeRepositoryPrisma implements ISecurityCodeRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
-  async create(input: TCreateInput): Promise<Code> {
+  async create(input: TCreateInput): Promise<SecurityCode> {
     await this.deleteAll(input.user_id);
-    const code = Code.create(input);
+    const code = SecurityCode.create(input);
     await this.prisma.code.create({
       data: {
         ...code,
@@ -19,24 +19,24 @@ export class CodeRepositoryPrisma implements ICodeRepository {
     return code;
   }
 
-  async findById(id: string): Promise<Code | null> {
+  async findById(id: string): Promise<SecurityCode | null> {
     const foundCode = await this.prisma.code.findFirst({
       where: {
         id,
       },
     });
     if (!foundCode) return null;
-    return new Code({ ...foundCode });
+    return new SecurityCode({ ...foundCode });
   }
 
-  async findByUserId(userId: string): Promise<Code | null> {
+  async findByUserId(userId: string): Promise<SecurityCode | null> {
     const foundCode = await this.prisma.code.findFirst({
       where: {
         user_id: userId,
       },
     });
     if (!foundCode) return null;
-    return new Code({ ...foundCode });
+    return new SecurityCode({ ...foundCode });
   }
 
   async incrementAttempts(id: string, maxAttempts: number): Promise<boolean> {

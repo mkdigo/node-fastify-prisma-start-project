@@ -1,11 +1,11 @@
-import { Code, TCodeType } from '#modules/auth/domain/entities/Code.js';
-import { ICodeRepository } from '#modules/auth/domain/repositories/ICodeRepository.js';
+import { SecurityCode, TCodeType } from '#modules/auth/domain/entities/SecurityCode.js';
+import { ISecurityCodeRepository } from '#modules/auth/domain/repositories/ISecurityCodeRepository.js';
 import { ICodeHasher } from '#modules/auth/application/ports/ICodeHasher.js';
 import { AuthenticationError } from '#shared/domain/errors/AppError.js';
 
 export class SecurityCodeVerifier {
   constructor(
-    private codeRepository: ICodeRepository,
+    private codeRepository: ISecurityCodeRepository,
     private codeHasher: ICodeHasher,
   ) {}
 
@@ -17,12 +17,12 @@ export class SecurityCodeVerifier {
   async verify(userId: string, plainCode: string, type: TCodeType): Promise<void> {
     const code = await this.codeRepository.findByUserId(userId);
 
-    if (!code || code.type !== type)
+    if (!code || !code.isFor(type))
       throw new AuthenticationError('Invalid credentials');
 
     const canAttempt = await this.codeRepository.incrementAttempts(
       code.id,
-      Code.MAX_ATTEMPTS,
+      SecurityCode.MAX_ATTEMPTS,
     );
 
     if (!canAttempt) {
@@ -30,8 +30,8 @@ export class SecurityCodeVerifier {
       throw new AuthenticationError('Invalid credentials');
     }
 
-    if (!code.compare(this.codeHasher.hash(plainCode))) {
-      if (code.attempts + 1 >= Code.MAX_ATTEMPTS)
+    if (!code.accepts(this.codeHasher.hash(plainCode))) {
+      if (code.isLastAttempt())
         await this.codeRepository.deleteAll(userId);
       throw new AuthenticationError('Invalid credentials');
     }

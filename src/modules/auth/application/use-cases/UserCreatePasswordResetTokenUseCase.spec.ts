@@ -5,7 +5,7 @@ import { SecurityCodeVerifier } from '#modules/auth/application/services/Securit
 import { JWTTokenManager } from '#modules/auth/infra/jwt/JWTTokenManager.js';
 import { HmacCodeHasher } from '#modules/auth/infra/crypto/HmacCodeHasher.js';
 import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
-import { CodeRepositoryFake } from '#tests/fakes/CodeRepositoryFake.js';
+import { SecurityCodeRepositoryFake } from '#tests/fakes/SecurityCodeRepositoryFake.js';
 import { Email } from '#shared/domain/value-objects/Email.js';
 import { TokenRepositoryFake } from '#tests/fakes/TokenRepositoryFake.js';
 import { AuthenticationError } from '#shared/domain/errors/AppError.js';
@@ -16,7 +16,7 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
 
   it('should be able to create a password reset token', async () => {
     const userRepository = new UserRepositoryFake();
-    const codeRepository = new CodeRepositoryFake();
+    const codeRepository = new SecurityCodeRepositoryFake();
     const tokenRepository = new TokenRepositoryFake();
     const tokenManager = new JWTTokenManager();
     const email = new Email('admin@admin.com');
@@ -42,7 +42,7 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
 
   it('should not be able to create a password reset token', async () => {
     const userRepository = new UserRepositoryFake();
-    const codeRepository = new CodeRepositoryFake();
+    const codeRepository = new SecurityCodeRepositoryFake();
     const tokenRepository = new TokenRepositoryFake();
     const tokenManager = new JWTTokenManager();
     const email = new Email('admin@admin.com');
@@ -78,7 +78,7 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
 
   it('should not exceed the attempts limit with concurrent requests', async () => {
     const userRepository = new UserRepositoryFake();
-    const codeRepository = new CodeRepositoryFake();
+    const codeRepository = new SecurityCodeRepositoryFake();
     const tokenRepository = new TokenRepositoryFake();
     const tokenManager = new JWTTokenManager();
     const email = new Email('admin@admin.com');
@@ -111,7 +111,7 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
 
   it('should only return the token after it is stored and the code is deleted', async () => {
     const userRepository = new UserRepositoryFake();
-    const codeRepository = new CodeRepositoryFake();
+    const codeRepository = new SecurityCodeRepositoryFake();
     const tokenRepository = new TokenRepositoryFake();
     const tokenManager = new JWTTokenManager();
     const email = new Email('admin@admin.com');
@@ -137,7 +137,7 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
 
   it('should reject, instead of returning the token, when storing the token fails', async () => {
     const userRepository = new UserRepositoryFake();
-    const codeRepository = new CodeRepositoryFake();
+    const codeRepository = new SecurityCodeRepositoryFake();
     const tokenRepository = new TokenRepositoryFake();
     const tokenManager = new JWTTokenManager();
     const email = new Email('admin@admin.com');

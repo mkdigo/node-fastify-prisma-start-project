@@ -1,7 +1,8 @@
 import { jest } from '@jest/globals';
 import { randomUUID } from 'crypto';
 import { TokenRepositoryFake } from '#tests/fakes/TokenRepositoryFake.js';
-import { CodeRepositoryFake } from '#tests/fakes/CodeRepositoryFake.js';
+import { SecurityCodeRepositoryFake } from '#tests/fakes/SecurityCodeRepositoryFake.js';
+import { SecurityCode } from '#modules/auth/domain/entities/SecurityCode.js';
 import { ExpiredDataCleaner } from './ExpiredDataCleaner.js';
 
 const createToken = (repository: TokenRepositoryFake, expiresAt: Date) =>
@@ -12,13 +13,16 @@ const createToken = (repository: TokenRepositoryFake, expiresAt: Date) =>
     expires_at: expiresAt,
   });
 
-const createCode = async (repository: CodeRepositoryFake, expiresIn: number) => {
-  const code = await repository.create({
+const createCode = async (repository: SecurityCodeRepositoryFake, expiresIn: number) => {
+  const code = new SecurityCode({
+    id: randomUUID(),
     user_id: randomUUID(),
     code: 'hash',
     type: 'email_verification',
+    expires_in: expiresIn,
+    attempts: 0,
   });
-  code.expires_in = expiresIn;
+  repository.add(code);
   return code;
 };
 
@@ -42,7 +46,7 @@ describe('ExpiredDataCleaner', () => {
   });
 
   it('should delete only the expired codes', async () => {
-    const repository = new CodeRepositoryFake();
+    const repository = new SecurityCodeRepositoryFake();
     const expired = await createCode(repository, nowInSeconds() - 1);
     const valid = await createCode(repository, nowInSeconds() + 60);
 
@@ -57,7 +61,7 @@ describe('ExpiredDataCleaner', () => {
 
   it('should keep cleaning the other targets when one fails', async () => {
     const tokenRepository = new TokenRepositoryFake();
-    const codeRepository = new CodeRepositoryFake();
+    const codeRepository = new SecurityCodeRepositoryFake();
     await createCode(codeRepository, nowInSeconds() - 1);
     const error = new Error('database unavailable');
     tokenRepository.deleteExpired = async () => {
