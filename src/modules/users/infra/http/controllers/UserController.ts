@@ -1,4 +1,5 @@
 import { TReply, TRequest } from '#shared/infra/http/HttpServer.js';
+import { RequestAuth } from '#shared/infra/http/RequestAuth.js';
 
 import { Email } from '#shared/domain/value-objects/Email.js';
 import { NotFoundError } from '#shared/domain/errors/AppError.js';
@@ -46,8 +47,7 @@ export class UserController {
   }
 
   public me = async (request: TRequest, reply: TReply) => {
-    const authUser = request.auth?.user;
-    if (!authUser) throw new NotFoundError('User not found.');
+    const { user: authUser } = RequestAuth.require(request);
     const user = await this.deps.userFindById.execute(authUser.id);
     if (!user) throw new NotFoundError('User not found.');
     const userResource = new UserResource();
@@ -147,7 +147,7 @@ export class UserController {
     reply: TReply,
   ) => {
     const password = new Password(request.body.password);
-    await this.deps.userChangePassword.execute(request.auth!.user!.id, password);
+    await this.deps.userChangePassword.execute(RequestAuth.require(request).user.id, password);
     reply.send({ success: true });
   };
 }

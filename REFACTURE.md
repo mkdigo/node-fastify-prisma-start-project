@@ -322,9 +322,11 @@ Atenção: mover arquivos muda os imports em massa. Os itens de movimentação (
   - Correção: porta `ILogger` no shared kernel; `FileLogger` na infra; injetado pelo composition root.
   - Segurança: manter o escape de valores do cliente e a stack só nos erros (invariante 6).
   - Feito: porta `ILogger` (com o `TLogContext`) em `shared/application/ports`; o `Logger` virou `FileLogger implements ILogger`. `HttpErrorHandler`, `HttpServer`, `VerificationCodeMail` e `ExpiredDataCleaner` recebem o logger obrigatório pelo construtor (sem `new Logger()` como padrão). O `Services` cria o `FileLogger`; o `Container` o expõe para o `main.ts`. Nos testes, o `LoggerFake` silencioso substitui os `spyOn` no protótipo. O `FileLogger.spec.ts` (escape e stack) não mudou além do nome. No app real, um 401 gravou a linha de WARN no arquivo do dia.
-- [ ] **5.5. Tipo `TRequest` próprio no lugar do Fastify** (antes 2.8; `HttpServer.ts`, controllers, middleware)
+- [x] **5.5. Tipo `TRequest` próprio no lugar do Fastify** (antes 2.8; `HttpServer.ts`, controllers, middleware)
   `TRequest` duplica parte do `FastifyRequest` e obriga `request.auth!` nos controllers.
   - Correção: *module augmentation* (`declare module 'fastify' { interface FastifyRequest { auth?: TAuth } }`) e um helper `requireAuth(request)` que lança 401 se faltar.
+  - Feito: `shared/infra/http/RequestAuth.ts` com o tipo `TRequestAuth`, a *module augmentation* e `RequestAuth.require(request)` (401 se faltar). O `TRequest` virou um alias do `FastifyRequest` (body, params e query por rota). Os `request.auth!` saíram dos controllers; o `UserPolicy` já falhava do lado seguro (403 sem identidade) e ficou igual.
+  - Decisão (pendência do 3.2): a identidade da requisição fica no shared, porque todos os módulos a usam (políticas, controllers e o log do `HttpErrorHandler`); quem a preenche continua sendo o `AuthMiddleware` do `auth`.
 - [ ] **5.6. `Validator.parseError` decide pelo nome da subclasse** (antes 2.12; validador do `.env`)
   `this.constructor.name === 'EnvFileValidator'` fere o OCP/LSP (a base conhece a filha, e o nome some com minificação).
   - Correção: a mensagem vira parâmetro (ou método sobrescrito).

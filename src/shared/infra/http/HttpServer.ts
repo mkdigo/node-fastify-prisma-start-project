@@ -1,6 +1,7 @@
 import Fastify, {
   FastifyInstance,
   FastifyReply,
+  FastifyRequest,
   HookHandlerDoneFunction,
 } from 'fastify';
 import cors from '@fastify/cors';
@@ -21,40 +22,23 @@ import { HttpErrorHandler } from './errors/HttpErrorHandler.js';
 import { ILogger } from '#shared/application/ports/ILogger.js';
 import { IHttpRoutes } from './IHttpRoutes.js';
 import { RateLimits } from './rate-limit/RateLimits.js';
+// Declara request.auth no FastifyRequest.
+import './RequestAuth.js';
 
 export type TServer = FastifyInstance;
 
 interface RequestConfig {
-  Body?: any;
-  Params?: any;
-  Query?: any;
+  Body?: unknown;
+  Params?: unknown;
+  Query?: unknown;
 }
 
-export type TRequest<T extends RequestConfig = any> = {
-  ip: string;
-  url: string;
-  raw: {
-    socket?: {
-      destroyed: boolean;
-    };
-  };
-  body: T['Body'] extends undefined ? any : T['Body'];
-  params: T['Params'] extends undefined ? any : T['Params'];
-  query: T['Query'] extends undefined ? any : T['Query'];
-  auth?: {
-    tokenId: string;
-    sessionId: string;
-    user: {
-      id: string;
-    };
-  };
-  headers: {
-    authorization?: string;
-  };
-  cookies?: {
-    refreshToken?: string;
-  };
-};
+/** O request do Fastify, com o body, os params e a query de cada rota. */
+export type TRequest<T extends RequestConfig = any> = FastifyRequest<{
+  Body: T['Body'];
+  Params: T['Params'];
+  Querystring: T['Query'];
+}>;
 
 export type TReply = FastifyReply;
 

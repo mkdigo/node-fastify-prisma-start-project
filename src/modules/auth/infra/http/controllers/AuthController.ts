@@ -1,4 +1,5 @@
 import { TReply, TRequest } from '#shared/infra/http/HttpServer.js';
+import { RequestAuth } from '#shared/infra/http/RequestAuth.js';
 
 import { Email } from '#shared/domain/value-objects/Email.js';
 import { AuthenticationError } from '#shared/domain/errors/AppError.js';
@@ -57,13 +58,13 @@ export class AuthController {
   };
 
   public logout = async (request: TRequest, reply: TReply) => {
-    await this.deps.userLogout.execute(request.auth!.sessionId);
+    await this.deps.userLogout.execute(RequestAuth.require(request).sessionId);
     this.refreshTokenCookie.clear(reply);
     reply.send({ success: true });
   };
 
   public logoutAllDevices = async (request: TRequest, reply: TReply) => {
-    await this.deps.userLogoutAllDevices.execute(request.auth!.user.id);
+    await this.deps.userLogoutAllDevices.execute(RequestAuth.require(request).user.id);
     this.refreshTokenCookie.clear(reply);
     reply.send({ success: true });
   };
