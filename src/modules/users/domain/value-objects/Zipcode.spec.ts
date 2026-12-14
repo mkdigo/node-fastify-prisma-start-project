@@ -16,5 +16,11 @@ describe('Zipcode Value Object', () => {
     expect(() => {
       new Zipcode('12345-12');
     }).toThrow(ValidationError);
+    expect(() => {
+      new Zipcode('12345-1234');
+    }).toThrow(ValidationError);
+    expect(() => {
+      new Zipcode('12345123');
+    }).toThrow(ValidationError);
   });
 });

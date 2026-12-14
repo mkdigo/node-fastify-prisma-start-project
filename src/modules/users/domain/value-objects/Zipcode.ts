@@ -1,7 +1,7 @@
 import { ValidationError } from '#shared/domain/errors/AppError.js';
 
 export class Zipcode {
-  private regex = /^\d{5}-\d{3}?/;
+  private static readonly FORMAT = /^\d{5}-\d{3}$/;
 
   constructor(readonly value: string) {
     if (!this.isValid(this.value))
@@ -17,6 +17,6 @@ export class Zipcode {
 
     if (cleanedValue.length > 9) return false;
 
-    return this.regex.test(cleanedValue);
+    return Zipcode.FORMAT.test(cleanedValue);
   }
 }
