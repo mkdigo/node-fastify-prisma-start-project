@@ -66,6 +66,12 @@ describe('HttpServer', () => {
       title: `${env.APP_NAME} API`,
       description: `Documentação da ${env.APP_NAME} API`,
     });
+    // As respostas de erro aparecem na documentação.
+    const login = json.json().paths['/login'].post;
+    expect(Object.keys(login.responses)).toEqual(
+      expect.arrayContaining(['200', '400', '401', '422', '429']),
+    );
+    expect(login.tags).toEqual(['Authentication']);
 
     const page = await server.inject({
       method: 'GET',

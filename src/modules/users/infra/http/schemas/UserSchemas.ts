@@ -1,5 +1,6 @@
 import z from 'zod';
 import { UserFields } from './UserFields.js';
+import { ErrorResponses } from '#shared/infra/http/schemas/ErrorResponses.js';
 
 export type TUserPasswordResetBody = z.infer<
   typeof UserSchemas.passwordReset.schema.body
@@ -34,13 +35,14 @@ export class UserSchemas {
     schema: {
       summary: 'Redefinir a senha.',
       description:
-        'Para redefinir a senha é necessário um token específico para isso.',
-      tags: ['Autentication'],
+        'Exige o token de redefinição de senha (não o de acesso). Revoga todas as sessões do usuário.',
+      tags: ['Authentication'],
       security: [{ bearerAuth: [] }],
       body: z.object({
         password: UserFields.newPassword(),
       }),
       response: {
+        ...ErrorResponses.of(400, 401),
         200: z.object({ success: z.literal(true) }).describe('Successful'),
       },
     },
@@ -48,8 +50,9 @@ export class UserSchemas {
 
   public static create = {
     schema: {
-      summary: 'Registrar um novo usuários.',
-      description: 'Qualquer pessoa pode criar uma nova conta',
+      summary: 'Registrar um novo usuário.',
+      description:
+        'Qualquer pessoa pode se cadastrar. Um código de verificação é enviado para o e-mail.',
       tags: ['Users'],
       body: z.object({
         name: UserFields.text(100).min(3),
@@ -64,6 +67,7 @@ export class UserSchemas {
         password: UserFields.newPassword(),
       }),
       response: {
+        ...ErrorResponses.of(400, 409, 429),
         201: z
           .object({
             user: userSchema,
@@ -95,6 +99,7 @@ export class UserSchemas {
         username: UserFields.username().optional(),
       }),
       response: {
+        ...ErrorResponses.of(400, 401, 403, 404, 409),
         200: z
           .object({
             user: userSchema,
@@ -114,6 +119,7 @@ export class UserSchemas {
         userId: z.uuid(),
       }),
       response: {
+        ...ErrorResponses.of(400, 401, 403, 404),
         200: z.object({ success: z.literal(true) }).describe('Successful'),
       },
     },
@@ -121,14 +127,15 @@ export class UserSchemas {
 
   public static emailVerifySendCode = {
     schema: {
-      summary: 'Enviar código de segurança para verifição do e-mail.',
+      summary: 'Enviar código de segurança para verificação do e-mail.',
       description:
-        'Envia para o e-mail do usuário um código de 6 digitos válido por 10 minutos ou 5 tentativas',
+        'Envia para o e-mail do usuário um código alfanumérico de 6 caracteres, válido por 10 minutos e 5 tentativas. A resposta é a mesma exista o e-mail ou não.',
       tags: ['Users'],
       body: z.object({
         email: UserFields.email(),
       }),
       response: {
+        ...ErrorResponses.of(400, 429),
         200: z.object({ success: z.literal(true) }).describe('Successful'),
       },
     },
@@ -144,6 +151,7 @@ export class UserSchemas {
         code: UserFields.code(),
       }),
       response: {
+        ...ErrorResponses.of(400, 401, 429),
         200: z
           .object({
             token: z.string(),
@@ -157,9 +165,10 @@ export class UserSchemas {
     schema: {
       summary: 'Dados do usuário',
       description: 'Retorna os dados do usuário autenticado',
-      tags: ['Autentication'],
+      tags: ['Authentication'],
       security: [{ bearerAuth: [] }],
       response: {
+        ...ErrorResponses.of(401, 404),
         200: z
           .object({
             user: userSchema,
