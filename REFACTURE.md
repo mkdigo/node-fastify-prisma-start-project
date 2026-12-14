@@ -1041,8 +1041,9 @@ Atenção: mover arquivos muda os imports em massa. Os itens de movimentação (
   - Feito: textos corrigidos (código alfanumérico de 6 caracteres, validade pelo `JWT_EXPIRES_IN`, `Authentication`, erros de digitação). Respostas 4xx documentadas com `ErrorResponses.of(...)` (`shared/infra/http/schemas`), com o mesmo corpo que o `HttpErrorHandler` envia. Como o serializer valida a resposta pelo schema, um schema de erro incompatível transformaria o erro em 500: uma mutação nesse sentido derrubou 17 testes. O `HttpServer.spec.ts` confere as respostas e a tag do `/login` no OpenAPI.
 .
   - Feito: `FORMAT = /^\d{5}-\d{3}$/`. Testes novos (`12345-1234`, `12345123`): sem o limite de 9 caracteres, a regex nova continua recusando e a antiga deixa passar.
-- [ ] **6.6. Template do e-mail lido do disco a cada envio** (antes 4.6; `VerificationCodeMail`): carregar uma vez.
+- [x] **6.6. Template do e-mail lido do disco a cada envio** (antes 4.6; `VerificationCodeMail`): carregar uma vez.
   - Segurança: hoje só entram no HTML o código (gerado pelo servidor) e o assunto (fixo). Se um dia entrar dado do usuário (ex.: nome), ele precisa ser escapado.
+  - Feito: o template é lido uma vez, no construtor (na montagem): sem o arquivo, o servidor não sobe (conferido no build: sai com ENOENT e código 1). Os valores inseridos passaram a ser escapados para HTML, o que não muda a saída de hoje; um teste confere o escape, e tirá-lo derruba o teste.
 
 ---
 

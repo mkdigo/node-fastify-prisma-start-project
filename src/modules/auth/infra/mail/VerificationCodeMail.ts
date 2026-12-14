@@ -9,10 +9,20 @@ import {
 } from '#modules/auth/application/ports/IVerificationCodeSender.js';
 
 export class VerificationCodeMail implements IVerificationCodeSender {
+  private static readonly TEMPLATE_PATH = resolve(
+    dirname(fileURLToPath(import.meta.url)),
+    './templates/verificationCodeEmail.html',
+  );
+
+  /** Lido uma vez, na montagem: sem o arquivo, o servidor não sobe. */
+  private readonly template: string;
+
   constructor(
     private readonly mail: IMail,
     private readonly logger: Pick<ILogger, 'error'>,
-  ) {}
+  ) {
+    this.template = readFileSync(VerificationCodeMail.TEMPLATE_PATH, 'utf-8');
+  }
 
   /**
    * Envia sem esperar o SMTP e registra uma eventual falha no log.
@@ -26,25 +36,30 @@ export class VerificationCodeMail implements IVerificationCodeSender {
   }
 
   /**
-   * Erros (leitura do template, envio) não são tratados aqui: seguem para o
-   * HttpErrorHandler, que registra o erro completo no log e responde ao
-   * cliente com uma mensagem genérica.
+   * Erros de envio não são tratados aqui: seguem para o HttpErrorHandler,
+   * que registra o erro completo no log e responde ao cliente com uma
+   * mensagem genérica.
    */
   public async send({ email, code, subject }: TVerificationCodeMessage): Promise<void> {
-    const __filename = fileURLToPath(import.meta.url);
-    const __dirname = dirname(__filename);
-    const file = readFileSync(
-      resolve(__dirname, './templates/verificationCodeEmail.html'),
-    );
-    const html = file
-      .toString()
-      .replaceAll('--code--', code)
-      .replace('--subject--', subject);
+    // Hoje só entram o código (gerado pelo servidor) e o assunto (fixo); o
+    // escape protege o HTML se um dia entrar um dado do usuário.
+    const html = this.template
+      .replaceAll('--code--', () => this.escapeHtml(code))
+      .replace('--subject--', () => this.escapeHtml(subject));
 
     await this.mail.send({
       to: [email],
       subject,
       html,
     });
+  }
+
+  private escapeHtml(value: string): string {
+    return value
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
   }
 }

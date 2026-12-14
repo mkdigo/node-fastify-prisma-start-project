@@ -32,6 +32,30 @@ describe('VerificationCodeMail', () => {
     expect(sent[0].html).not.toContain('--subject--');
   });
 
+  it('should escape the values inserted in the HTML', async () => {
+    const sent: TMailSend[] = [];
+    const mail: IMail = {
+      send: async (input) => {
+        sent.push(input);
+      },
+    };
+    const sender = new VerificationCodeMail(mail, silentLogger);
+    const message = {
+      email: new Email('user@mail.com'),
+      code: '<b>X</b>',
+      subject: 'A & "B"',
+    };
+
+    // Duas vezes: o template lido no construtor não é alterado pelo envio.
+    await sender.send(message);
+    await sender.send(message);
+
+    expect(sent[1].html).toContain('&lt;b&gt;X&lt;/b&gt;');
+    expect(sent[1].html).toContain('A &amp; &quot;B&quot;');
+    expect(sent[1].html).not.toContain('<b>X</b>');
+    expect(sent[1].html).toBe(sent[0].html);
+  });
+
   it('should log a failure when sending in background', async () => {
     const error = new Error('SMTP unavailable');
     const mail: IMail = {
