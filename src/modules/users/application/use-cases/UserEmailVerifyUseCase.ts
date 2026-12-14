@@ -1,18 +1,12 @@
-import { ICodeRepository } from '#modules/auth/domain/repositories/ICodeRepository.js';
+import type { IAuthApi, SessionTokensDTO } from '#modules/auth/index.js';
 import { IUserRepository } from '#modules/users/domain/repositories/IUserRepository.js';
 import { AuthenticationError } from '#shared/domain/errors/AppError.js';
-import { Code } from '#modules/auth/domain/entities/Code.js';
-import { ICodeHasher } from '#modules/auth/application/ports/ICodeHasher.js';
 import { UserEmailVerifyInputDTO } from '#modules/users/application/dtos/UserEmailVerifyInputDTO.js';
-import { SessionTokensDTO } from '#modules/auth/application/dtos/SessionTokensDTO.js';
-import { SessionTokenIssuer } from '#modules/auth/application/services/SessionTokenIssuer.js';
 
 export class UserEmailVerifyUseCase {
   constructor(
     private userRepository: IUserRepository,
-    private codeRepository: ICodeRepository,
-    private sessionTokenIssuer: SessionTokenIssuer,
-    private codeHasher: ICodeHasher,
+    private auth: Pick<IAuthApi, 'verifySecurityCode' | 'openSession'>,
   ) {}
 
   public async execute(
@@ -23,30 +17,15 @@ export class UserEmailVerifyUseCase {
     if (!foundUser)
       throw new AuthenticationError('Invalid credentials');
 
-    const code = await this.codeRepository.findByUserId(foundUser.id);
-
-    if (!code || code.type !== 'email_verification')
-      throw new AuthenticationError('Invalid credentials');
-
-    const canAttempt = await this.codeRepository.incrementAttempts(
-      code.id,
-      Code.MAX_ATTEMPTS,
+    // Lança 'Invalid credentials' em qualquer falha e consome o código.
+    await this.auth.verifySecurityCode(
+      foundUser.id,
+      input.code,
+      'email_verification',
     );
 
-    if (!canAttempt) {
-      await this.codeRepository.deleteAll(foundUser.id);
-      throw new AuthenticationError('Invalid credentials');
-    }
-
-    if (!code.compare(this.codeHasher.hash(input.code))) {
-      if (code.attempts + 1 >= Code.MAX_ATTEMPTS)
-        await this.codeRepository.deleteAll(foundUser.id);
-      throw new AuthenticationError('Invalid credentials');
-    }
-
-    await this.codeRepository.deleteAll(foundUser.id);
     await this.userRepository.emailVerify(foundUser.id);
 
-    return await this.sessionTokenIssuer.issue(foundUser.id);
+    return await this.auth.openSession(foundUser.id);
   }
 }

@@ -1,62 +1,65 @@
 import { SessionTokenIssuer } from '#modules/auth/application/services/SessionTokenIssuer.js';
+import { SecurityCodeSender } from '#modules/auth/application/services/SecurityCodeSender.js';
+import { SecurityCodeVerifier } from '#modules/auth/application/services/SecurityCodeVerifier.js';
 import { UserAuthenticationUseCase } from '#modules/auth/application/use-cases/UserAuthenticationUseCase.js';
 import { UserRefreshTokenUseCase } from '#modules/auth/application/use-cases/UserRefreshTokenUseCase.js';
 import { UserCreateSecurityCodeUseCase } from '#modules/auth/application/use-cases/UserCreateSecurityCodeUseCase.js';
 import { UserCreatePasswordResetTokenUseCase } from '#modules/auth/application/use-cases/UserCreatePasswordResetTokenUseCase.js';
-import { UserChangePasswordUseCase } from '#modules/users/application/use-cases/UserChangePasswordUseCase.js';
 import { VerificationCodeMail } from '#modules/auth/infra/mail/VerificationCodeMail.js';
 import { RefreshTokenCookie } from '#modules/auth/infra/http/cookies/RefreshTokenCookie.js';
 import { AuthMiddleware } from '#modules/auth/infra/http/middlewares/AuthMiddleware.js';
 import { AuthController } from '#modules/auth/infra/http/controllers/AuthController.js';
+import { AuthApi, IAuthApi } from '#modules/auth/AuthApi.js';
+import type { IUsersApi } from '#modules/users/index.js';
 import { IRepositories } from '#/main/Repositories.js';
 import { IServices } from '#/main/Services.js';
 
 export class AuthModule {
   readonly controller: AuthController;
   readonly middleware: AuthMiddleware;
-  // Usados também por outros módulos.
-  readonly sessionTokenIssuer: SessionTokenIssuer;
-  readonly userCreateSecurityCode: UserCreateSecurityCodeUseCase;
+  /** Usada pelos outros módulos. */
+  readonly api: IAuthApi;
 
-  constructor(repositories: IRepositories, services: IServices) {
-    const { user, code, token } = repositories;
-    const { passwordHasher, codeHasher, randomCode, tokenManager, mail } = services;
+  constructor(
+    repositories: IRepositories,
+    services: IServices,
+    users: IUsersApi,
+  ) {
+    const { code, token } = repositories;
+    const { codeHasher, randomCode, tokenManager, mail } = services;
 
-    this.sessionTokenIssuer = new SessionTokenIssuer(tokenManager, token);
-    this.userCreateSecurityCode = new UserCreateSecurityCodeUseCase(
-      user,
-      code,
-      randomCode,
-      codeHasher,
+    const sessionTokenIssuer = new SessionTokenIssuer(tokenManager, token);
+    const securityCodeVerifier = new SecurityCodeVerifier(code, codeHasher);
+    const securityCodeSender = new SecurityCodeSender(
+      new UserCreateSecurityCodeUseCase(users, code, randomCode, codeHasher),
+      new VerificationCodeMail(mail),
     );
 
+    this.api = new AuthApi({
+      sessionTokenIssuer,
+      tokenRepository: token,
+      securityCodeSender,
+      securityCodeVerifier,
+    });
+
     this.controller = new AuthController({
-      userRepository: user,
       tokenRepository: token,
       refreshTokenCookie: new RefreshTokenCookie(),
-      verificationCodeMail: new VerificationCodeMail(mail),
-      userCreateSecurityCode: this.userCreateSecurityCode,
+      securityCodeSender,
       userAuthentication: new UserAuthenticationUseCase(
-        user,
-        passwordHasher,
-        this.sessionTokenIssuer,
+        users,
+        sessionTokenIssuer,
       ),
       userRefreshToken: new UserRefreshTokenUseCase(
         token,
         tokenManager,
-        this.sessionTokenIssuer,
+        sessionTokenIssuer,
       ),
       userCreatePasswordResetToken: new UserCreatePasswordResetTokenUseCase(
-        user,
-        code,
+        users,
+        securityCodeVerifier,
         token,
         tokenManager,
-        codeHasher,
-      ),
-      userChangePassword: new UserChangePasswordUseCase(
-        user,
-        token,
-        passwordHasher,
       ),
     });
 

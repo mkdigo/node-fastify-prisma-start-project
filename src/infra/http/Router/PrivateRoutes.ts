@@ -16,7 +16,7 @@ export class PrivateRoutes {
 
     childServer
       .withTypeProvider<ZodTypeProvider>()
-      .get('/me', AuthenticationSchemas.me, authController.me);
+      .get('/me', UserSchemas.me, userController.me);
     childServer
       .withTypeProvider<ZodTypeProvider>()
       .post('/logout', AuthenticationSchemas.logout, authController.logout);

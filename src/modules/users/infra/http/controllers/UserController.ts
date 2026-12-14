@@ -1,6 +1,7 @@
 import { TReply, TRequest } from '#shared/infra/http/HttpServer.js';
 
 import { Email } from '#shared/domain/value-objects/Email.js';
+import { NotFoundError } from '#shared/domain/errors/AppError.js';
 import { Cellphone } from '#modules/users/domain/value-objects/Cellphone.js';
 import { Zipcode } from '#modules/users/domain/value-objects/Zipcode.js';
 import { Password } from '#modules/users/domain/value-objects/Password.js';
@@ -9,29 +10,31 @@ import { UserCreateUseCase } from '#modules/users/application/use-cases/UserCrea
 import { UserUpdateUseCase } from '#modules/users/application/use-cases/UserUpdateUseCase.js';
 import { UserDeleteUseCase } from '#modules/users/application/use-cases/UserDeleteUseCase.js';
 import { UserEmailVerifyUseCase } from '#modules/users/application/use-cases/UserEmailVerifyUseCase.js';
-import { UserCreateSecurityCodeUseCase } from '#modules/auth/application/use-cases/UserCreateSecurityCodeUseCase.js';
+import { UserFindByIdUseCase } from '#modules/users/application/use-cases/UserFindByIdUseCase.js';
+import { UserChangePasswordUseCase } from '#modules/users/application/use-cases/UserChangePasswordUseCase.js';
 
-import { VerificationCodeMail } from '#modules/auth/infra/mail/VerificationCodeMail.js';
+import { IAuthApi, RefreshTokenCookie } from '#modules/auth/index.js';
 
 import { UserResource } from '#modules/users/infra/http/presenters/UserResource.js';
 import { UserPolicy } from '#modules/users/infra/http/policies/UserPolicy.js';
-import { RefreshTokenCookie } from '#modules/auth/infra/http/cookies/RefreshTokenCookie.js';
 import {
   TUserCreateBody,
   TUserUpdateBody,
   TUserIdParams,
   TUserEmailVerifySendCodeBody,
   TUserEmailVerifyBody,
+  TUserPasswordResetBody,
 } from '#modules/users/infra/http/schemas/UserSchemas.js';
 
 type TUserControllerDeps = {
+  auth: Pick<IAuthApi, 'sendSecurityCode' | 'sendSecurityCodeInBackground'>;
   refreshTokenCookie: RefreshTokenCookie;
-  verificationCodeMail: VerificationCodeMail;
   userCreate: UserCreateUseCase;
   userUpdate: UserUpdateUseCase;
   userDelete: UserDeleteUseCase;
-  userCreateSecurityCode: UserCreateSecurityCodeUseCase;
+  userFindById: UserFindByIdUseCase;
   userEmailVerify: UserEmailVerifyUseCase;
+  userChangePassword: UserChangePasswordUseCase;
 };
 
 export class UserController {
@@ -40,6 +43,17 @@ export class UserController {
   constructor(private readonly deps: TUserControllerDeps) {
     this.refreshTokenCookie = deps.refreshTokenCookie;
   }
+
+  public me = async (request: TRequest, reply: TReply) => {
+    const authUser = request.auth?.user;
+    if (!authUser) throw new NotFoundError('User not found.');
+    const user = await this.deps.userFindById.execute(authUser.id);
+    if (!user) throw new NotFoundError('User not found.');
+    const userResource = new UserResource();
+    reply.send({
+      user: userResource.single(user),
+    });
+  };
 
   public create = async (
     request: TRequest<{ Body: TUserCreateBody }>,
@@ -54,18 +68,7 @@ export class UserController {
       password: new Password(request.body.password),
     };
     const user = await this.deps.userCreate.execute(input);
-    // O usuário acabou de ser criado, então o resultado nunca é null aqui.
-    const result = await this.deps.userCreateSecurityCode.execute({
-      email: user.email,
-      type: 'email_verification',
-    });
-    if (result) {
-      await this.deps.verificationCodeMail.send({
-        email: user.email,
-        code: result.code,
-        subject: 'Verifique seu e-mail',
-      });
-    }
+    await this.deps.auth.sendSecurityCode(user.email, 'email_verification');
     const userResource = new UserResource();
     reply.code(201).send({ user: userResource.single(user) });
   };
@@ -111,19 +114,11 @@ export class UserController {
     reply: TReply,
   ) => {
     const email = new Email(request.body.email);
-    const result = await this.deps.userCreateSecurityCode.execute({
-      email,
-      type: 'email_verification',
-    });
-
     // Mesma resposta, exista o e-mail ou não (evita enumeração de usuários).
-    if (result) {
-      this.deps.verificationCodeMail.sendInBackground({
-        email: result.user.email,
-        code: result.code,
-        subject: 'Verifique seu e-mail',
-      });
-    }
+    await this.deps.auth.sendSecurityCodeInBackground(
+      email,
+      'email_verification',
+    );
 
     reply.send({ success: true });
   };
@@ -139,5 +134,14 @@ export class UserController {
     const { token, refreshToken } = await this.deps.userEmailVerify.execute(input);
     this.refreshTokenCookie.set(reply, refreshToken.content);
     reply.send({ token: token.content });
+  };
+
+  public passwordReset = async (
+    request: TRequest<{ Body: TUserPasswordResetBody }>,
+    reply: TReply,
+  ) => {
+    const password = new Password(request.body.password);
+    await this.deps.userChangePassword.execute(request.auth!.user!.id, password);
+    reply.send({ success: true });
   };
 }

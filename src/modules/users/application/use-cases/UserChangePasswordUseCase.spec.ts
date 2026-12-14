@@ -4,6 +4,8 @@ import { TokenRepositoryFake } from '#tests/fakes/TokenRepositoryFake.js';
 import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
 import { BcryptHasher } from '#modules/users/infra/crypto/BcryptHasher.js';
 import { UserChangePasswordUseCase } from './UserChangePasswordUseCase.js';
+import { FakeRepositories } from '#tests/fakes/FakeRepositories.js';
+import { TestApis } from '#tests/helpers/TestApis.js';
 
 describe('UserChangePasswordUseCase', () => {
   it('should be able to change the user password', async () => {
@@ -12,7 +14,9 @@ describe('UserChangePasswordUseCase', () => {
     const passwordHasher = new BcryptHasher();
     const userChangePasswordUseCase = new UserChangePasswordUseCase(
       userRepository,
-      tokenRepository,
+      new TestApis(
+        new FakeRepositories({ user: userRepository, token: tokenRepository }),
+      ).auth,
       passwordHasher,
     );
     const user = await userRepository.findByUsername('user');

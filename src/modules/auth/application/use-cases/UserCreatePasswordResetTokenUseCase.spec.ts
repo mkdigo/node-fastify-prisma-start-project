@@ -1,3 +1,7 @@
+import { UsersApi } from '#modules/users/index.js';
+import { FakeRepositories } from '#tests/fakes/FakeRepositories.js';
+import { TestServices } from '#tests/helpers/TestServices.js';
+import { SecurityCodeVerifier } from '#modules/auth/application/services/SecurityCodeVerifier.js';
 import { JWTTokenManager } from '#modules/auth/infra/jwt/JWTTokenManager.js';
 import { HmacCodeHasher } from '#modules/auth/infra/crypto/HmacCodeHasher.js';
 import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
@@ -24,11 +28,10 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
     });
     const userCreatePasswordResetTokenUseCase =
       new UserCreatePasswordResetTokenUseCase(
-        userRepository,
-        codeRepository,
+        new UsersApi(new FakeRepositories({ user: userRepository }), new TestServices()),
+        new SecurityCodeVerifier(codeRepository, codeHasher),
         tokenRepository,
         tokenManager,
-        codeHasher,
       );
     const { token } = await userCreatePasswordResetTokenUseCase.execute({
       code: 'abCDeF',
@@ -51,11 +54,10 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
     });
     const userCreatePasswordResetTokenUseCase =
       new UserCreatePasswordResetTokenUseCase(
-        userRepository,
-        codeRepository,
+        new UsersApi(new FakeRepositories({ user: userRepository }), new TestServices()),
+        new SecurityCodeVerifier(codeRepository, codeHasher),
         tokenRepository,
         tokenManager,
-        codeHasher,
       );
 
     for (let i = 1; i <= 5; i++) {
@@ -88,11 +90,10 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
     });
     const userCreatePasswordResetTokenUseCase =
       new UserCreatePasswordResetTokenUseCase(
-        userRepository,
-        codeRepository,
+        new UsersApi(new FakeRepositories({ user: userRepository }), new TestServices()),
+        new SecurityCodeVerifier(codeRepository, codeHasher),
         tokenRepository,
         tokenManager,
-        codeHasher,
       );
 
     const results = await Promise.allSettled(
@@ -121,12 +122,11 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
       user_id: user!.id,
     });
     const useCase = new UserCreatePasswordResetTokenUseCase(
-      userRepository,
-      codeRepository,
-      tokenRepository,
-      tokenManager,
-        codeHasher,
-    );
+        new UsersApi(new FakeRepositories({ user: userRepository }), new TestServices()),
+        new SecurityCodeVerifier(codeRepository, codeHasher),
+        tokenRepository,
+        tokenManager,
+      );
 
     const { token } = await useCase.execute({ code: 'ABCDEF', email });
 
@@ -151,12 +151,11 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
       throw new Error('database unavailable');
     };
     const useCase = new UserCreatePasswordResetTokenUseCase(
-      userRepository,
-      codeRepository,
-      tokenRepository,
-      tokenManager,
-        codeHasher,
-    );
+        new UsersApi(new FakeRepositories({ user: userRepository }), new TestServices()),
+        new SecurityCodeVerifier(codeRepository, codeHasher),
+        tokenRepository,
+        tokenManager,
+      );
 
     await expect(
       useCase.execute({ code: 'ABCDEF', email }),

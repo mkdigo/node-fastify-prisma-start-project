@@ -1,17 +1,14 @@
 import { resolve, dirname } from 'node:path';
 import { readFileSync } from 'fs';
-import { Email } from '#shared/domain/value-objects/Email.js';
 import { fileURLToPath } from 'node:url';
 import { Logger } from '#shared/infra/logging/Logger.js';
 import { IMail } from '#shared/application/ports/IMail.js';
+import {
+  IVerificationCodeSender,
+  TVerificationCodeMessage,
+} from '#modules/auth/application/ports/IVerificationCodeSender.js';
 
-type TSendInput = {
-  email: Email;
-  code: string;
-  subject: string;
-};
-
-export class VerificationCodeMail {
+export class VerificationCodeMail implements IVerificationCodeSender {
   constructor(
     private readonly mail: IMail,
     private readonly logger: Pick<Logger, 'error'> = new Logger(),
@@ -22,7 +19,7 @@ export class VerificationCodeMail {
    * Usado nos endpoints públicos que recebem um e-mail qualquer: a resposta
    * sai no mesmo tempo e com o mesmo resultado, exista o e-mail ou não.
    */
-  public sendInBackground(input: TSendInput): void {
+  public sendInBackground(input: TVerificationCodeMessage): void {
     this.send(input).catch((error) => {
       this.logger.error(error, { endpoint: 'VerificationCodeMail' });
     });
@@ -33,7 +30,7 @@ export class VerificationCodeMail {
    * HttpErrorHandler, que registra o erro completo no log e responde ao
    * cliente com uma mensagem genérica.
    */
-  public async send({ email, code, subject }: TSendInput): Promise<void> {
+  public async send({ email, code, subject }: TVerificationCodeMessage): Promise<void> {
     const __filename = fileURLToPath(import.meta.url);
     const __dirname = dirname(__filename);
     const file = readFileSync(

@@ -1,6 +1,5 @@
 import z from 'zod';
-import { userSchema } from '#modules/users/infra/http/schemas/UserSchemas.js';
-import { Fields } from '#modules/users/infra/http/schemas/Fields.js';
+import { Fields } from '#shared/infra/http/schemas/Fields.js';
 
 export type TUserLoginBody = z.infer<
   typeof AuthenticationSchemas.userLoginSchema.schema.body
@@ -79,22 +78,6 @@ export class AuthenticationSchemas {
         200: z
           .object({
             token: z.string(),
-          })
-          .describe('Successful'),
-      },
-    },
-  };
-
-  public static me = {
-    schema: {
-      summary: 'Dados do usuário',
-      description: 'Retorna os dados do usuário autenticado',
-      tags: ['Autentication'],
-      security: [{ bearerAuth: [] }],
-      response: {
-        200: z
-          .object({
-            user: userSchema,
           })
           .describe('Successful'),
       },

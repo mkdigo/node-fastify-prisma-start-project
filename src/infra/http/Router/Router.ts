@@ -33,13 +33,13 @@ export class Router {
     childServer.decorateRequest('auth', null);
     childServer.addHook('preHandler', this.deps.authMiddleware.passwordReset);
 
-    const { authController } = this.deps;
+    const { userController } = this.deps;
     childServer
       .withTypeProvider<ZodTypeProvider>()
       .post(
         '/users/password-reset',
         UserSchemas.passwordReset,
-        authController.passwordReset,
+        userController.passwordReset,
       );
   };
 }

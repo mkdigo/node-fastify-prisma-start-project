@@ -1,3 +1,6 @@
+import { UsersApi } from '#modules/users/index.js';
+import { FakeRepositories } from '#tests/fakes/FakeRepositories.js';
+import { TestServices } from '#tests/helpers/TestServices.js';
 import { JWTTokenManager } from '#modules/auth/infra/jwt/JWTTokenManager.js';
 import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
 import { BcryptHasher } from '#modules/users/infra/crypto/BcryptHasher.js';
@@ -16,8 +19,7 @@ describe('UserRefreshTokenUseCase.spec', () => {
     tokenRepository,
   );
   const userAuthenticationUseCase = new UserAuthenticationUseCase(
-    userRepository,
-    passwordHasher,
+    new UsersApi(new FakeRepositories({ user: userRepository }), new TestServices({ passwordHasher: passwordHasher })),
     sessionTokenIssuer,
   );
   const userRefreshTokenUseCase = new UserRefreshTokenUseCase(

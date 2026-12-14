@@ -6,7 +6,10 @@ import { CodeRepositoryFake } from '#tests/fakes/CodeRepositoryFake.js';
 import { TokenRepositoryFake } from '#tests/fakes/TokenRepositoryFake.js';
 import { JWTTokenManager } from '#modules/auth/infra/jwt/JWTTokenManager.js';
 import { UserCreateSecurityCodeUseCase } from '#modules/auth/application/use-cases/UserCreateSecurityCodeUseCase.js';
-import { SessionTokenIssuer } from '#modules/auth/application/services/SessionTokenIssuer.js';
+import { UsersApi } from '#modules/users/index.js';
+import { FakeRepositories } from '#tests/fakes/FakeRepositories.js';
+import { TestServices } from '#tests/helpers/TestServices.js';
+import { TestApis } from '#tests/helpers/TestApis.js';
 
 describe('UserEmailVerifyUseCase', () => {
   const codeHasher = new HmacCodeHasher();
@@ -23,7 +26,7 @@ describe('UserEmailVerifyUseCase', () => {
       return;
     }
     const userCreateSecurityCodeUseCase = new UserCreateSecurityCodeUseCase(
-      userRepository,
+      new UsersApi(new FakeRepositories({ user: userRepository }), new TestServices()),
       codeRepository,
       randomCode,
       codeHasher,
@@ -34,9 +37,14 @@ describe('UserEmailVerifyUseCase', () => {
     }))!;
     const userEmailVerifyUseCase = new UserEmailVerifyUseCase(
       userRepository,
-      codeRepository,
-      new SessionTokenIssuer(tokenManager, tokenRepository),
-      codeHasher,
+      new TestApis(
+        new FakeRepositories({
+          user: userRepository,
+          code: codeRepository,
+          token: tokenRepository,
+        }),
+        new TestServices({ tokenManager, codeHasher }),
+      ).auth,
     );
     expect(user.email_verified_at).toBe(null);
     const { token, refreshToken } = await userEmailVerifyUseCase.execute({
@@ -62,9 +70,14 @@ describe('UserEmailVerifyUseCase', () => {
     });
     const userEmailVerifyUseCase = new UserEmailVerifyUseCase(
       userRepository,
-      codeRepository,
-      new SessionTokenIssuer(tokenManager, tokenRepository),
-      codeHasher,
+      new TestApis(
+        new FakeRepositories({
+          user: userRepository,
+          code: codeRepository,
+          token: tokenRepository,
+        }),
+        new TestServices({ tokenManager, codeHasher }),
+      ).auth,
     );
 
     const results = await Promise.allSettled(

@@ -62,8 +62,8 @@ O projeto tem que respeitar o DDD. Estes princípios valem para todo item e para
 
 | Módulo | Agregados | Responsabilidade | Usa de outro módulo |
 |---|---|---|---|
-| `users` | Usuário (`User`) | cadastro, perfil, exclusão, verificação de e-mail (marcar como verificado), troca de senha | `auth`: revogar todas as sessões, abrir sessão, criar código de segurança |
-| `auth` | Sessão/Token, Código de segurança | login, renovação, logout, códigos de segurança, redefinição de senha, limpeza de expirados | `users`: conferir credenciais, buscar usuário por e-mail |
+| `users` | Usuário (`User`) | cadastro, perfil (`/me`), exclusão, verificação de e-mail (marcar como verificado), troca de senha (`/users/password-reset`) | `auth`: abrir sessão, revogar todas as sessões, enviar e conferir código de segurança |
+| `auth` | Sessão/Token, Código de segurança | login, renovação, logout, códigos de segurança, token de redefinição de senha, limpeza de expirados | `users`: conferir credenciais, buscar usuário por e-mail |
 
 Um contexto novo (ex.: pedidos) entra como outro módulo em `src/modules/` e referencia o usuário só pelo id.
 
@@ -246,10 +246,14 @@ Atenção: mover arquivos muda os imports em massa. Os itens de movimentação (
 - [x] **3.6. Testes de arquitetura** (`tests/architecture/`): um teste que lê os imports de `src/` e falha se `domain` importar `application`, `infra` ou biblioteca externa, ou se `application` importar `infra`.
   - Verificação: um import proibido de propósito faz o teste falhar.
   - Feito: `tests/architecture/LayerRules.spec.ts`, com o `SourceImports` (lê os imports de `src/`, resolve os aliases pelo `tsconfig.json` e acha a camada pela pasta). Specs ficam de fora (podem montar a infra). Exceção explícita: o domínio pode usar o `crypto` do Node (`randomUUID` e o `timingSafeEqual` do `Code`, invariante 3). Três imports proibidos de propósito (domínio → application, domínio → `zod`, application → infra por caminho relativo) fizeram o teste falhar.
-- [ ] **3.7. Fronteira entre `users` e `auth`**: cada módulo expõe a API pública no `index.ts`, e o outro passa a usar só ela (ver o mapa de módulos). Ligar no teste de arquitetura a regra "módulo só importa outro pelo `index.ts`".
+- [x] **3.7. Fronteira entre `users` e `auth`**: cada módulo expõe a API pública no `index.ts`, e o outro passa a usar só ela (ver o mapa de módulos). Ligar no teste de arquitetura a regra "módulo só importa outro pelo `index.ts`".
   - `users` expõe: conferir credenciais, buscar usuário por e-mail, marcar e-mail como verificado.
   - `auth` expõe: abrir sessão, revogar todas as sessões, criar código de segurança.
   - Segurança: é o item mais delicado desta fase. A conferência de credenciais leva junto o `dummyHash` (invariante 1); a troca de senha continua revogando todas as sessões (invariante 4). O `SecurityInvariants.spec.ts` tem que passar sem alteração nas asserções.
+  - Feito: `IUsersApi` (`UsersApi.ts`: `verifyCredentials`, `findByEmail`, que devolvem só `{ id, email, emailVerified }`) e `IAuthApi` (`AuthApi.ts`: `openSession`, `revokeAllSessions`, `sendSecurityCode`, `sendSecurityCodeInBackground`, `verifySecurityCode`), exportadas pelo `index.ts` de cada módulo. A `UsersApi` não depende de outro módulo: o `Container` a cria primeiro, o `AuthModule` a recebe e expõe a `IAuthApi`, que o `UsersModule` recebe. Assim não há ciclo na montagem.
+  - A conferência de credenciais (`UserCredentialsVerifyUseCase`, com o `dummyHash`) foi para o `users`. As rotas `/me` e `/users/password-reset` passaram para o `UserController` (o mapa já dava a troca de senha ao `users`); a rota continua atrás do `AuthMiddleware.passwordReset`.
+  - Adiantados de outros itens: `SecurityCodeVerifier` (do 4.1; a lógica repetida nos dois casos de uso), `SecurityCodeSender` com a porta `IVerificationCodeSender` (do 5.2) e a identidade no lugar da entidade com o hash (5.3). O `Fields` foi para `shared/infra/http/schemas` com os campos genéricos; `username` e `newPassword` ficaram no `UserFields` do `users`.
+  - Verificação: `tests/architecture/ModuleRules.spec.ts` (import direto de outro módulo, por alias ou caminho relativo, faz o teste falhar). Mutações: sem `dummyHash`, troca de senha sem revogar, sem limite de tentativas, código não consumido no sucesso e envio em segundo plano trocado por espera; cada uma derrubou testes. O `SecurityInvariants.spec.ts` não mudou. Só a asserção `toBeInstanceOf(User)` do `UserCreateSecurityCodeUseCase.spec.ts` mudou, porque o retorno agora é a identidade (o teste confere que o hash não vaza).
 - [ ] **3.8. Rotas por módulo**: cada módulo registra as próprias rotas (hoje todas estão em `PublicRoutes`/`PrivateRoutes`), e o `Container` só junta os módulos. `Router/` → `routes/`.
   - Segurança: os rate limits continuam registrados antes das rotas, e cada rota privada continua atrás do `AuthMiddleware` certo (`access` ou `password-reset`) (invariantes 4 e 8). Conferir com o `HttpServer.spec.ts` e o `SecurityInvariants.spec.ts`.
 
@@ -260,6 +264,7 @@ Atenção: mover arquivos muda os imports em massa. Os itens de movimentação (
 - [ ] **4.1. Agregado Código de segurança** (`auth`; antes 2.4, 2.10 e 2.11)
   Hoje o `Code` é quase só dados, e as ~25 linhas de busca, incremento de tentativas, comparação e limpeza se repetem no `UserEmailVerifyUseCase` e no `UserCreatePasswordResetTokenUseCase`. A validade de 10 minutos também aparece em mais de um lugar.
   - Correção: o `SecurityCode` cria o código com a validade e o tipo, sabe se expirou, se atingiu o limite de tentativas e se o valor confere. Um serviço de aplicação `SecurityCodeVerifier.verify(email, code, type)` orquestra, e os dois casos de uso passam a usá-lo.
+  - O `SecurityCodeVerifier.verify(userId, code, type)` já foi criado no 3.7; falta o comportamento no agregado.
   - Segurança: é o trecho mais sensível do projeto (invariante 3). O incremento de tentativas continua **atômico no banco e antes da comparação** (a entidade decide a regra, o repositório garante a atomicidade); comparação em tempo constante; `deleteAll` no limite e no sucesso; mesma mensagem em todos os caminhos. Os testes atuais dos dois casos de uso devem passar sem alteração.
 - [ ] **4.2. Agregado Sessão** (`auth`; antes 2.10 e 2.11)
   Os `Token` são linhas soltas; as regras (uso único do refresh, revogação da sessão, revogação geral, validades de 7 dias e 10 minutos, `maxAge` do cookie) ficam espalhadas no `SessionTokenIssuer`, no `RefreshTokenCookie` e nos casos de uso.

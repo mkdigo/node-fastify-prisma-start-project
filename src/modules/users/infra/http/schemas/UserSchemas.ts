@@ -1,5 +1,5 @@
 import z from 'zod';
-import { Fields } from './Fields.js';
+import { UserFields } from './UserFields.js';
 
 export type TUserPasswordResetBody = z.infer<
   typeof UserSchemas.passwordReset.schema.body
@@ -38,7 +38,7 @@ export class UserSchemas {
       tags: ['Autentication'],
       security: [{ bearerAuth: [] }],
       body: z.object({
-        password: Fields.newPassword(),
+        password: UserFields.newPassword(),
       }),
       response: {
         200: z.object({ success: z.literal(true) }).describe('Successful'),
@@ -52,16 +52,16 @@ export class UserSchemas {
       description: 'Qualquer pessoa pode criar uma nova conta',
       tags: ['Users'],
       body: z.object({
-        name: Fields.text(100).min(3),
-        email: Fields.email(),
-        cellphone: Fields.text(20).describe('Formato: (11) 91234-1234'),
-        zipcode: Fields.text(20).describe('Formato: 12345-123'),
-        state: Fields.text(50),
-        city: Fields.text(100),
-        district: Fields.text(100),
-        address: Fields.text(200),
-        username: Fields.username(),
-        password: Fields.newPassword(),
+        name: UserFields.text(100).min(3),
+        email: UserFields.email(),
+        cellphone: UserFields.text(20).describe('Formato: (11) 91234-1234'),
+        zipcode: UserFields.text(20).describe('Formato: 12345-123'),
+        state: UserFields.text(50),
+        city: UserFields.text(100),
+        district: UserFields.text(100),
+        address: UserFields.text(200),
+        username: UserFields.username(),
+        password: UserFields.newPassword(),
       }),
       response: {
         201: z
@@ -83,16 +83,16 @@ export class UserSchemas {
         userId: z.uuid(),
       }),
       body: z.object({
-        name: Fields.text(100).min(3).optional(),
-        cellphone: Fields.text(20)
+        name: UserFields.text(100).min(3).optional(),
+        cellphone: UserFields.text(20)
           .optional()
           .describe('Formato: (11) 91234-1234'),
-        zipcode: Fields.text(20).optional().describe('Formato: 12345-123'),
-        state: Fields.text(50).optional(),
-        city: Fields.text(100).optional(),
-        district: Fields.text(100).optional(),
-        address: Fields.text(200).optional(),
-        username: Fields.username().optional(),
+        zipcode: UserFields.text(20).optional().describe('Formato: 12345-123'),
+        state: UserFields.text(50).optional(),
+        city: UserFields.text(100).optional(),
+        district: UserFields.text(100).optional(),
+        address: UserFields.text(200).optional(),
+        username: UserFields.username().optional(),
       }),
       response: {
         200: z
@@ -126,7 +126,7 @@ export class UserSchemas {
         'Envia para o e-mail do usuário um código de 6 digitos válido por 10 minutos ou 5 tentativas',
       tags: ['Users'],
       body: z.object({
-        email: Fields.email(),
+        email: UserFields.email(),
       }),
       response: {
         200: z.object({ success: z.literal(true) }).describe('Successful'),
@@ -140,13 +140,29 @@ export class UserSchemas {
       description: 'Envie o código recebido no e-mail para a verificação.',
       tags: ['Users'],
       body: z.object({
-        email: Fields.email(),
-        code: Fields.code(),
+        email: UserFields.email(),
+        code: UserFields.code(),
       }),
       response: {
         200: z
           .object({
             token: z.string(),
+          })
+          .describe('Successful'),
+      },
+    },
+  };
+
+  public static me = {
+    schema: {
+      summary: 'Dados do usuário',
+      description: 'Retorna os dados do usuário autenticado',
+      tags: ['Autentication'],
+      security: [{ bearerAuth: [] }],
+      response: {
+        200: z
+          .object({
+            user: userSchema,
           })
           .describe('Successful'),
       },

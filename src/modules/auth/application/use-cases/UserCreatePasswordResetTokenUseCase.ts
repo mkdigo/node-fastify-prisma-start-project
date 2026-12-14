@@ -1,50 +1,32 @@
 import { randomUUID } from 'crypto';
 import { UserCreatePasswordResetTokenInputDTO } from '#modules/auth/application/dtos/UserCreatePasswordResetTokenInputDTO.js';
 import { ITokenManager } from '#modules/auth/application/ports/ITokenManager.js';
-import { ICodeRepository } from '#modules/auth/domain/repositories/ICodeRepository.js';
 import { ITokenRepository } from '#modules/auth/domain/repositories/ITokenRepository.js';
-import { IUserRepository } from '#modules/users/domain/repositories/IUserRepository.js';
+import { SecurityCodeVerifier } from '#modules/auth/application/services/SecurityCodeVerifier.js';
+import type { IUsersApi } from '#modules/users/index.js';
 import { AuthenticationError } from '#shared/domain/errors/AppError.js';
-import { Code } from '#modules/auth/domain/entities/Code.js';
-import { ICodeHasher } from '#modules/auth/application/ports/ICodeHasher.js';
 
 export class UserCreatePasswordResetTokenUseCase {
   constructor(
-    private userRepository: IUserRepository,
-    private codeRepository: ICodeRepository,
+    private users: Pick<IUsersApi, 'findByEmail'>,
+    private securityCodeVerifier: SecurityCodeVerifier,
     private tokenRepository: ITokenRepository,
     private tokenManager: ITokenManager,
-    private codeHasher: ICodeHasher,
   ) {}
 
   async execute(
     input: UserCreatePasswordResetTokenInputDTO,
   ): Promise<{ token: string }> {
-    const foundUser = await this.userRepository.findByEmail(input.email);
+    const foundUser = await this.users.findByEmail(input.email);
 
     if (!foundUser)
       throw new AuthenticationError('Invalid credentials');
 
-    const code = await this.codeRepository.findByUserId(foundUser.id);
-
-    if (!code || code.type !== 'password_reset')
-      throw new AuthenticationError('Invalid credentials');
-
-    const canAttempt = await this.codeRepository.incrementAttempts(
-      code.id,
-      Code.MAX_ATTEMPTS,
+    await this.securityCodeVerifier.verify(
+      foundUser.id,
+      input.code,
+      'password_reset',
     );
-
-    if (!canAttempt) {
-      await this.codeRepository.deleteAll(foundUser.id);
-      throw new AuthenticationError('Invalid credentials');
-    }
-
-    if (!code.compare(this.codeHasher.hash(input.code))) {
-      if (code.attempts + 1 >= Code.MAX_ATTEMPTS)
-        await this.codeRepository.deleteAll(foundUser.id);
-      throw new AuthenticationError('Invalid credentials');
-    }
 
     // O token de redefinição de senha tem uma sessão própria, isolada das
     // sessões de login.
@@ -60,7 +42,6 @@ export class UserCreatePasswordResetTokenUseCase {
       },
     );
 
-    await this.codeRepository.deleteAll(foundUser.id);
     await this.tokenRepository.create({
       id: token.id,
       user_id: foundUser.id,

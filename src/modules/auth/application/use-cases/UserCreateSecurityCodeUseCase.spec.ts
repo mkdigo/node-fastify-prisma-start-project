@@ -4,7 +4,9 @@ import { CodeRepositoryFake } from '#tests/fakes/CodeRepositoryFake.js';
 import { UserCreateSecurityCodeUseCase } from './UserCreateSecurityCodeUseCase.js';
 import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
 import { Email } from '#shared/domain/value-objects/Email.js';
-import { User } from '#modules/users/domain/entities/User.js';
+import { UsersApi } from '#modules/users/index.js';
+import { FakeRepositories } from '#tests/fakes/FakeRepositories.js';
+import { TestServices } from '#tests/helpers/TestServices.js';
 
 describe('UserCreateSecurityCodeUseCase', () => {
   const codeHasher = new HmacCodeHasher();
@@ -13,7 +15,7 @@ describe('UserCreateSecurityCodeUseCase', () => {
     const userRepository = new UserRepositoryFake();
     const codeRepository = new CodeRepositoryFake();
     const useCase = new UserCreateSecurityCodeUseCase(
-      userRepository,
+      new UsersApi(new FakeRepositories({ user: userRepository }), new TestServices()),
       codeRepository,
       new RandomCode(),
       codeHasher,
@@ -28,7 +30,12 @@ describe('UserCreateSecurityCodeUseCase', () => {
       type: 'email_verification',
     });
 
-    expect(result?.user).toBeInstanceOf(User);
+    // Só a identidade do usuário, sem o hash da senha.
+    expect(result?.user).toEqual({
+      id: expect.any(String),
+      email: expect.any(Email),
+      emailVerified: expect.any(Boolean),
+    });
     expect(result?.code).toMatch(/^[A-Z0-9]{6}$/);
 
     const stored = await codeRepository.findByUserId(result!.user.id);
