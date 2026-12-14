@@ -11,8 +11,12 @@ export class EnvFileValidator extends Validator implements IEnvFileValidator {
     const schema = this.z.object({
       NODE_ENV: this.z.literal(['development', 'production', 'test']),
       APP_NAME: this.z.string().trim().min(1),
-      APP_PORT: this.z.number().gte(1),
-      LOGGER: this.z.boolean(),
+      // Ausente ou não numérico: 3000.
+      APP_PORT: this.z.preprocess(
+        (value) => (isNaN(Number(value)) ? 3000 : Number(value)),
+        this.z.number().gte(1),
+      ),
+      LOGGER: this.flag(),
       // Gerado por npm run app:secret (128 caracteres).
       APP_SECRET: this.z.string().trim().min(32),
       APP_CORS_ORIGIN: this.z.string().trim().min(1),
@@ -35,18 +39,22 @@ export class EnvFileValidator extends Validator implements IEnvFileValidator {
         }),
       // Gerado por npm run jwt:secret (128 caracteres).
       JWT_SECRET: this.z.string().trim().min(32),
-      JWT_EXPIRES_IN: this.z
-        .string()
-        .trim()
-        .min(2)
-        .transform((value) => value as StringValue),
+      // Ausente ou vazio: 1h.
+      JWT_EXPIRES_IN: this.z.preprocess(
+        (value) => value || '1h',
+        this.z
+          .string()
+          .trim()
+          .min(2)
+          .transform((value) => value as StringValue),
+      ),
       JWT_ISSUER: this.z.string().trim().min(1),
       JWT_AUDIENCE: this.z.string().trim().min(1),
       MAIL_HOST: this.z.string().trim().min(3),
       MAIL_PORT: this.z.coerce.number().gte(1),
       MAIL_USER: this.z.string().trim().min(3),
       MAIL_PASS: this.z.string().trim().min(3),
-      MAIL_TLS: this.z.boolean(),
+      MAIL_TLS: this.flag(),
       MAIL_FROM: this.z.string().trim().min(3),
       POSTGRES_USER: this.z.string().trim().min(1),
       POSTGRES_PASSWORD: this.z.string().min(1),
@@ -64,5 +72,10 @@ export class EnvFileValidator extends Validator implements IEnvFileValidator {
     if (!result.success) throw this.parseError(result.error);
 
     return { ...result.data, DATABASE_URL: DatabaseUrl.build(result.data) };
+  }
+
+  /** Só 'true' (ou true) liga; qualquer outro valor desliga. */
+  private flag() {
+    return this.z.preprocess((value) => value === true || value === 'true', this.z.boolean());
   }
 }

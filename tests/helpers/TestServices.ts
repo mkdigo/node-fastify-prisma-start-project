@@ -9,6 +9,7 @@ import { HmacCodeHasher } from '#modules/auth/infra/crypto/HmacCodeHasher.js';
 import { RandomCode } from '#modules/auth/infra/crypto/RandomCode.js';
 import { JWTTokenManager } from '#modules/auth/infra/jwt/JWTTokenManager.js';
 import { MailFake } from '#tests/fakes/MailFake.js';
+import { env } from '#shared/infra/config/env.js';
 
 /** Criptografia e tokens reais; e-mail fake. */
 export class TestServices implements IServices {
@@ -20,9 +21,9 @@ export class TestServices implements IServices {
 
   constructor(overrides: Partial<IServices> = {}) {
     this.passwordHasher = overrides.passwordHasher ?? new BcryptHasher();
-    this.codeHasher = overrides.codeHasher ?? new HmacCodeHasher();
+    this.codeHasher = overrides.codeHasher ?? new HmacCodeHasher(env.APP_SECRET);
     this.randomCode = overrides.randomCode ?? new RandomCode();
-    this.tokenManager = overrides.tokenManager ?? new JWTTokenManager();
+    this.tokenManager = overrides.tokenManager ?? new JWTTokenManager(env);
     this.mail = overrides.mail ?? new MailFake();
   }
 }

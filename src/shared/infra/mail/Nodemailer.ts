@@ -1,4 +1,3 @@
-import { env } from '#shared/infra/config/env.js';
 import { IMail, TMailSend } from '#shared/application/ports/IMail.js';
 import { createTransport, Transporter } from 'nodemailer';
 import SMTPTransport from 'nodemailer/lib/smtp-transport/index.js';
@@ -9,14 +8,17 @@ type TMailConfig = Pick<
   'NODE_ENV' | 'MAIL_HOST' | 'MAIL_PORT' | 'MAIL_TLS' | 'MAIL_USER' | 'MAIL_PASS'
 >;
 
+type TNodemailerConfig = TMailConfig &
+  Pick<TEnvValidatorOutput, 'APP_NAME' | 'MAIL_FROM'>;
+
 export class Nodemailer implements IMail {
   private transporter: Transporter<
     SMTPTransport.SentMessageInfo,
     SMTPTransport.Options
   >;
 
-  constructor() {
-    this.transporter = createTransport(Nodemailer.transportOptions(env));
+  constructor(private readonly config: TNodemailerConfig) {
+    this.transporter = createTransport(Nodemailer.transportOptions(config));
   }
 
   public static transportOptions(config: TMailConfig): SMTPTransport.Options {
@@ -42,7 +44,7 @@ export class Nodemailer implements IMail {
 
   public send = async ({ to, subject, text, html }: TMailSend) => {
     await this.transporter.sendMail({
-      from: { name: env.APP_NAME, address: env.MAIL_FROM },
+      from: { name: this.config.APP_NAME, address: this.config.MAIL_FROM },
       to: to.map((email) => email.address).join(', '),
       subject,
       text,

@@ -7,6 +7,7 @@ import { FakeRepositories } from '#tests/fakes/FakeRepositories.js';
 import { MailFake } from '#tests/fakes/MailFake.js';
 import { TestServices } from '#tests/helpers/TestServices.js';
 import { HttpServer, TServer } from '#shared/infra/http/HttpServer.js';
+import { env } from '#shared/infra/config/env.js';
 
 // Testes de ponta a ponta dos invariantes de segurança (ver REFACTURE.md),
 // com o container da aplicação montado com os repositórios fake.
@@ -92,7 +93,7 @@ describe('Security invariants (HTTP)', () => {
       new TestServices({ mail, randomCode: new RandomCodeFake() }),
     );
 
-    server = await new HttpServer(container.http).build();
+    server = await new HttpServer(container.http, env).build();
     await server.ready();
   });
 

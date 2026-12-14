@@ -7,7 +7,7 @@ async function dbReset() {
       `Refusing to reset the database with NODE_ENV=${env.NODE_ENV}. Only allowed in development.`,
     );
 
-  const prisma = Prisma.createClient();
+  const prisma = Prisma.createClient(env.DATABASE_URL);
   try {
     await prisma.$executeRawUnsafe(`DROP SCHEMA IF EXISTS public CASCADE`);
     await prisma.$executeRawUnsafe(`CREATE SCHEMA IF NOT EXISTS public`);

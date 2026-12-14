@@ -15,7 +15,7 @@ import {
   validatorCompiler,
 } from 'fastify-type-provider-zod';
 
-import { env } from '#shared/infra/config/env.js';
+import type { TEnvValidatorOutput } from '#shared/infra/config/IEnvFileValidator.js';
 import { TooManyRequestsError } from '#shared/domain/errors/AppError.js';
 import { HttpErrorHandler } from './errors/HttpErrorHandler.js';
 import { IHttpRoutes } from './IHttpRoutes.js';
@@ -59,13 +59,27 @@ export type TReply = FastifyReply;
 
 export type TDone = HookHandlerDoneFunction;
 
+type THttpServerConfig = Pick<
+  TEnvValidatorOutput,
+  | 'NODE_ENV'
+  | 'APP_NAME'
+  | 'APP_PORT'
+  | 'APP_CORS_ORIGIN'
+  | 'APP_TRUST_PROXY'
+  | 'APP_SECRET'
+  | 'LOGGER'
+>;
+
 export class HttpServer {
   readonly server: TServer;
 
-  constructor(private readonly modules: IHttpRoutes[]) {
+  constructor(
+    private readonly modules: IHttpRoutes[],
+    private readonly config: THttpServerConfig,
+  ) {
     this.server = Fastify({
-      logger: env.LOGGER,
-      trustProxy: env.APP_TRUST_PROXY,
+      logger: config.LOGGER,
+      trustProxy: config.APP_TRUST_PROXY,
     });
   }
 
@@ -97,8 +111,8 @@ export class HttpServer {
     await this.build();
 
     try {
-      await this.server.listen({ port: env.APP_PORT, host: '0.0.0.0' });
-      console.log(`Server running on port ${env.APP_PORT}`);
+      await this.server.listen({ port: this.config.APP_PORT, host: '0.0.0.0' });
+      console.log(`Server running on port ${this.config.APP_PORT}`);
     } catch (error) {
       console.error(error);
       process.exit(1);
@@ -124,7 +138,7 @@ export class HttpServer {
 
   private async pluginsRegister() {
     await this.server.register(cors, {
-      origin: env.APP_CORS_ORIGIN,
+      origin: this.config.APP_CORS_ORIGIN,
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
     });
@@ -141,7 +155,7 @@ export class HttpServer {
     });
 
     await this.server.register(fastifyCookie, {
-      secret: env.APP_SECRET,
+      secret: this.config.APP_SECRET,
     });
 
     // Limite global por IP. As rotas sensíveis têm limites próprios
@@ -156,16 +170,16 @@ export class HttpServer {
         ),
     });
 
-    if (env.NODE_ENV === 'development') {
+    if (this.config.NODE_ENV === 'development') {
       // 1. Register the Swagger Generator
       await this.server.register(fastifySwagger, {
         openapi: {
           info: {
-            title: `${env.APP_NAME} API`,
-            description: `Documentação da ${env.APP_NAME} API`,
+            title: `${this.config.APP_NAME} API`,
+            description: `Documentação da ${this.config.APP_NAME} API`,
             version: '1.0.0',
           },
-          servers: [{ url: `http://localhost:${env.APP_PORT}` }],
+          servers: [{ url: `http://localhost:${this.config.APP_PORT}` }],
           components: {
             securitySchemes: {
               bearerAuth: {

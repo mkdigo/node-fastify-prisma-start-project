@@ -92,4 +92,51 @@ describe('EnvFileValidator', () => {
       }),
     );
   });
+
+  // As conversões que o env.ts fazia antes de chamar o validador: o
+  // process.env agora é passado direto, só com strings.
+  describe('raw process.env values', () => {
+    const parse = (changes: Record<string, string | undefined>) =>
+      new EnvFileValidator().execute({ ...validEnv, ...changes });
+
+    it.each([
+      [undefined, 3000],
+      ['abc', 3000],
+      ['8080', 8080],
+    ])('should read APP_PORT = %s as %s', (value, expected) => {
+      expect(parse({ APP_PORT: value }).APP_PORT).toBe(expected);
+    });
+
+    it('should reject an empty APP_PORT, read as 0', () => {
+      expect(() => parse({ APP_PORT: '' })).toThrow(
+        expect.objectContaining({
+          errors: expect.objectContaining({ APP_PORT: expect.any(Array) }),
+        }),
+      );
+    });
+
+    it.each([
+      ['true', true],
+      ['false', false],
+      ['TRUE', false],
+      ['1', false],
+      [undefined, false],
+    ])('should read LOGGER and MAIL_TLS = %s as %s', (value, expected) => {
+      const env = parse({ LOGGER: value, MAIL_TLS: value });
+      expect(env.LOGGER).toBe(expected);
+      expect(env.MAIL_TLS).toBe(expected);
+    });
+
+    it.each([
+      [undefined, '1h'],
+      ['', '1h'],
+      ['15m', '15m'],
+    ])('should read JWT_EXPIRES_IN = %s as %s', (value, expected) => {
+      expect(parse({ JWT_EXPIRES_IN: value }).JWT_EXPIRES_IN).toBe(expected);
+    });
+
+    it('should read MAIL_PORT from a string', () => {
+      expect(parse({ MAIL_PORT: '587' }).MAIL_PORT).toBe(587);
+    });
+  });
 });

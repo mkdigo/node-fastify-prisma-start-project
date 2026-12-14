@@ -11,7 +11,7 @@ describe('JWTToken', () => {
       sessionId: randomUUID(),
       type: 'access',
     };
-    const jwtToken = new JWTTokenManager();
+    const jwtToken = new JWTTokenManager(env);
     const token = jwtToken.create(payload);
     expect(token).toBeDefined();
     const decoded = jwtToken.verify(token.content);
@@ -19,7 +19,7 @@ describe('JWTToken', () => {
   });
 
   it('should return expiresAt matching the token exp', () => {
-    const jwtToken = new JWTTokenManager();
+    const jwtToken = new JWTTokenManager(env);
     const token = jwtToken.create(
       { userId: randomUUID(), sessionId: randomUUID(), type: 'refresh' },
       { expiresIn: '7days' },
@@ -29,7 +29,7 @@ describe('JWTToken', () => {
   });
 
   it('should not expose the library error message for an invalid token', () => {
-    const jwtToken = new JWTTokenManager();
+    const jwtToken = new JWTTokenManager(env);
     const token = jwtToken.create({
       userId: randomUUID(),
       sessionId: randomUUID(),
@@ -64,7 +64,7 @@ describe('JWTToken', () => {
 
     it.each(cases)('%s', (_, options) => {
       const token = jwt.sign(payload, env.JWT_SECRET, options);
-      expect(() => new JWTTokenManager().verify(token)).toThrow(
+      expect(() => new JWTTokenManager(env).verify(token)).toThrow(
         expect.objectContaining({ name: 'AuthenticationError', message: 'Invalid token' }),
       );
     });
@@ -75,7 +75,7 @@ describe('JWTToken', () => {
         algorithm: 'HS256',
         expiresIn: '1m',
       });
-      expect(new JWTTokenManager().verify(token)).toMatchObject(payload);
+      expect(new JWTTokenManager(env).verify(token)).toMatchObject(payload);
     });
 
     it('no exp (it would never expire)', () => {
@@ -83,7 +83,7 @@ describe('JWTToken', () => {
         ...valid,
         algorithm: 'HS256',
       });
-      expect(() => new JWTTokenManager().verify(token)).toThrow(
+      expect(() => new JWTTokenManager(env).verify(token)).toThrow(
         expect.objectContaining({ name: 'AuthenticationError', message: 'Invalid token' }),
       );
     });
@@ -106,14 +106,14 @@ describe('JWTToken', () => {
           ? { algorithm: 'HS256' }
           : { ...valid, algorithm: 'HS256', expiresIn: '1m' };
       const token = jwt.sign(content, env.JWT_SECRET, options);
-      expect(() => new JWTTokenManager().verify(token)).toThrow(
+      expect(() => new JWTTokenManager(env).verify(token)).toThrow(
         expect.objectContaining({ name: 'AuthenticationError', message: 'Invalid token' }),
       );
     });
   });
 
   it('should report an expired token as "Token expired"', () => {
-    const jwtToken = new JWTTokenManager();
+    const jwtToken = new JWTTokenManager(env);
     const token = jwtToken.create(
       { userId: randomUUID(), sessionId: randomUUID(), type: 'access' },
       { expiresIn: '-1s' },

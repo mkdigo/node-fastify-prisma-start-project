@@ -5,19 +5,16 @@ import { TestServices } from '#tests/helpers/TestServices.js';
 import { HttpServer } from './HttpServer.js';
 
 describe('HttpServer', () => {
-  const originalNodeEnv = env.NODE_ENV;
-
+  // A configuração é passada ao servidor: não é preciso alterar o env global.
   const build = async (nodeEnv: typeof env.NODE_ENV) => {
-    env.NODE_ENV = nodeEnv;
     const container = new Container(new FakeRepositories(), new TestServices());
-    const server = await new HttpServer(container.http).build();
+    const server = await new HttpServer(container.http, {
+      ...env,
+      NODE_ENV: nodeEnv,
+    }).build();
     await server.ready();
     return server;
   };
-
-  afterEach(() => {
-    env.NODE_ENV = originalNodeEnv;
-  });
 
   it('should send security headers on API responses', async () => {
     const server = await build('production');

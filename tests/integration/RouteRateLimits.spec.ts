@@ -4,6 +4,7 @@ import { Container } from '#/main/Container.js';
 import { FakeRepositories } from '#tests/fakes/FakeRepositories.js';
 import { TestServices } from '#tests/helpers/TestServices.js';
 import { HttpServer, TServer } from '#shared/infra/http/HttpServer.js';
+import { env } from '#shared/infra/config/env.js';
 
 /**
  * Confere que cada rota sensível do app montado aplica o seu limite, e que
@@ -26,7 +27,7 @@ describe('Rate limits on the routes', () => {
     jest.spyOn(Logger.prototype, 'warn').mockResolvedValue();
     jest.spyOn(Logger.prototype, 'error').mockResolvedValue();
     const container = new Container(new FakeRepositories(), new TestServices());
-    server = await new HttpServer(container.http).build();
+    server = await new HttpServer(container.http, env).build();
     await server.ready();
   });
 

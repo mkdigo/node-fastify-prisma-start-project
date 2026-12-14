@@ -16,7 +16,7 @@ describe('UserRefreshTokenUseCase.spec', () => {
   const userRepository = new UserRepositoryFake();
   const tokenRepository = new TokenRepositoryFake();
   const passwordHasher = new BcryptHasher();
-  const tokenManager = new JWTTokenManager();
+  const tokenManager = new JWTTokenManager(env);
   const sessionTokenIssuer = new SessionTokenIssuer(
     tokenManager,
     tokenRepository,

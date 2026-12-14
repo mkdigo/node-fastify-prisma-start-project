@@ -3,6 +3,7 @@ import { jest } from '@jest/globals';
 import { Email } from '#shared/domain/value-objects/Email.js';
 import { IMail, TMailSend } from '#shared/application/ports/IMail.js';
 import { VerificationCodeMail } from './VerificationCodeMail.js';
+import { env } from '#shared/infra/config/env.js';
 
 const silentLogger = { error: async () => {} };
 
@@ -63,7 +64,7 @@ describe('VerificationCodeMail', () => {
     process.env.MAIL_INTEGRATION_TEST === 'true' ? it : it.skip;
 
   itSendsRealMail('should be able to send email verification code', async () => {
-    await new VerificationCodeMail(new Nodemailer()).send({
+    await new VerificationCodeMail(new Nodemailer(env)).send({
       email: new Email('user@mail.com'),
       code: 'ABC123',
       subject: 'Verifique seu e-mail',

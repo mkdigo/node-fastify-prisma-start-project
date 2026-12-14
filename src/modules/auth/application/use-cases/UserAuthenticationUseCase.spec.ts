@@ -8,12 +8,13 @@ import { UserAuthenticationUseCase } from './UserAuthenticationUseCase.js';
 import { AuthenticationError } from '#shared/domain/errors/AppError.js';
 import { TokenRepositoryFake } from '#tests/fakes/TokenRepositoryFake.js';
 import { SessionTokenIssuer } from '#modules/auth/application/services/SessionTokenIssuer.js';
+import { env } from '#shared/infra/config/env.js';
 
 describe('UserAuthenticationUseCase', () => {
   const userRepository = new UserRepositoryFake();
   const tokenRepository = new TokenRepositoryFake();
   const passwordHasher = new BcryptHasher();
-  const tokenManager = new JWTTokenManager();
+  const tokenManager = new JWTTokenManager(env);
   const userAuthenticationUseCase = new UserAuthenticationUseCase(
     new UsersApi(new FakeRepositories({ user: userRepository }), new TestServices({ passwordHasher: passwordHasher })),
     new SessionTokenIssuer(tokenManager, tokenRepository),

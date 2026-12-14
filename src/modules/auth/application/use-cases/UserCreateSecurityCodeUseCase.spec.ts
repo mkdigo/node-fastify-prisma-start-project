@@ -7,9 +7,10 @@ import { Email } from '#shared/domain/value-objects/Email.js';
 import { UsersApi } from '#modules/users/index.js';
 import { FakeRepositories } from '#tests/fakes/FakeRepositories.js';
 import { TestServices } from '#tests/helpers/TestServices.js';
+import { env } from '#shared/infra/config/env.js';
 
 describe('UserCreateSecurityCodeUseCase', () => {
-  const codeHasher = new HmacCodeHasher();
+  const codeHasher = new HmacCodeHasher(env.APP_SECRET);
 
   const build = () => {
     const userRepository = new UserRepositoryFake();

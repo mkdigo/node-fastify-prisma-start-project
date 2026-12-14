@@ -10,15 +10,16 @@ import { UsersApi } from '#modules/users/index.js';
 import { FakeRepositories } from '#tests/fakes/FakeRepositories.js';
 import { TestServices } from '#tests/helpers/TestServices.js';
 import { TestApis } from '#tests/helpers/TestApis.js';
+import { env } from '#shared/infra/config/env.js';
 
 describe('UserEmailVerifyUseCase', () => {
-  const codeHasher = new HmacCodeHasher();
+  const codeHasher = new HmacCodeHasher(env.APP_SECRET);
 
   it('should be able to verify a email', async () => {
     const userRepository = new UserRepositoryFake();
     const codeRepository = new SecurityCodeRepositoryFake();
     const tokenRepository = new TokenRepositoryFake();
-    const tokenManager = new JWTTokenManager();
+    const tokenManager = new JWTTokenManager(env);
     const randomCode = new RandomCode();
     const user = await userRepository.findByUsername('user');
     if (!user) {
@@ -61,7 +62,7 @@ describe('UserEmailVerifyUseCase', () => {
     const userRepository = new UserRepositoryFake();
     const codeRepository = new SecurityCodeRepositoryFake();
     const tokenRepository = new TokenRepositoryFake();
-    const tokenManager = new JWTTokenManager();
+    const tokenManager = new JWTTokenManager(env);
     const user = await userRepository.findByUsername('user');
     await codeRepository.create({
       code: codeHasher.hash('ABCDEF'),

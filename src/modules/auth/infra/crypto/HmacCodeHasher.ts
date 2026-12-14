@@ -1,5 +1,4 @@
 import { createHmac } from 'crypto';
-import { env } from '#shared/infra/config/env.js';
 import { ICodeHasher } from '#modules/auth/application/ports/ICodeHasher.js';
 
 /**
@@ -8,7 +7,7 @@ import { ICodeHasher } from '#modules/auth/application/ports/ICodeHasher.js';
  * de um dump do banco. Com HMAC, também é preciso o segredo.
  */
 export class HmacCodeHasher implements ICodeHasher {
-  constructor(private readonly secret: string = env.APP_SECRET) {}
+  constructor(private readonly secret: string) {}
 
   public hash(code: string): string {
     return createHmac('sha256', this.secret)

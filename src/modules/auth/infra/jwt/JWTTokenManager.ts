@@ -8,26 +8,33 @@ import {
   TTokenCreateOptions,
   TTokenCreateOutput,
 } from '#modules/auth/application/ports/ITokenManager.js';
-import { env } from '#shared/infra/config/env.js';
+import type { TEnvValidatorOutput } from '#shared/infra/config/IEnvFileValidator.js';
 import { AuthenticationError } from '#shared/domain/errors/AppError.js';
+
+type TJwtConfig = Pick<
+  TEnvValidatorOutput,
+  'JWT_SECRET' | 'JWT_ISSUER' | 'JWT_AUDIENCE' | 'JWT_EXPIRES_IN'
+>;
 
 export class JWTTokenManager implements ITokenManager {
   private readonly algorithm: Algorithm = 'HS256';
   private readonly issuer: string;
   private readonly audience: string;
-  private secret: Secret;
+  private readonly secret: Secret;
+  private readonly defaultExpiresIn: TJwtConfig['JWT_EXPIRES_IN'];
 
-  constructor() {
-    this.secret = env.JWT_SECRET;
-    this.issuer = env.JWT_ISSUER;
-    this.audience = env.JWT_AUDIENCE;
+  constructor(config: TJwtConfig) {
+    this.secret = config.JWT_SECRET;
+    this.issuer = config.JWT_ISSUER;
+    this.audience = config.JWT_AUDIENCE;
+    this.defaultExpiresIn = config.JWT_EXPIRES_IN;
   }
   public create(
     payload: TPayload,
     options?: TTokenCreateOptions,
   ): TTokenCreateOutput {
     const id = randomUUID();
-    const expiresIn = options?.expiresIn || env.JWT_EXPIRES_IN;
+    const expiresIn = options?.expiresIn || this.defaultExpiresIn;
     const content = jwt.sign({ ...payload, id }, this.secret, {
       algorithm: this.algorithm,
       issuer: this.issuer,

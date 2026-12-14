@@ -298,10 +298,13 @@ Atenção: mover arquivos muda os imports em massa. Os itens de movimentação (
 
 ## Fase 5: aplicação e infraestrutura
 
-- [ ] **5.1. `env` global importado dentro da infra** (antes 2.3; `JWTTokenManager`, `Nodemailer`, `HmacCodeHasher`, `Prisma`, `HttpServer`)
+- [x] **5.1. `env` global importado dentro da infra** (antes 2.3; `JWTTokenManager`, `Nodemailer`, `HmacCodeHasher`, `Prisma`, `HttpServer`)
   As classes leem `env` direto; o `HttpServer.spec.ts` precisa **alterar** o `env` global para testar. O `env.ts` também repete cada variável à mão.
   - Correção: cada classe recebe sua configuração no construtor (ex.: `new JWTTokenManager({ secret, issuer, audience, expiresIn })`), montada no composition root. O `env.ts` passa a validar `process.env` direto, e o resultado é congelado (`Object.freeze`).
   - Segurança: a validação do `.env` continua bloqueando a subida (invariante 10). Segredos não podem ganhar valor padrão.
+  - Feito: `JWTTokenManager`, `HmacCodeHasher`, `Nodemailer`, `Prisma.createClient` e `HttpServer` recebem a configuração no construtor (um `Pick` do tipo do `.env`); o `Services` e o `main.ts` montam com o `env`. O `env.ts` passa o `process.env` direto ao validador e congela o resultado. As conversões que ele fazia (porta padrão 3000, `LOGGER`/`MAIL_TLS` só com 'true', `JWT_EXPIRES_IN` padrão 1h) foram para o schema, com um teste para cada caso, conferidos contra o código antigo. Nenhum segredo ganhou valor padrão. O `HttpServer.spec.ts` passa a configuração em vez de alterar o `env` global.
+  - Regra nova no teste de arquitetura: só o composition root e os scripts importam o `env`.
+  - Verificação: com `APP_SECRET` curto e `JWT_SECRET` vazio, `node dist/main.js` sai com código 1 e lista os dois campos; com o `.env` válido, o servidor sobe e responde.
 - [ ] **5.2. Fluxo nos controllers** (antes 2.5; `UserController.create`, `emailVerifySendCode`, `AuthController.createPasswordResetCode`, `me`, `logout`, `logoutAllDevices`)
   Os controllers orquestram "criar usuário + gerar código + enviar e-mail" e chamam repositórios direto (`me`, `logout`). O controller deveria só traduzir HTTP ↔ caso de uso (SRP).
   - Correção:

@@ -29,7 +29,7 @@ describe('Nodemailer', () => {
   });
 
   it('should propagate the SMTP error', async () => {
-    const mail = new Nodemailer();
+    const mail = new Nodemailer(env);
     const error = new Error('SMTP unavailable');
     (mail as any).transporter = {
       sendMail: async () => {
@@ -43,7 +43,7 @@ describe('Nodemailer', () => {
   });
 
   it('should send from MAIL_FROM with APP_NAME as the sender name', async () => {
-    const mail = new Nodemailer();
+    const mail = new Nodemailer(env);
     const sent: any[] = [];
     (mail as any).transporter = {
       sendMail: async (options: any) => {
@@ -61,7 +61,7 @@ describe('Nodemailer', () => {
     process.env.MAIL_INTEGRATION_TEST === 'true' ? it : it.skip;
 
   itSendsRealMail('should be able to send an email', async () => {
-    const mail = new Nodemailer();
+    const mail = new Nodemailer(env);
     await mail.send({
       to: [new Email('user1@mail.com'), new Email('user2@mail.com')],
       subject: 'Testing',

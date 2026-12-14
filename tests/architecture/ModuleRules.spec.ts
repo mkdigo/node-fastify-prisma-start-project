@@ -28,6 +28,21 @@ describe('Module rules', () => {
     expect(violations).toEqual([]);
   });
 
+  it('should only let the composition root and the scripts read env', () => {
+    const envFile = path.join('src', 'shared', 'infra', 'config', 'env.ts');
+    const allowed = [
+      path.join('src', 'main.ts'),
+      path.join('src', 'main') + path.sep,
+      path.join('src', 'scripts') + path.sep,
+    ];
+    const violations = imports
+      .filter(({ target }) => target === envFile)
+      .filter(({ file }) => !allowed.some((prefix) => file.startsWith(prefix)))
+      .map(({ file, specifier }) => `${file} -> ${specifier}`);
+
+    expect(violations).toEqual([]);
+  });
+
   it('should see imports between modules', () => {
     const crossing = imports.filter(({ file, target }) => {
       const from = SourceImports.moduleOf(file);

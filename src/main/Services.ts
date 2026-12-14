@@ -8,6 +8,7 @@ import { HmacCodeHasher } from '#modules/auth/infra/crypto/HmacCodeHasher.js';
 import { RandomCode } from '#modules/auth/infra/crypto/RandomCode.js';
 import { Nodemailer } from '#shared/infra/mail/Nodemailer.js';
 import { JWTTokenManager } from '#modules/auth/infra/jwt/JWTTokenManager.js';
+import type { TEnvValidatorOutput } from '#shared/infra/config/IEnvFileValidator.js';
 
 export interface IServices {
   readonly passwordHasher: IPasswordHasher;
@@ -18,9 +19,17 @@ export interface IServices {
 }
 
 export class Services implements IServices {
-  readonly passwordHasher: IPasswordHasher = new BcryptHasher();
-  readonly codeHasher: ICodeHasher = new HmacCodeHasher();
-  readonly randomCode: IRandomCode = new RandomCode();
-  readonly tokenManager: ITokenManager = new JWTTokenManager();
-  readonly mail: IMail = new Nodemailer();
+  readonly passwordHasher: IPasswordHasher;
+  readonly codeHasher: ICodeHasher;
+  readonly randomCode: IRandomCode;
+  readonly tokenManager: ITokenManager;
+  readonly mail: IMail;
+
+  constructor(config: TEnvValidatorOutput) {
+    this.passwordHasher = new BcryptHasher();
+    this.codeHasher = new HmacCodeHasher(config.APP_SECRET);
+    this.randomCode = new RandomCode();
+    this.tokenManager = new JWTTokenManager(config);
+    this.mail = new Nodemailer(config);
+  }
 }

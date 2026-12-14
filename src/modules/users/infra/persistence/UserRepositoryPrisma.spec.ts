@@ -7,6 +7,7 @@ import { Zipcode } from '#modules/users/domain/value-objects/Zipcode.js';
 import { ConflictError } from '#shared/domain/errors/AppError.js';
 import { Prisma } from '#shared/infra/database/Prisma.js';
 import { UserRepositoryPrisma } from './UserRepositoryPrisma.js';
+import { env } from '#shared/infra/config/env.js';
 
 // Formato do erro do Prisma 7 com o adapter pg (conferido no Postgres).
 const uniqueViolation = (index: string) =>
@@ -31,7 +32,7 @@ const uniqueViolation = (index: string) =>
   );
 
 describe('UserRepositoryPrisma', () => {
-  const prisma = Prisma.createClient();
+  const prisma = Prisma.createClient(env.DATABASE_URL);
   const repository = new UserRepositoryPrisma(prisma);
   const input = {
     name: 'User Test',

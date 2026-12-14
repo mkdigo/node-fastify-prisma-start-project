@@ -9,7 +9,7 @@ import { TRequest } from '#shared/infra/http/HttpServer.js';
 
 describe('AuthMiddleware', () => {
   const tokenRepository = new TokenRepositoryFake();
-  const tokenManager = new JWTTokenManager();
+  const tokenManager = new JWTTokenManager(env);
   const sessionTokenIssuer = new SessionTokenIssuer(
     tokenManager,
     tokenRepository,
