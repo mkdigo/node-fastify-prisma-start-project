@@ -1,5 +1,5 @@
-import { ForbiddenError } from '#domain/errors/AppError.js';
-import { TRequest } from '../HttpServer.js';
+import { ForbiddenError } from '#shared/domain/errors/AppError.js';
+import { TRequest } from '#shared/infra/http/HttpServer.js';
 
 export class UserPolicy {
   public static create(request: TRequest): boolean {

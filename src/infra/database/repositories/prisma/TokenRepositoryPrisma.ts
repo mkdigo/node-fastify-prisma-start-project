@@ -3,7 +3,7 @@ import {
   ITokenRepository,
   TTokenCreateInput,
 } from '#/domain/repositories/ITokenRepository.js';
-import { PrismaClient } from '#infra/database/prisma/generated/client.js';
+import { PrismaClient } from '#shared/infra/database/prisma/generated/client.js';
 
 export class TokenRepositoryPrisma implements ITokenRepository {
   constructor(private readonly prisma: PrismaClient) {}

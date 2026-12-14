@@ -7,9 +7,9 @@ import {
   NotFoundError,
   TooManyRequestsError,
   ValidationError,
-} from '#domain/errors/AppError.js';
-import { Logger } from '#/Logger.js';
-import { TReply, TRequest } from '../HttpServer.js';
+} from '#shared/domain/errors/AppError.js';
+import { Logger } from '#shared/infra/logging/Logger.js';
+import { TReply, TRequest } from '#shared/infra/http/HttpServer.js';
 
 type TErrorLogger = Pick<Logger, 'error' | 'warn'>;
 

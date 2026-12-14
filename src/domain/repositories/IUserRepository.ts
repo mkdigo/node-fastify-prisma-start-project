@@ -1,6 +1,6 @@
 import { User } from '#domain/entities/User.js';
 import { Cellphone } from '#domain/value-objects/Cellphone.js';
-import { Email } from '#domain/value-objects/Email.js';
+import { Email } from '#shared/domain/value-objects/Email.js';
 import { Zipcode } from '#domain/value-objects/Zipcode.js';
 
 export type TUserCreateInput = {

@@ -1,4 +1,4 @@
-import { ValidationError } from '#domain/errors/AppError.js';
+import { ValidationError } from '#shared/domain/errors/AppError.js';
 import * as z from 'zod';
 
 export class Validator {

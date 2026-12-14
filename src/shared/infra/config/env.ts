@@ -1,5 +1,5 @@
 import { StringValue } from 'ms';
-import { EnvFileValidator } from './infra/http/validators/zod/EnvFileValidator.js';
+import { EnvFileValidator } from './EnvFileValidator.js';
 
 const NODE_ENV = process.env.NODE_ENV;
 const APP_NAME = process.env.APP_NAME;

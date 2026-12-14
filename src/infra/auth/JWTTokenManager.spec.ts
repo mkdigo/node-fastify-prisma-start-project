@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import jwt from 'jsonwebtoken';
-import { env } from '#/env.js';
+import { env } from '#shared/infra/config/env.js';
 import { JWTTokenManager } from './JWTTokenManager.js';
 import { TPayload } from '#domain/auth/ITokenManager.js';
 

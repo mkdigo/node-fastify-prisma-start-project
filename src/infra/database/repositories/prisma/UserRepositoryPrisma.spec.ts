@@ -1,11 +1,11 @@
 import { jest } from '@jest/globals';
-import { Prisma as PrismaClientNamespace } from '#infra/database/prisma/generated/client.js';
+import { Prisma as PrismaClientNamespace } from '#shared/infra/database/prisma/generated/client.js';
 import { User } from '#domain/entities/User.js';
-import { Email } from '#domain/value-objects/Email.js';
+import { Email } from '#shared/domain/value-objects/Email.js';
 import { Cellphone } from '#domain/value-objects/Cellphone.js';
 import { Zipcode } from '#domain/value-objects/Zipcode.js';
-import { ConflictError } from '#domain/errors/AppError.js';
-import { Prisma } from './Prisma.js';
+import { ConflictError } from '#shared/domain/errors/AppError.js';
+import { Prisma } from '#shared/infra/database/Prisma.js';
 import { UserRepositoryPrisma } from './UserRepositoryPrisma.js';
 
 // Formato do erro do Prisma 7 com o adapter pg (conferido no Postgres).

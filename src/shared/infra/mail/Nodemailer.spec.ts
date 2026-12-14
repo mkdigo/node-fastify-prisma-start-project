@@ -1,6 +1,6 @@
-import { env } from '#/env.js';
+import { env } from '#shared/infra/config/env.js';
 import { Nodemailer } from './Nodemailer.js';
-import { Email } from '#/domain/value-objects/Email.js';
+import { Email } from '#shared/domain/value-objects/Email.js';
 
 describe('Nodemailer', () => {
   const config = {

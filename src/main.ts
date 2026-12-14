@@ -1,5 +1,5 @@
-import { Prisma } from '#infra/database/repositories/prisma/Prisma.js';
-import { HttpServer } from '#infra/http/HttpServer.js';
+import { Prisma } from '#shared/infra/database/Prisma.js';
+import { HttpServer } from '#shared/infra/http/HttpServer.js';
 import { Container } from './main/Container.js';
 import { PrismaRepositories } from './main/Repositories.js';
 import { Services } from './main/Services.js';

@@ -1,5 +1,5 @@
 import Fastify from 'fastify';
-import { AppError, NotFoundError } from '#domain/errors/AppError.js';
+import { AppError, NotFoundError } from '#shared/domain/errors/AppError.js';
 
 // Fora da lista do HttpErrorHandler: têm que virar 500.
 class UnmappedError extends AppError {}

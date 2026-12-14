@@ -2,9 +2,9 @@ import { StringValue } from 'ms';
 import {
   IEnvFileValidator,
   TEnvValidatorOutput,
-} from '#domain/validator/IEnvFileValidator.js';
+} from '#shared/infra/config/IEnvFileValidator.js';
 import { Validator } from './Validator.js';
-import { DatabaseUrl } from '#infra/database/DatabaseUrl.js';
+import { DatabaseUrl } from '#shared/infra/config/DatabaseUrl.js';
 
 export class EnvFileValidator extends Validator implements IEnvFileValidator {
   public execute(input: any): TEnvValidatorOutput {

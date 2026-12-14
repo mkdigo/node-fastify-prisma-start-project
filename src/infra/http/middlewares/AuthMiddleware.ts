@@ -1,7 +1,7 @@
 import { ITokenManager, TDecoded, TTokenType } from '#domain/auth/ITokenManager.js';
 import { ITokenRepository } from '#domain/repositories/ITokenRepository.js';
-import { TRequest } from '../HttpServer.js';
-import { AuthenticationError } from '#domain/errors/AppError.js';
+import { TRequest } from '#shared/infra/http/HttpServer.js';
+import { AuthenticationError } from '#shared/domain/errors/AppError.js';
 
 export class AuthMiddleware {
   constructor(

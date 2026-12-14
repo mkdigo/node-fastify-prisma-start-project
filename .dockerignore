@@ -2,7 +2,7 @@ node_modules
 npm-debug.log
 dist
 coverage
-src/infra/database/prisma/generated
+src/shared/infra/database/prisma/generated
 .git
 .env
 .env.*

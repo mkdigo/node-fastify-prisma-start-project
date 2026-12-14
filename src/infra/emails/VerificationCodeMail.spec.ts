@@ -1,7 +1,7 @@
-import { Nodemailer } from '#infra/services/Nodemailer.js';
+import { Nodemailer } from '#shared/infra/mail/Nodemailer.js';
 import { jest } from '@jest/globals';
-import { Email } from '#domain/value-objects/Email.js';
-import { IMail, TMailSend } from '#domain/services/IMail.js';
+import { Email } from '#shared/domain/value-objects/Email.js';
+import { IMail, TMailSend } from '#shared/application/ports/IMail.js';
 import { VerificationCodeMail } from './VerificationCodeMail.js';
 
 const silentLogger = { error: async () => {} };

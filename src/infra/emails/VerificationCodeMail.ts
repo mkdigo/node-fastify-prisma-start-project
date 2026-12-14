@@ -1,9 +1,9 @@
 import { resolve, dirname } from 'node:path';
 import { readFileSync } from 'fs';
-import { Email } from '#domain/value-objects/Email.js';
+import { Email } from '#shared/domain/value-objects/Email.js';
 import { fileURLToPath } from 'node:url';
-import { Logger } from '#/Logger.js';
-import { IMail } from '#domain/services/IMail.js';
+import { Logger } from '#shared/infra/logging/Logger.js';
+import { IMail } from '#shared/application/ports/IMail.js';
 
 type TSendInput = {
   email: Email;

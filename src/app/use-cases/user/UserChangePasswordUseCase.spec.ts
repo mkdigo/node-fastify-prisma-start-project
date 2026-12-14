@@ -1,4 +1,4 @@
-import { ValidationError } from '#domain/errors/AppError.js';
+import { ValidationError } from '#shared/domain/errors/AppError.js';
 import { Password } from '#domain/value-objects/Password.js';
 import { TokenRepositoryFake } from '#tests/fakes/TokenRepositoryFake.js';
 import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';

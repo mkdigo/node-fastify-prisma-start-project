@@ -1,5 +1,5 @@
 import { ZodTypeProvider } from 'fastify-type-provider-zod';
-import { TServer } from '../HttpServer.js';
+import { TServer } from '#shared/infra/http/HttpServer.js';
 
 import { PublicRoutes } from './PublicRoutes.js';
 import { PrivateRoutes } from './PrivateRoutes.js';

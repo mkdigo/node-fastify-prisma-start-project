@@ -1,5 +1,5 @@
 import { ZodTypeProvider } from 'fastify-type-provider-zod';
-import { TServer } from '../HttpServer.js';
+import { TServer } from '#shared/infra/http/HttpServer.js';
 
 import type { TRouterDeps } from './Router.js';
 

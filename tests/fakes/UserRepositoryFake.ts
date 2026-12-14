@@ -5,9 +5,9 @@ import {
   TUserUpdateInput,
 } from '#/domain/repositories/IUserRepository.js';
 import { Cellphone } from '#/domain/value-objects/Cellphone.js';
-import { Email } from '#/domain/value-objects/Email.js';
+import { Email } from '#shared/domain/value-objects/Email.js';
 import { Zipcode } from '#/domain/value-objects/Zipcode.js';
-import { NotFoundError } from '#domain/errors/AppError.js';
+import { NotFoundError } from '#shared/domain/errors/AppError.js';
 
 export class UserRepositoryFake implements IUserRepository {
   private users: User[] = [

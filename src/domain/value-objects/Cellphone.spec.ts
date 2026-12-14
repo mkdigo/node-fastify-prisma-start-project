@@ -1,4 +1,4 @@
-import { ValidationError } from '#domain/errors/AppError.js';
+import { ValidationError } from '#shared/domain/errors/AppError.js';
 import { Cellphone } from './Cellphone.js';
 
 describe('Cellphone Value Object', () => {

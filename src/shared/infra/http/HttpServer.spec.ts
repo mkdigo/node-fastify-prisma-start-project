@@ -1,4 +1,4 @@
-import { env } from '#/env.js';
+import { env } from '#shared/infra/config/env.js';
 import { Container } from '#/main/Container.js';
 import { FakeRepositories } from '#tests/fakes/FakeRepositories.js';
 import { TestServices } from '#tests/helpers/TestServices.js';

@@ -19,7 +19,8 @@
       "#/*": ["./src/*"],
       "#app/*": ["./src/app/*"],
       "#domain/*": ["./src/domain/*"],
-      "#infra/*": ["./src/infra/*"]
+      "#infra/*": ["./src/infra/*"],
+      "#shared/*": ["./src/shared/*"]
     }
   },
   "include": ["src/**/*"],

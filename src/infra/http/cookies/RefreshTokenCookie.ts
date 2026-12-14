@@ -1,4 +1,4 @@
-import { TReply, TRequest } from '../HttpServer.js';
+import { TReply, TRequest } from '#shared/infra/http/HttpServer.js';
 
 /**
  * Centraliza o nome, as opções e o acesso ao cookie do refresh token.

@@ -1,4 +1,4 @@
-import { ValidationError } from '#domain/errors/AppError.js';
+import { ValidationError } from '#shared/domain/errors/AppError.js';
 
 export class Cellphone {
   private regex = /^(\+55\s)?(\(\d{2}\)\s)(9\d{4}-\d{4})$/;

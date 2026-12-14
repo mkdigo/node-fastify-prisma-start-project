@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { IUserRepository } from '#domain/repositories/IUserRepository.js';
 import { IPasswordHasher } from '#domain/services/IPasswordHasher.js';
-import { AuthenticationError, EmailNotVerifiedError } from '#domain/errors/AppError.js';
+import { AuthenticationError, EmailNotVerifiedError } from '#shared/domain/errors/AppError.js';
 import { UserAuthenticationInputDTO } from '#app/dtos/user/UserAuthenticationInputDTO.js';
 import { UserAuthenticationOutputDTO } from '#app/dtos/user/UserAuthenticationOutputDTO.js';
 import { SessionTokenIssuer } from '#app/services/SessionTokenIssuer.js';

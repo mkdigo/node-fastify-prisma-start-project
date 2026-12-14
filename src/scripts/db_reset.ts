@@ -1,5 +1,5 @@
-import { env } from '#/env.js';
-import { Prisma } from '#infra/database/repositories/prisma/Prisma.js';
+import { env } from '#shared/infra/config/env.js';
+import { Prisma } from '#shared/infra/database/Prisma.js';
 
 async function dbReset() {
   if (env.NODE_ENV !== 'development')

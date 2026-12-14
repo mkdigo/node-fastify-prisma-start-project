@@ -22,8 +22,8 @@ RUN npm ci --omit=dev && npm cache clean --force
 
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/prisma.config.ts .
-COPY --from=builder /app/src/infra/database/prisma ./src/infra/database/prisma
-COPY --from=builder /app/src/infra/database/DatabaseUrl.ts ./src/infra/database/DatabaseUrl.ts
+COPY --from=builder /app/src/shared/infra/database/prisma ./src/shared/infra/database/prisma
+COPY --from=builder /app/src/shared/infra/config/DatabaseUrl.ts ./src/shared/infra/config/DatabaseUrl.ts
 
 # O Logger grava em /app/logs; o resto da aplicação fica somente leitura
 # para o usuário que roda o processo.

@@ -2,7 +2,7 @@ import { IServices } from '#/main/Services.js';
 import { IPasswordHasher } from '#domain/services/IPasswordHasher.js';
 import { ICodeHasher } from '#domain/services/ICodeHasher.js';
 import { IRandomCode } from '#domain/services/IRandomCode.js';
-import { IMail } from '#domain/services/IMail.js';
+import { IMail } from '#shared/application/ports/IMail.js';
 import { ITokenManager } from '#domain/auth/ITokenManager.js';
 import { BcryptHasher } from '#infra/services/BcryptHasher.js';
 import { HmacCodeHasher } from '#infra/services/HmacCodeHasher.js';

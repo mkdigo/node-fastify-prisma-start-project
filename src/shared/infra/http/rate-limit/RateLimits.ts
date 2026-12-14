@@ -1,7 +1,7 @@
 import { FastifyRequest, preHandlerHookHandler } from 'fastify';
 import { CreateRateLimitOptions } from '@fastify/rate-limit';
-import { TServer } from '../HttpServer.js';
-import { TooManyRequestsError } from '#domain/errors/AppError.js';
+import { TServer } from '#shared/infra/http/HttpServer.js';
+import { TooManyRequestsError } from '#shared/domain/errors/AppError.js';
 
 type TBody = { email?: unknown; username?: unknown } | undefined;
 type TLimiter = ReturnType<TServer['createRateLimit']>;

@@ -1,4 +1,4 @@
-import { IMail, TMailSend } from '#domain/services/IMail.js';
+import { IMail, TMailSend } from '#shared/application/ports/IMail.js';
 
 export class MailFake implements IMail {
   public sent: TMailSend[] = [];

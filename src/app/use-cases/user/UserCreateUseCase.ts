@@ -1,6 +1,6 @@
 import { User } from '#domain/entities/User.js';
 import { IUserRepository } from '#domain/repositories/IUserRepository.js';
-import { ConflictError } from '#domain/errors/AppError.js';
+import { ConflictError } from '#shared/domain/errors/AppError.js';
 import { IPasswordHasher } from '#domain/services/IPasswordHasher.js';
 import { UserCreateInputDTO } from '#app/dtos/user/UserCreateInputDTO.js';
 

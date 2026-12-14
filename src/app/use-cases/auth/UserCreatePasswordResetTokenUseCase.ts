@@ -4,7 +4,7 @@ import { ITokenManager } from '#domain/auth/ITokenManager.js';
 import { ICodeRepository } from '#domain/repositories/ICodeRepository.js';
 import { ITokenRepository } from '#domain/repositories/ITokenRepository.js';
 import { IUserRepository } from '#domain/repositories/IUserRepository.js';
-import { AuthenticationError } from '#domain/errors/AppError.js';
+import { AuthenticationError } from '#shared/domain/errors/AppError.js';
 import { Code } from '#domain/entities/Code.js';
 import { ICodeHasher } from '#domain/services/ICodeHasher.js';
 

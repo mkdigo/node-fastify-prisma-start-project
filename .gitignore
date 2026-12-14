@@ -2,6 +2,6 @@ dist
 node_modules
 .env
 .docker/db
-src/infra/database/prisma/generated
+src/shared/infra/database/prisma/generated
 *.production.*
 logs

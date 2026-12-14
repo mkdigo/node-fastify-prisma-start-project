@@ -1,5 +1,5 @@
-import { env } from '#/env.js';
-import { PrismaClient } from '#infra/database/prisma/generated/client.js';
+import { env } from '#shared/infra/config/env.js';
+import { PrismaClient } from '#shared/infra/database/prisma/generated/client.js';
 import { PrismaPg } from '@prisma/adapter-pg';
 
 export class Prisma {

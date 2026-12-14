@@ -3,7 +3,7 @@ import {
   ICodeRepository,
   TCreateInput,
 } from '#/domain/repositories/ICodeRepository.js';
-import { PrismaClient } from '#infra/database/prisma/generated/client.js';
+import { PrismaClient } from '#shared/infra/database/prisma/generated/client.js';
 
 export class CodeRepositoryPrisma implements ICodeRepository {
   constructor(private readonly prisma: PrismaClient) {}

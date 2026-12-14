@@ -1,4 +1,4 @@
-import { PrismaClient } from '#infra/database/prisma/generated/client.js';
+import { PrismaClient } from '#shared/infra/database/prisma/generated/client.js';
 import { IUserRepository } from '#domain/repositories/IUserRepository.js';
 import { ICodeRepository } from '#domain/repositories/ICodeRepository.js';
 import { ITokenRepository } from '#domain/repositories/ITokenRepository.js';

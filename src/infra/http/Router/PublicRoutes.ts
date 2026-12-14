@@ -1,11 +1,11 @@
 import { ZodTypeProvider } from 'fastify-type-provider-zod';
-import { TServer } from '../HttpServer.js';
+import { TServer } from '#shared/infra/http/HttpServer.js';
 
 import type { TRouterDeps } from './Router.js';
 
 import { UserSchemas } from '../schemas/zod/UserSchemas.js';
 import { AuthenticationSchemas } from '../schemas/zod/AuthenticationSchemas.js';
-import { RateLimits } from '../rate-limit/RateLimits.js';
+import { RateLimits } from '#shared/infra/http/rate-limit/RateLimits.js';
 
 export class PublicRoutes {
   constructor(

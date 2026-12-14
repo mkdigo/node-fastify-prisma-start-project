@@ -4,7 +4,7 @@ import { ICodeRepository } from '#domain/repositories/ICodeRepository.js';
 import { IUserRepository } from '#domain/repositories/IUserRepository.js';
 import { ICodeHasher } from '#domain/services/ICodeHasher.js';
 import { IRandomCode } from '#domain/services/IRandomCode.js';
-import { Email } from '#domain/value-objects/Email.js';
+import { Email } from '#shared/domain/value-objects/Email.js';
 
 type TOutput = {
   code: string;

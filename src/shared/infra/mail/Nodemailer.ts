@@ -1,8 +1,8 @@
-import { env } from '#/env.js';
-import { IMail, TMailSend } from '#domain/services/IMail.js';
+import { env } from '#shared/infra/config/env.js';
+import { IMail, TMailSend } from '#shared/application/ports/IMail.js';
 import { createTransport, Transporter } from 'nodemailer';
 import SMTPTransport from 'nodemailer/lib/smtp-transport/index.js';
-import { TEnvValidatorOutput } from '#domain/validator/IEnvFileValidator.js';
+import { TEnvValidatorOutput } from '#shared/infra/config/IEnvFileValidator.js';
 
 type TMailConfig = Pick<
   TEnvValidatorOutput,

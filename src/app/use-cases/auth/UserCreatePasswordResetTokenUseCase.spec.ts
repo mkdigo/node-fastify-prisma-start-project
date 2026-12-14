@@ -2,9 +2,9 @@ import { JWTTokenManager } from '#infra/auth/JWTTokenManager.js';
 import { HmacCodeHasher } from '#infra/services/HmacCodeHasher.js';
 import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
 import { CodeRepositoryFake } from '#tests/fakes/CodeRepositoryFake.js';
-import { Email } from '#domain/value-objects/Email.js';
+import { Email } from '#shared/domain/value-objects/Email.js';
 import { TokenRepositoryFake } from '#tests/fakes/TokenRepositoryFake.js';
-import { AuthenticationError } from '#domain/errors/AppError.js';
+import { AuthenticationError } from '#shared/domain/errors/AppError.js';
 import { UserCreatePasswordResetTokenUseCase } from './UserCreatePasswordResetTokenUseCase.js';
 
 describe('UserCreatePasswordResetTokenUseCase', () => {

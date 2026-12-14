@@ -1,10 +1,10 @@
-import { TReply, TRequest } from '../HttpServer.js';
+import { TReply, TRequest } from '#shared/infra/http/HttpServer.js';
 
 import { IUserRepository } from '#domain/repositories/IUserRepository.js';
 import { ITokenRepository } from '#domain/repositories/ITokenRepository.js';
-import { Email } from '#domain/value-objects/Email.js';
+import { Email } from '#shared/domain/value-objects/Email.js';
 import { Password } from '#domain/value-objects/Password.js';
-import { AuthenticationError, NotFoundError } from '#domain/errors/AppError.js';
+import { AuthenticationError, NotFoundError } from '#shared/domain/errors/AppError.js';
 
 import { UserAuthenticationUseCase } from '#app/use-cases/auth/UserAuthenticationUseCase.js';
 import { UserCreateSecurityCodeUseCase } from '#app/use-cases/auth/UserCreateSecurityCodeUseCase.js';

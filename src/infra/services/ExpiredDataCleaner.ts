@@ -1,4 +1,4 @@
-import { Logger } from '#/Logger.js';
+import { Logger } from '#shared/infra/logging/Logger.js';
 
 export type TCleanupTarget = {
   name: string;

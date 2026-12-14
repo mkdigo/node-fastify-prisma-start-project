@@ -15,9 +15,9 @@ import {
   validatorCompiler,
 } from 'fastify-type-provider-zod';
 
-import { Router, TRouterDeps } from './Router/Router.js';
-import { env } from '#/env.js';
-import { TooManyRequestsError } from '#domain/errors/AppError.js';
+import { Router, TRouterDeps } from '#infra/http/Router/Router.js';
+import { env } from '#shared/infra/config/env.js';
+import { TooManyRequestsError } from '#shared/domain/errors/AppError.js';
 import { HttpErrorHandler } from './errors/HttpErrorHandler.js';
 
 export type TServer = FastifyInstance;

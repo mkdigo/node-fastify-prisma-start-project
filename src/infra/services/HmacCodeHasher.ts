@@ -1,5 +1,5 @@
 import { createHmac } from 'crypto';
-import { env } from '#/env.js';
+import { env } from '#shared/infra/config/env.js';
 import { ICodeHasher } from '#domain/services/ICodeHasher.js';
 
 /**

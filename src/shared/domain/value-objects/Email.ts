@@ -1,4 +1,4 @@
-import { ValidationError } from '#domain/errors/AppError.js';
+import { ValidationError } from '#shared/domain/errors/AppError.js';
 
 export class Email {
   // Regex padrão RFC 5322 (simplificada para uso comum)

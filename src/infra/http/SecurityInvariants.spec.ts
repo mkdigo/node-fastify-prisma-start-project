@@ -1,12 +1,12 @@
 import { jest } from '@jest/globals';
-import { Logger } from '#/Logger.js';
+import { Logger } from '#shared/infra/logging/Logger.js';
 import { IRandomCode } from '#domain/services/IRandomCode.js';
 import { Container } from '#/main/Container.js';
 import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
 import { FakeRepositories } from '#tests/fakes/FakeRepositories.js';
 import { MailFake } from '#tests/fakes/MailFake.js';
 import { TestServices } from '#tests/helpers/TestServices.js';
-import { HttpServer, TServer } from './HttpServer.js';
+import { HttpServer, TServer } from '#shared/infra/http/HttpServer.js';
 
 // Testes de ponta a ponta dos invariantes de segurança (ver REFACTURE.md),
 // com o container da aplicação montado com os repositórios fake.

@@ -8,8 +8,8 @@ import {
   TTokenCreateOptions,
   TTokenCreateOutput,
 } from '#domain/auth/ITokenManager.js';
-import { env } from '#/env.js';
-import { AuthenticationError } from '#domain/errors/AppError.js';
+import { env } from '#shared/infra/config/env.js';
+import { AuthenticationError } from '#shared/domain/errors/AppError.js';
 
 export class JWTTokenManager implements ITokenManager {
   private readonly algorithm: Algorithm = 'HS256';

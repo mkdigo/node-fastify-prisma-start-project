@@ -1,5 +1,5 @@
 import { IPrimitiveValidator } from '#domain/validator/IPrimitiveValidator.js';
-import { Validator } from './Validator.js';
+import { Validator } from '#shared/infra/config/Validator.js';
 
 export class PrimitiveValidator
   extends Validator

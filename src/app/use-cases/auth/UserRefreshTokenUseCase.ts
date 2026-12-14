@@ -1,6 +1,6 @@
 import { ITokenManager } from '#domain/auth/ITokenManager.js';
 import { ITokenRepository } from '#domain/repositories/ITokenRepository.js';
-import { AuthenticationError } from '#domain/errors/AppError.js';
+import { AuthenticationError } from '#shared/domain/errors/AppError.js';
 import { UserAuthenticationOutputDTO } from '#app/dtos/user/UserAuthenticationOutputDTO.js';
 import { SessionTokenIssuer } from '#app/services/SessionTokenIssuer.js';
 

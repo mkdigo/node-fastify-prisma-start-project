@@ -6,10 +6,10 @@ import {
 import {
   PrismaClient,
   Prisma as PrismaClientNamespace,
-} from '#infra/database/prisma/generated/client.js';
-import { ConflictError } from '#domain/errors/AppError.js';
+} from '#shared/infra/database/prisma/generated/client.js';
+import { ConflictError } from '#shared/domain/errors/AppError.js';
 import { User } from '#/domain/entities/User.js';
-import { Email } from '#/domain/value-objects/Email.js';
+import { Email } from '#shared/domain/value-objects/Email.js';
 import { Cellphone } from '#/domain/value-objects/Cellphone.js';
 import { Zipcode } from '#/domain/value-objects/Zipcode.js';
 

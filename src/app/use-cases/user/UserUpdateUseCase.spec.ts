@@ -2,7 +2,7 @@ import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
 import { UserUpdateUseCase } from './UserUpdateUseCase.js';
 import { Zipcode } from '#domain/value-objects/Zipcode.js';
 import { Cellphone } from '#domain/value-objects/Cellphone.js';
-import { Email } from '#domain/value-objects/Email.js';
+import { Email } from '#shared/domain/value-objects/Email.js';
 
 describe('UserUpdateUseCase', () => {
   const userRepository = new UserRepositoryFake();

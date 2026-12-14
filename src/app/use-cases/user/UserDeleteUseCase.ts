@@ -1,5 +1,5 @@
 import { IUserRepository } from '#domain/repositories/IUserRepository.js';
-import { NotFoundError } from '#domain/errors/AppError.js';
+import { NotFoundError } from '#shared/domain/errors/AppError.js';
 
 export class UserDeleteUseCase {
   constructor(private userRepository: IUserRepository) {}

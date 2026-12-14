@@ -2,7 +2,7 @@ import { JWTTokenManager } from '#infra/auth/JWTTokenManager.js';
 import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
 import { BcryptHasher } from '#infra/services/BcryptHasher.js';
 import { UserAuthenticationUseCase } from './UserAuthenticationUseCase.js';
-import { AuthenticationError } from '#domain/errors/AppError.js';
+import { AuthenticationError } from '#shared/domain/errors/AppError.js';
 import { TokenRepositoryFake } from '#tests/fakes/TokenRepositoryFake.js';
 import { SessionTokenIssuer } from '#app/services/SessionTokenIssuer.js';
 

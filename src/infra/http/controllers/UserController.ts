@@ -1,6 +1,6 @@
-import { TReply, TRequest } from '../HttpServer.js';
+import { TReply, TRequest } from '#shared/infra/http/HttpServer.js';
 
-import { Email } from '#domain/value-objects/Email.js';
+import { Email } from '#shared/domain/value-objects/Email.js';
 import { Cellphone } from '#domain/value-objects/Cellphone.js';
 import { Zipcode } from '#domain/value-objects/Zipcode.js';
 import { Password } from '#domain/value-objects/Password.js';

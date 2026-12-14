@@ -1,7 +1,7 @@
 import Fastify from 'fastify';
 import fastifyRateLimit from '@fastify/rate-limit';
 import { RateLimits } from './RateLimits.js';
-import { HttpErrorHandler } from '../errors/HttpErrorHandler.js';
+import { HttpErrorHandler } from '#shared/infra/http/errors/HttpErrorHandler.js';
 
 describe('RateLimits', () => {
   // Mesmo cenário da aplicação: limite global ativo + limites por rota.
