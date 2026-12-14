@@ -4,6 +4,7 @@ import { ITokenManager } from '#modules/auth/application/ports/ITokenManager.js'
 import { ITokenRepository } from '#modules/auth/domain/repositories/ITokenRepository.js';
 import { SecurityCodeVerifier } from '#modules/auth/application/services/SecurityCodeVerifier.js';
 import type { IUsersApi } from '#modules/users/index.js';
+import { TokenPolicy } from '#modules/auth/domain/policies/TokenPolicy.js';
 import { AuthenticationError } from '#shared/domain/errors/AppError.js';
 
 export class UserCreatePasswordResetTokenUseCase {
@@ -38,7 +39,7 @@ export class UserCreatePasswordResetTokenUseCase {
         type: 'password-reset',
       },
       {
-        expiresIn: '10m',
+        expiresIn: `${TokenPolicy.PASSWORD_RESET_TOKEN_MINUTES}m` as const,
       },
     );
 

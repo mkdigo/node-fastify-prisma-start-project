@@ -1,3 +1,6 @@
+import jwt from 'jsonwebtoken';
+import { randomUUID } from 'crypto';
+import { env } from '#shared/infra/config/env.js';
 import { UsersApi } from '#modules/users/index.js';
 import { FakeRepositories } from '#tests/fakes/FakeRepositories.js';
 import { TestServices } from '#tests/helpers/TestServices.js';
@@ -112,5 +115,29 @@ describe('UserRefreshTokenUseCase.spec', () => {
     await expect(
       userRefreshTokenUseCase.execute(forged.content),
     ).rejects.toMatchObject({ name: 'AuthenticationError' });
+  });
+
+  // Só possível com o JWT_SECRET vazado: o id é de um refresh token real,
+  // mas o usuário do JWT é outro.
+  it('should not refresh a token signed for another user', async () => {
+    const { refreshToken } = await login();
+    const { id, sessionId } = tokenManager.verify(refreshToken.content);
+    const forged = jwt.sign(
+      { id, userId: randomUUID(), sessionId, type: 'refresh' },
+      env.JWT_SECRET,
+      {
+        algorithm: 'HS256',
+        issuer: env.JWT_ISSUER,
+        audience: env.JWT_AUDIENCE,
+        expiresIn: '1m',
+      },
+    );
+
+    await expect(
+      userRefreshTokenUseCase.execute(forged),
+    ).rejects.toMatchObject({ name: 'AuthenticationError' });
+    // O refresh token verdadeiro não foi consumido.
+    const stored = await tokenRepository.findById(id);
+    expect(stored?.isRevoked()).toBe(false);
   });
 });

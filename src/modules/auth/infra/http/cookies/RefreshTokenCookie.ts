@@ -1,4 +1,5 @@
 import { TReply, TRequest } from '#shared/infra/http/HttpServer.js';
+import { TokenPolicy } from '#modules/auth/domain/policies/TokenPolicy.js';
 
 /**
  * Centraliza o nome, as opções e o acesso ao cookie do refresh token.
@@ -8,7 +9,7 @@ import { TReply, TRequest } from '#shared/infra/http/HttpServer.js';
 export class RefreshTokenCookie {
   private readonly name = 'refreshToken';
   private readonly path = '/tokens/refresh';
-  private readonly maxAge = 60 * 60 * 24 * 7; // 7 dias
+  private readonly maxAge = TokenPolicy.REFRESH_TOKEN_SECONDS;
 
   public get(request: TRequest): string | undefined {
     return request.cookies?.refreshToken;

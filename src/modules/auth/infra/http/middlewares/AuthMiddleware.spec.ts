@@ -1,4 +1,6 @@
 import { randomUUID } from 'crypto';
+import jwt from 'jsonwebtoken';
+import { env } from '#shared/infra/config/env.js';
 import { JWTTokenManager } from '#modules/auth/infra/jwt/JWTTokenManager.js';
 import { TokenRepositoryFake } from '#tests/fakes/TokenRepositoryFake.js';
 import { SessionTokenIssuer } from '#modules/auth/application/services/SessionTokenIssuer.js';
@@ -28,6 +30,30 @@ describe('AuthMiddleware', () => {
     expect(request.auth?.sessionId).toBe(
       tokenManager.verify(token.content).sessionId,
     );
+  });
+
+  // Só possível com o JWT_SECRET vazado: o id é de um token real, mas o
+  // usuário ou a sessão do JWT não são os do registro.
+  it.each([
+    ['another user', { userId: randomUUID() }],
+    ['another session', { sessionId: randomUUID() }],
+  ])('should reject a token signed for %s', async (_, change) => {
+    const { token } = await sessionTokenIssuer.issue(randomUUID());
+    const { id, userId, sessionId } = tokenManager.verify(token.content);
+    const forged = jwt.sign(
+      { id, userId, sessionId, type: 'access', ...change },
+      env.JWT_SECRET,
+      {
+        algorithm: 'HS256',
+        issuer: env.JWT_ISSUER,
+        audience: env.JWT_AUDIENCE,
+        expiresIn: '1m',
+      },
+    );
+
+    await expect(
+      authMiddleware.defaultLogin(requestWith(forged)),
+    ).rejects.toMatchObject({ name: 'AuthenticationError' });
   });
 
   it.each([

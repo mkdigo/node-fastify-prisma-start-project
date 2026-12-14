@@ -29,6 +29,8 @@ describe('RefreshTokenCookie', () => {
     expect(header).toContain('HttpOnly');
     expect(header).toContain('Secure');
     expect(header).toContain('SameSite=Strict');
+    // A mesma validade do refresh token: 7 dias.
+    expect(header).toContain('Max-Age=604800');
     await server.close();
   });
 

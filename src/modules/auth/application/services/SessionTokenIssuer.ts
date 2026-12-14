@@ -1,6 +1,7 @@
 import { randomUUID } from 'crypto';
 import { ITokenManager } from '#modules/auth/application/ports/ITokenManager.js';
 import { ITokenRepository } from '#modules/auth/domain/repositories/ITokenRepository.js';
+import { TokenPolicy } from '#modules/auth/domain/policies/TokenPolicy.js';
 import { SessionTokensDTO } from '#modules/auth/application/dtos/SessionTokensDTO.js';
 
 /**
@@ -33,7 +34,7 @@ export class SessionTokenIssuer {
         type: 'refresh',
       },
       {
-        expiresIn: '7days',
+        expiresIn: `${TokenPolicy.REFRESH_TOKEN_DAYS}days` as const,
       },
     );
 

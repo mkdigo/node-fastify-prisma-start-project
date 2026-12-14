@@ -31,7 +31,11 @@ export class AuthMiddleware {
 
     if (decoded && decoded.type === type) {
       const token = await this.tokenRepository.findById(decoded.id);
-      if (token && !token.is_banned) {
+      const isValid =
+        token &&
+        !token.isRevoked() &&
+        token.belongsTo(decoded.userId, decoded.sessionId);
+      if (isValid) {
         this.setAuth(request, decoded);
         return;
       }

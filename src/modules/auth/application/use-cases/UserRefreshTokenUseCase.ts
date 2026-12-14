@@ -20,6 +20,11 @@ export class UserRefreshTokenUseCase {
     if (type !== 'refresh')
       throw new AuthenticationError('Invalid refresh token');
 
+    // Um registro de outro usuário ou sessão: só com um JWT forjado.
+    const stored = await this.tokenRepository.findById(id);
+    if (stored && !stored.belongsTo(userId, sessionId))
+      throw new AuthenticationError('Invalid refresh token');
+
     const consumed = await this.tokenRepository.consume(id);
 
     if (!consumed) {
