@@ -1,5 +1,4 @@
-import { ExpiredDataCleaner } from '#modules/auth/infra/jobs/ExpiredDataCleaner.js';
-import { TRouterDeps } from '#infra/http/Router/Router.js';
+import { IHttpRoutes } from '#shared/infra/http/IHttpRoutes.js';
 import { IRepositories } from './Repositories.js';
 import { IServices } from './Services.js';
 import { AuthModule } from '#modules/auth/index.js';
@@ -11,24 +10,17 @@ import { UsersApi, UsersModule } from '#modules/users/index.js';
  * Uma funcionalidade nova entra como um módulo em src/modules.
  */
 export class Container {
-  readonly http: TRouterDeps;
-  readonly dataCleaner: ExpiredDataCleaner;
+  readonly http: IHttpRoutes[];
+  readonly dataCleaner: AuthModule['dataCleaner'];
 
   constructor(repositories: IRepositories, services: IServices) {
     // Os módulos conversam só pelas APIs públicas. A do users não depende de
     // outro módulo, por isso vem primeiro; o auth a usa e expõe a sua.
     const usersApi = new UsersApi(repositories, services);
     const auth = new AuthModule(repositories, services, usersApi);
-    const users = new UsersModule(repositories, services, auth.api);
+    const users = new UsersModule(repositories, services, auth);
 
-    this.http = {
-      authController: auth.controller,
-      userController: users.controller,
-      authMiddleware: auth.middleware,
-    };
-    this.dataCleaner = new ExpiredDataCleaner([
-      { name: 'tokens', repository: repositories.token },
-      { name: 'codes', repository: repositories.code },
-    ]);
+    this.http = [auth.routes, users.routes];
+    this.dataCleaner = auth.dataCleaner;
   }
 }

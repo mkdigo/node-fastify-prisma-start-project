@@ -18,6 +18,16 @@ describe('Module rules', () => {
     expect(violations).toEqual([]);
   });
 
+  it('should not let shared import modules, the composition root or old folders', () => {
+    const shared = path.join('src', 'shared') + path.sep;
+    const violations = imports
+      .filter(({ file }) => file.startsWith(shared))
+      .filter(({ target }) => target !== null && !target.startsWith(shared))
+      .map(({ file, specifier }) => `${file} -> ${specifier}`);
+
+    expect(violations).toEqual([]);
+  });
+
   it('should see imports between modules', () => {
     const crossing = imports.filter(({ file, target }) => {
       const from = SourceImports.moduleOf(file);

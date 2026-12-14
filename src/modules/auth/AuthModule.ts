@@ -9,16 +9,20 @@ import { VerificationCodeMail } from '#modules/auth/infra/mail/VerificationCodeM
 import { RefreshTokenCookie } from '#modules/auth/infra/http/cookies/RefreshTokenCookie.js';
 import { AuthMiddleware } from '#modules/auth/infra/http/middlewares/AuthMiddleware.js';
 import { AuthController } from '#modules/auth/infra/http/controllers/AuthController.js';
+import { AuthRoutes } from '#modules/auth/infra/http/routes/AuthRoutes.js';
+import { ExpiredDataCleaner } from '#modules/auth/infra/jobs/ExpiredDataCleaner.js';
+import { IHttpRoutes } from '#shared/infra/http/IHttpRoutes.js';
 import { AuthApi, IAuthApi } from '#modules/auth/AuthApi.js';
 import type { IUsersApi } from '#modules/users/index.js';
 import { IRepositories } from '#/main/Repositories.js';
 import { IServices } from '#/main/Services.js';
 
 export class AuthModule {
-  readonly controller: AuthController;
-  readonly middleware: AuthMiddleware;
-  /** Usada pelos outros módulos. */
+  readonly routes: IHttpRoutes;
+  readonly dataCleaner: ExpiredDataCleaner;
+  // Usados pelos outros módulos.
   readonly api: IAuthApi;
+  readonly middleware: AuthMiddleware;
 
   constructor(
     repositories: IRepositories,
@@ -42,7 +46,7 @@ export class AuthModule {
       securityCodeVerifier,
     });
 
-    this.controller = new AuthController({
+    const controller = new AuthController({
       tokenRepository: token,
       refreshTokenCookie: new RefreshTokenCookie(),
       securityCodeSender,
@@ -66,5 +70,11 @@ export class AuthModule {
     // O mesmo repositório de tokens dos casos de uso: uma sessão revogada
     // é recusada nas rotas.
     this.middleware = new AuthMiddleware(token, tokenManager);
+    this.routes = new AuthRoutes(controller, this.middleware);
+
+    this.dataCleaner = new ExpiredDataCleaner([
+      { name: 'tokens', repository: token },
+      { name: 'codes', repository: code },
+    ]);
   }
 }

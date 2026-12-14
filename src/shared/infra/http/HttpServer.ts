@@ -15,10 +15,11 @@ import {
   validatorCompiler,
 } from 'fastify-type-provider-zod';
 
-import { Router, TRouterDeps } from '#infra/http/Router/Router.js';
 import { env } from '#shared/infra/config/env.js';
 import { TooManyRequestsError } from '#shared/domain/errors/AppError.js';
 import { HttpErrorHandler } from './errors/HttpErrorHandler.js';
+import { IHttpRoutes } from './IHttpRoutes.js';
+import { RateLimits } from './rate-limit/RateLimits.js';
 
 export type TServer = FastifyInstance;
 
@@ -61,7 +62,7 @@ export type TDone = HookHandlerDoneFunction;
 export class HttpServer {
   readonly server: TServer;
 
-  constructor(private readonly routes: TRouterDeps) {
+  constructor(private readonly modules: IHttpRoutes[]) {
     this.server = Fastify({
       logger: env.LOGGER,
       trustProxy: env.APP_TRUST_PROXY,
@@ -75,11 +76,21 @@ export class HttpServer {
     // Antes das rotas: os contextos delas herdam o handler no registro.
     this.server.setErrorHandler(new HttpErrorHandler().handle);
 
-    const router = new Router(this.routes);
-    await this.server.register(router.routes);
+    await this.server.register(this.routes);
 
     return this.server;
   }
+
+  private routes = (server: TServer) => {
+    // Um só RateLimits para todos os módulos: rotas que usam o mesmo limite
+    // compartilham o contador, mesmo em módulos diferentes.
+    const rateLimits = new RateLimits(server);
+    for (const module of this.modules) {
+      server.register((moduleServer: TServer) =>
+        module.register(moduleServer, rateLimits),
+      );
+    }
+  };
 
   public async run(): Promise<void> {
     this.closeOnSignals();

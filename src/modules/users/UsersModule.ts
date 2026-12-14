@@ -5,18 +5,24 @@ import { UserFindByIdUseCase } from '#modules/users/application/use-cases/UserFi
 import { UserEmailVerifyUseCase } from '#modules/users/application/use-cases/UserEmailVerifyUseCase.js';
 import { UserChangePasswordUseCase } from '#modules/users/application/use-cases/UserChangePasswordUseCase.js';
 import { UserController } from '#modules/users/infra/http/controllers/UserController.js';
-import { IAuthApi, RefreshTokenCookie } from '#modules/auth/index.js';
+import { UserRoutes } from '#modules/users/infra/http/routes/UserRoutes.js';
+import { AuthModule, RefreshTokenCookie } from '#modules/auth/index.js';
+import { IHttpRoutes } from '#shared/infra/http/IHttpRoutes.js';
 import { IRepositories } from '#/main/Repositories.js';
 import { IServices } from '#/main/Services.js';
 
 export class UsersModule {
-  readonly controller: UserController;
+  readonly routes: IHttpRoutes;
 
-  constructor(repositories: IRepositories, services: IServices, auth: IAuthApi) {
+  constructor(
+    repositories: IRepositories,
+    services: IServices,
+    { api: auth, middleware }: Pick<AuthModule, 'api' | 'middleware'>,
+  ) {
     const { user } = repositories;
     const { passwordHasher } = services;
 
-    this.controller = new UserController({
+    const controller = new UserController({
       auth,
       refreshTokenCookie: new RefreshTokenCookie(),
       userCreate: new UserCreateUseCase(user, passwordHasher),
@@ -30,5 +36,6 @@ export class UsersModule {
         passwordHasher,
       ),
     });
+    this.routes = new UserRoutes(controller, middleware);
   }
 }
