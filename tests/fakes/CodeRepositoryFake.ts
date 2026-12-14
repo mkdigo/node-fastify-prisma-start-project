@@ -1,8 +1,8 @@
-import { Code } from '#/domain/entities/Code.js';
+import { Code } from '#modules/auth/domain/entities/Code.js';
 import {
   ICodeRepository,
   TCreateInput,
-} from '#/domain/repositories/ICodeRepository.js';
+} from '#modules/auth/domain/repositories/ICodeRepository.js';
 
 export class CodeRepositoryFake implements ICodeRepository {
   private codes: Code[] = [];

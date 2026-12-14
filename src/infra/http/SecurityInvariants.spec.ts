@@ -1,6 +1,6 @@
 import { jest } from '@jest/globals';
 import { Logger } from '#shared/infra/logging/Logger.js';
-import { IRandomCode } from '#domain/services/IRandomCode.js';
+import { IRandomCode } from '#modules/auth/application/ports/IRandomCode.js';
 import { Container } from '#/main/Container.js';
 import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
 import { FakeRepositories } from '#tests/fakes/FakeRepositories.js';

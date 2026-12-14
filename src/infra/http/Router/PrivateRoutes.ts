@@ -3,7 +3,7 @@ import { TServer } from '#shared/infra/http/HttpServer.js';
 
 import type { TRouterDeps } from './Router.js';
 
-import { AuthenticationSchemas } from '../schemas/zod/AuthenticationSchemas.js';
+import { AuthenticationSchemas } from '#modules/auth/infra/http/schemas/AuthenticationSchemas.js';
 import { UserSchemas } from '#modules/users/infra/http/schemas/UserSchemas.js';
 
 export class PrivateRoutes {

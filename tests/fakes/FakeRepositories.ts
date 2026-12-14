@@ -1,7 +1,7 @@
 import { IRepositories } from '#/main/Repositories.js';
 import { IUserRepository } from '#modules/users/domain/repositories/IUserRepository.js';
-import { ICodeRepository } from '#domain/repositories/ICodeRepository.js';
-import { ITokenRepository } from '#domain/repositories/ITokenRepository.js';
+import { ICodeRepository } from '#modules/auth/domain/repositories/ICodeRepository.js';
+import { ITokenRepository } from '#modules/auth/domain/repositories/ITokenRepository.js';
 import { UserRepositoryFake } from './UserRepositoryFake.js';
 import { CodeRepositoryFake } from './CodeRepositoryFake.js';
 import { TokenRepositoryFake } from './TokenRepositoryFake.js';

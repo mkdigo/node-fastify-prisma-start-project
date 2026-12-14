@@ -1,8 +1,8 @@
-import { ExpiredDataCleaner } from '#infra/services/ExpiredDataCleaner.js';
+import { ExpiredDataCleaner } from '#modules/auth/infra/jobs/ExpiredDataCleaner.js';
 import { TRouterDeps } from '#infra/http/Router/Router.js';
 import { IRepositories } from './Repositories.js';
 import { IServices } from './Services.js';
-import { AuthModule } from './modules/AuthModule.js';
+import { AuthModule } from '#modules/auth/AuthModule.js';
 import { UsersModule } from '#modules/users/UsersModule.js';
 
 /**

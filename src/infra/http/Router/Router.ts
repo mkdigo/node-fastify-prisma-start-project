@@ -3,8 +3,8 @@ import { TServer } from '#shared/infra/http/HttpServer.js';
 
 import { PublicRoutes } from './PublicRoutes.js';
 import { PrivateRoutes } from './PrivateRoutes.js';
-import { AuthMiddleware } from '../middlewares/AuthMiddleware.js';
-import { AuthController } from '../controllers/AuthController.js';
+import { AuthMiddleware } from '#modules/auth/infra/http/middlewares/AuthMiddleware.js';
+import { AuthController } from '#modules/auth/infra/http/controllers/AuthController.js';
 import { UserController } from '#modules/users/infra/http/controllers/UserController.js';
 import { UserSchemas } from '#modules/users/infra/http/schemas/UserSchemas.js';
 

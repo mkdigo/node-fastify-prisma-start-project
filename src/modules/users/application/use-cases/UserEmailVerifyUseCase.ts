@@ -1,11 +1,11 @@
-import { ICodeRepository } from '#domain/repositories/ICodeRepository.js';
+import { ICodeRepository } from '#modules/auth/domain/repositories/ICodeRepository.js';
 import { IUserRepository } from '#modules/users/domain/repositories/IUserRepository.js';
 import { AuthenticationError } from '#shared/domain/errors/AppError.js';
-import { Code } from '#domain/entities/Code.js';
-import { ICodeHasher } from '#domain/services/ICodeHasher.js';
+import { Code } from '#modules/auth/domain/entities/Code.js';
+import { ICodeHasher } from '#modules/auth/application/ports/ICodeHasher.js';
 import { UserEmailVerifyInputDTO } from '#modules/users/application/dtos/UserEmailVerifyInputDTO.js';
-import { UserEmailVerifyOutputDTO } from '#modules/users/application/dtos/UserEmailVerifyOutputDTO.js';
-import { SessionTokenIssuer } from '#app/services/SessionTokenIssuer.js';
+import { SessionTokensDTO } from '#modules/auth/application/dtos/SessionTokensDTO.js';
+import { SessionTokenIssuer } from '#modules/auth/application/services/SessionTokenIssuer.js';
 
 export class UserEmailVerifyUseCase {
   constructor(
@@ -17,7 +17,7 @@ export class UserEmailVerifyUseCase {
 
   public async execute(
     input: UserEmailVerifyInputDTO,
-  ): Promise<UserEmailVerifyOutputDTO> {
+  ): Promise<SessionTokensDTO> {
     const foundUser = await this.userRepository.findByEmail(input.email);
 
     if (!foundUser)

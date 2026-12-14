@@ -1,8 +1,8 @@
-import { Token } from '#/domain/entities/Token.js';
+import { Token } from '#modules/auth/domain/entities/Token.js';
 import {
   ITokenRepository,
   TTokenCreateInput,
-} from '#/domain/repositories/ITokenRepository.js';
+} from '#modules/auth/domain/repositories/ITokenRepository.js';
 
 export class TokenRepositoryFake implements ITokenRepository {
   private tokens: Token[] = [];

@@ -1,4 +1,4 @@
-import { ITokenRepository } from '#domain/repositories/ITokenRepository.js';
+import { ITokenRepository } from '#modules/auth/domain/repositories/ITokenRepository.js';
 import { IUserRepository } from '#modules/users/domain/repositories/IUserRepository.js';
 import { IPasswordHasher } from '#modules/users/application/ports/IPasswordHasher.js';
 import { Password } from '#modules/users/domain/value-objects/Password.js';

@@ -1,12 +1,12 @@
-import { RandomCode } from '#infra/services/RandomCode.js';
-import { HmacCodeHasher } from '#infra/services/HmacCodeHasher.js';
+import { RandomCode } from '#modules/auth/infra/crypto/RandomCode.js';
+import { HmacCodeHasher } from '#modules/auth/infra/crypto/HmacCodeHasher.js';
 import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
 import { UserEmailVerifyUseCase } from './UserEmailVerifyUseCase.js';
 import { CodeRepositoryFake } from '#tests/fakes/CodeRepositoryFake.js';
 import { TokenRepositoryFake } from '#tests/fakes/TokenRepositoryFake.js';
-import { JWTTokenManager } from '#infra/auth/JWTTokenManager.js';
-import { UserCreateSecurityCodeUseCase } from '#app/use-cases/auth/UserCreateSecurityCodeUseCase.js';
-import { SessionTokenIssuer } from '#app/services/SessionTokenIssuer.js';
+import { JWTTokenManager } from '#modules/auth/infra/jwt/JWTTokenManager.js';
+import { UserCreateSecurityCodeUseCase } from '#modules/auth/application/use-cases/UserCreateSecurityCodeUseCase.js';
+import { SessionTokenIssuer } from '#modules/auth/application/services/SessionTokenIssuer.js';
 
 describe('UserEmailVerifyUseCase', () => {
   const codeHasher = new HmacCodeHasher();

@@ -2,12 +2,12 @@ import { UserCreateUseCase } from '#modules/users/application/use-cases/UserCrea
 import { UserUpdateUseCase } from '#modules/users/application/use-cases/UserUpdateUseCase.js';
 import { UserDeleteUseCase } from '#modules/users/application/use-cases/UserDeleteUseCase.js';
 import { UserEmailVerifyUseCase } from '#modules/users/application/use-cases/UserEmailVerifyUseCase.js';
-import { VerificationCodeMail } from '#infra/emails/VerificationCodeMail.js';
-import { RefreshTokenCookie } from '#infra/http/cookies/RefreshTokenCookie.js';
+import { VerificationCodeMail } from '#modules/auth/infra/mail/VerificationCodeMail.js';
+import { RefreshTokenCookie } from '#modules/auth/infra/http/cookies/RefreshTokenCookie.js';
 import { UserController } from '#modules/users/infra/http/controllers/UserController.js';
 import { IRepositories } from '#/main/Repositories.js';
 import { IServices } from '#/main/Services.js';
-import { AuthModule } from '#/main/modules/AuthModule.js';
+import { AuthModule } from '#modules/auth/AuthModule.js';
 
 export class UsersModule {
   readonly controller: UserController;

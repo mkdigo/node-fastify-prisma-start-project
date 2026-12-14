@@ -9,13 +9,13 @@ import { UserCreateUseCase } from '#modules/users/application/use-cases/UserCrea
 import { UserUpdateUseCase } from '#modules/users/application/use-cases/UserUpdateUseCase.js';
 import { UserDeleteUseCase } from '#modules/users/application/use-cases/UserDeleteUseCase.js';
 import { UserEmailVerifyUseCase } from '#modules/users/application/use-cases/UserEmailVerifyUseCase.js';
-import { UserCreateSecurityCodeUseCase } from '#app/use-cases/auth/UserCreateSecurityCodeUseCase.js';
+import { UserCreateSecurityCodeUseCase } from '#modules/auth/application/use-cases/UserCreateSecurityCodeUseCase.js';
 
-import { VerificationCodeMail } from '#infra/emails/VerificationCodeMail.js';
+import { VerificationCodeMail } from '#modules/auth/infra/mail/VerificationCodeMail.js';
 
 import { UserResource } from '#modules/users/infra/http/presenters/UserResource.js';
 import { UserPolicy } from '#modules/users/infra/http/policies/UserPolicy.js';
-import { RefreshTokenCookie } from '#infra/http/cookies/RefreshTokenCookie.js';
+import { RefreshTokenCookie } from '#modules/auth/infra/http/cookies/RefreshTokenCookie.js';
 import {
   TUserCreateBody,
   TUserUpdateBody,
