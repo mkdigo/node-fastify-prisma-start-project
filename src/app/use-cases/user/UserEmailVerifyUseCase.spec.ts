@@ -1,21 +1,22 @@
+import { RandomCode } from '#infra/services/RandomCode.js';
+import { HmacCodeHasher } from '#infra/services/HmacCodeHasher.js';
 import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
 import { UserEmailVerifyUseCase } from './UserEmailVerifyUseCase.js';
 import { CodeRepositoryFake } from '#tests/fakes/CodeRepositoryFake.js';
-import { ServiceFactory } from '#infra/factories/ServiceFactory.js';
 import { TokenRepositoryFake } from '#tests/fakes/TokenRepositoryFake.js';
 import { JWTTokenManager } from '#infra/auth/JWTTokenManager.js';
 import { UserCreateSecurityCodeUseCase } from '../auth/UserCreateSecurityCodeUseCase.js';
 import { SessionTokenIssuer } from '#app/services/SessionTokenIssuer.js';
 
 describe('UserEmailVerifyUseCase', () => {
-  const codeHasher = ServiceFactory.getCodeHasher();
+  const codeHasher = new HmacCodeHasher();
 
   it('should be able to verify a email', async () => {
     const userRepository = new UserRepositoryFake();
     const codeRepository = new CodeRepositoryFake();
     const tokenRepository = new TokenRepositoryFake();
     const tokenManager = new JWTTokenManager();
-    const randomCode = ServiceFactory.getRancomCode();
+    const randomCode = new RandomCode();
     const user = await userRepository.findByUsername('user');
     if (!user) {
       expect(false).toBe(true);

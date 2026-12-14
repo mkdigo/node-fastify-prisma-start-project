@@ -1,3 +1,4 @@
+import { Nodemailer } from '#infra/services/Nodemailer.js';
 import { jest } from '@jest/globals';
 import { Email } from '#domain/value-objects/Email.js';
 import { IMail, TMailSend } from '#domain/services/IMail.js';
@@ -15,7 +16,7 @@ describe('VerificationCodeMail', () => {
     };
     const email = new Email('user@mail.com');
 
-    await new VerificationCodeMail(silentLogger, mail).send({
+    await new VerificationCodeMail(mail, silentLogger).send({
       email,
       code: 'ABC123',
       subject: 'Verifique seu e-mail',
@@ -45,7 +46,7 @@ describe('VerificationCodeMail', () => {
       }),
     };
 
-    new VerificationCodeMail(logger, mail).sendInBackground({
+    new VerificationCodeMail(mail, logger).sendInBackground({
       email: new Email('user@mail.com'),
       code: 'ABC123',
       subject: 'Verifique seu e-mail',
@@ -62,7 +63,7 @@ describe('VerificationCodeMail', () => {
     process.env.MAIL_INTEGRATION_TEST === 'true' ? it : it.skip;
 
   itSendsRealMail('should be able to send email verification code', async () => {
-    await new VerificationCodeMail().send({
+    await new VerificationCodeMail(new Nodemailer()).send({
       email: new Email('user@mail.com'),
       code: 'ABC123',
       subject: 'Verifique seu e-mail',

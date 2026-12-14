@@ -1,5 +1,5 @@
 import { StringValue } from 'ms';
-import { ValidatorFactory } from './infra/factories/ValidatorFactory.js';
+import { EnvFileValidator } from './infra/http/validators/zod/EnvFileValidator.js';
 
 const NODE_ENV = process.env.NODE_ENV;
 const APP_NAME = process.env.APP_NAME;
@@ -56,7 +56,7 @@ const data = {
   POSTGRES_SSLMODE,
 };
 
-const envFileValidator = ValidatorFactory.getEnvFileValidator();
+const envFileValidator = new EnvFileValidator();
 
 const env = envFileValidator.execute(data);
 

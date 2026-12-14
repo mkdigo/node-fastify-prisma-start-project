@@ -1,7 +1,6 @@
 import { TReply, TRequest } from '../HttpServer.js';
 
 import { IUserRepository } from '#domain/repositories/IUserRepository.js';
-import { ICodeRepository } from '#domain/repositories/ICodeRepository.js';
 import { ITokenRepository } from '#domain/repositories/ITokenRepository.js';
 import { Email } from '#domain/value-objects/Email.js';
 import { Password } from '#domain/value-objects/Password.js';
@@ -12,13 +11,7 @@ import { UserCreateSecurityCodeUseCase } from '#app/use-cases/auth/UserCreateSec
 import { UserCreatePasswordResetTokenUseCase } from '#app/use-cases/auth/UserCreatePasswordResetTokenUseCase.js';
 import { UserChangePasswordUseCase } from '#app/use-cases/user/UserChangePasswordUseCase.js';
 import { UserRefreshTokenUseCase } from '#app/use-cases/auth/UserRefreshTokenUseCase.js';
-import { SessionTokenIssuer } from '#app/services/SessionTokenIssuer.js';
 
-import { BcryptHasher } from '#infra/services/BcryptHasher.js';
-import { JWTTokenManager } from '#infra/auth/JWTTokenManager.js';
-import { RepositoryFactory } from '#infra/factories/RepositoryFactory.js';
-import { TokenManagerFactory } from '#infra/factories/TokenManagerFactory.js';
-import { ServiceFactory } from '#infra/factories/ServiceFactory.js';
 import { VerificationCodeMail } from '#infra/emails/VerificationCodeMail.js';
 import {
   TUserLoginBody,
@@ -30,22 +23,27 @@ import { UserResource } from '../resources/UserResource.js';
 
 import { RefreshTokenCookie } from '../cookies/RefreshTokenCookie.js';
 
+type TAuthControllerDeps = {
+  userRepository: IUserRepository;
+  tokenRepository: ITokenRepository;
+  refreshTokenCookie: RefreshTokenCookie;
+  verificationCodeMail: VerificationCodeMail;
+  userAuthentication: UserAuthenticationUseCase;
+  userRefreshToken: UserRefreshTokenUseCase;
+  userCreateSecurityCode: UserCreateSecurityCodeUseCase;
+  userCreatePasswordResetToken: UserCreatePasswordResetTokenUseCase;
+  userChangePassword: UserChangePasswordUseCase;
+};
+
 export class AuthController {
   private userRepository: IUserRepository;
-  private codeRepository: ICodeRepository;
   private tokenRepository: ITokenRepository;
   private refreshTokenCookie: RefreshTokenCookie;
-  private sessionTokenIssuer: SessionTokenIssuer;
 
-  constructor() {
-    this.userRepository = RepositoryFactory.getUserRepository();
-    this.codeRepository = RepositoryFactory.getCodeRepository();
-    this.tokenRepository = RepositoryFactory.getTokenRepository();
-    this.refreshTokenCookie = new RefreshTokenCookie();
-    this.sessionTokenIssuer = new SessionTokenIssuer(
-      TokenManagerFactory.get(),
-      this.tokenRepository,
-    );
+  constructor(private readonly deps: TAuthControllerDeps) {
+    this.userRepository = deps.userRepository;
+    this.tokenRepository = deps.tokenRepository;
+    this.refreshTokenCookie = deps.refreshTokenCookie;
   }
 
   public me = async (request: TRequest, reply: TReply) => {
@@ -64,14 +62,8 @@ export class AuthController {
     reply: TReply,
   ) => {
     const input = request.body;
-    const passwordHasher = new BcryptHasher();
-    const userAuthenticationUseCase = new UserAuthenticationUseCase(
-      this.userRepository,
-      passwordHasher,
-      this.sessionTokenIssuer,
-    );
     const { token, refreshToken } =
-      await userAuthenticationUseCase.execute(input);
+      await this.deps.userAuthentication.execute(input);
     this.refreshTokenCookie.set(reply, refreshToken.content);
     reply.send({ token: token.content });
   };
@@ -80,13 +72,8 @@ export class AuthController {
     const cookiesRefreshToken = this.refreshTokenCookie.get(request);
     if (!cookiesRefreshToken)
       throw new AuthenticationError('Refresh token is required.');
-    const userRefreshTokenUseCase = new UserRefreshTokenUseCase(
-      this.tokenRepository,
-      TokenManagerFactory.get(),
-      this.sessionTokenIssuer,
-    );
     const { token: newToken, refreshToken: newRefreshToken } =
-      await userRefreshTokenUseCase.execute(cookiesRefreshToken);
+      await this.deps.userRefreshToken.execute(cookiesRefreshToken);
     this.refreshTokenCookie.set(reply, newRefreshToken.content);
     reply.send({ token: newToken.content });
   };
@@ -109,23 +96,14 @@ export class AuthController {
     reply: TReply,
   ) => {
     const email = new Email(request.body.email);
-
-    const randomCode = ServiceFactory.getRancomCode();
-    const userCreatePasswordResetCodeUseCase =
-      new UserCreateSecurityCodeUseCase(
-        this.userRepository,
-        this.codeRepository,
-        randomCode,
-        ServiceFactory.getCodeHasher(),
-      );
-    const result = await userCreatePasswordResetCodeUseCase.execute({
+    const result = await this.deps.userCreateSecurityCode.execute({
       email,
       type: 'password_reset',
     });
 
     // Mesma resposta, exista o e-mail ou não (evita enumeração de usuários).
     if (result) {
-      new VerificationCodeMail().sendInBackground({
+      this.deps.verificationCodeMail.sendInBackground({
         email: result.user.email,
         code: result.code,
         subject: 'Alteração de senha',
@@ -143,16 +121,7 @@ export class AuthController {
       email: new Email(request.body.email),
       code: request.body.code,
     };
-    const tokenManager = new JWTTokenManager();
-    const userCreatePasswordResetTokenUseCase =
-      new UserCreatePasswordResetTokenUseCase(
-        this.userRepository,
-        this.codeRepository,
-        this.tokenRepository,
-        tokenManager,
-        ServiceFactory.getCodeHasher(),
-      );
-    const { token } = await userCreatePasswordResetTokenUseCase.execute(input);
+    const { token } = await this.deps.userCreatePasswordResetToken.execute(input);
     reply.send({ token });
   };
 
@@ -161,13 +130,7 @@ export class AuthController {
     reply: TReply,
   ) => {
     const password = new Password(request.body.password);
-    const passwordHasher = ServiceFactory.getPasswordHasher();
-    const userChangePasswordUseCase = new UserChangePasswordUseCase(
-      this.userRepository,
-      this.tokenRepository,
-      passwordHasher,
-    );
-    await userChangePasswordUseCase.execute(request.auth!.user!.id, password);
+    await this.deps.userChangePassword.execute(request.auth!.user!.id, password);
     reply.send({ success: true });
   };
 }

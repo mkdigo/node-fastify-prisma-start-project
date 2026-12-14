@@ -5,30 +5,35 @@ import { PublicRoutes } from './PublicRoutes.js';
 import { PrivateRoutes } from './PrivateRoutes.js';
 import { AuthMiddleware } from '../middlewares/AuthMiddleware.js';
 import { AuthController } from '../controllers/AuthController.js';
+import { UserController } from '../controllers/UserController.js';
 import { UserSchemas } from '../schemas/zod/UserSchemas.js';
 
+export type TRouterDeps = {
+  authController: AuthController;
+  userController: UserController;
+  authMiddleware: AuthMiddleware;
+};
+
 export class Router {
-  constructor() {}
+  constructor(private readonly deps: TRouterDeps) {}
 
   public routes = (childServer: TServer) => {
-    childServer.register(PublicRoutes.register);
+    childServer.register(new PublicRoutes(this.deps).register);
     childServer.register(this.passwordResetRoute);
     childServer.register(this.privateRoutes);
   };
 
   private privateRoutes = (childServer: TServer) => {
     childServer.decorateRequest('auth', null);
-    const authMiddleware = new AuthMiddleware();
-    childServer.addHook('preHandler', authMiddleware.defaultLogin);
-    childServer.register(PrivateRoutes.register);
+    childServer.addHook('preHandler', this.deps.authMiddleware.defaultLogin);
+    childServer.register(new PrivateRoutes(this.deps).register);
   };
 
   private passwordResetRoute = (childServer: TServer) => {
     childServer.decorateRequest('auth', null);
-    const authMiddleware = new AuthMiddleware();
-    childServer.addHook('preHandler', authMiddleware.passwordReset);
+    childServer.addHook('preHandler', this.deps.authMiddleware.passwordReset);
 
-    const authController = new AuthController();
+    const { authController } = this.deps;
     childServer
       .withTypeProvider<ZodTypeProvider>()
       .post(

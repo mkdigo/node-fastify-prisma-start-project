@@ -1,6 +1,5 @@
 import { resolve, dirname } from 'node:path';
 import { readFileSync } from 'fs';
-import { ServiceFactory } from '../factories/ServiceFactory.js';
 import { Email } from '#domain/value-objects/Email.js';
 import { fileURLToPath } from 'node:url';
 import { Logger } from '#/Logger.js';
@@ -14,8 +13,8 @@ type TSendInput = {
 
 export class VerificationCodeMail {
   constructor(
+    private readonly mail: IMail,
     private readonly logger: Pick<Logger, 'error'> = new Logger(),
-    private readonly mail: IMail = ServiceFactory.getMail(),
   ) {}
 
   /**

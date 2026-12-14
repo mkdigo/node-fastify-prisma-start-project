@@ -48,7 +48,7 @@ Todo item deve manter estes comportamentos. Os testes da Fase 0 devem cobrir cad
   - token `access` não redefine senha e token `password-reset` não acessa rotas privadas;
   - um usuário não altera nem apaga a conta de outro.
   - Verificado com mutações: quebrar cada um desses comportamentos faz algum teste falhar.
-  - Pendente para o item 2.2: hoje os fakes entram pelo mapa de instâncias da `Factory` (classe `TestFactory` no teste). Com o composition root, passar os fakes pelo container.
+  - Feito no item 2.2: os fakes entram pelo `Container` da aplicação (`FakeRepositories` e `TestServices`).
 
 ---
 
@@ -107,11 +107,12 @@ Todo item deve manter estes comportamentos. Os testes da Fase 0 devem cobrir cad
   - Segurança: o mapa deve ter **lista fechada**; qualquer erro desconhecido continua virando 500 com mensagem genérica (invariante 6). As mensagens atuais (`Invalid credentials` etc.) não mudam.
   - Feito: `src/domain/errors/AppError.ts`. O `HttpErrorHandler` mapeia só a classe exata (uma subclasse não mapeada vira 500). O `Exception` foi removido.
 
-- [ ] **2.2. Sem composition root: factories estáticas como service locator** (`infra/factories`, controllers, `AuthMiddleware`, `VerificationCodeMail`)
+- [x] **2.2. Sem composition root: factories estáticas como service locator** (`infra/factories`, controllers, `AuthMiddleware`, `VerificationCodeMail`)
   Controllers montam casos de uso e escolhem implementações (`RepositoryFactory.getX()`, `ServiceFactory.getX()`), e às vezes ignoram as factories (`new BcryptHasher()` no login, `new JWTTokenManager()` no reset de senha). Classes de infra usam factories como valor padrão do construtor. Isso fere o DIP, dificulta testes e deixa a montagem espalhada. `Factory.make(key, Repository: any)` também perde a tipagem.
-  - Correção: um composition root (`src/main/container.ts`) que cria tudo uma vez (Prisma, repositórios, serviços, casos de uso) e passa para os controllers, middlewares e jobs pelo construtor. Remover `infra/factories`.
+  - Correção: um composition root (`src/main/Container.ts`) que cria tudo uma vez (Prisma, repositórios, serviços, casos de uso) e passa para os controllers, middlewares e jobs pelo construtor. Remover `infra/factories`.
   - Segurança: conferir que o `AuthMiddleware` e os casos de uso usam a **mesma** instância do repositório de tokens, e que o `dummyHash` continua sendo gerado pelo mesmo hasher.
   - Trocar a `TestFactory` do `SecurityInvariants.spec.ts` por um container montado com os fakes. Esse teste tem que passar sem alteração nas asserções.
+  - Feito: `src/main/` com `PrismaRepositories`, `Services` e um módulo por funcionalidade (`modules/AuthModule`, `modules/UserModule`), cada um com os seus casos de uso e o seu controller. O `Container` junta tudo; uma funcionalidade nova entra como um módulo novo. Dependência entre módulos é explícita no construtor (o `UserModule` recebe o `SessionTokenIssuer` e o `UserCreateSecurityCodeUseCase` do `AuthModule`). O `main.ts` liga o encerramento do Prisma e do job ao `onClose` do servidor, sem o `bootstrap.ts` separado.
 
 - [ ] **2.3. `env` global importado dentro da infra** (`JWTTokenManager`, `Nodemailer`, `HmacCodeHasher`, `Prisma`, `HttpServer`)
   As classes leem `env` direto; o `HttpServer.spec.ts` precisa **alterar** o `env` global para testar. O `env.ts` também repete cada variável à mão.
@@ -183,7 +184,8 @@ Estrutura proposta:
 src/
   main.ts                     # só chama o bootstrap
   main/
-    container.ts              # composition root (substitui infra/factories)
+    Container.ts              # composition root (substitui infra/factories)
+    modules/                  # um módulo por funcionalidade (casos de uso + controller)
     bootstrap.ts              # sobe servidor e jobs, encerramento gracioso
   domain/
     entities/                 # User, Code, Token
@@ -241,7 +243,7 @@ Atenção: mover arquivos muda os imports em massa. Fazer cada item num commit s
 
 - [ ] **4.1. Código sem uso**: `UserListUseCase` (e `IUserRepository.list`, cujo fake usa `new RegExp(search)` com texto do usuário), `PrimitiveValidator`/`IPrimitiveValidator`/`getPrimitiveValidator`, `ErrorSchema`, `UserResource.collection`, `UserPolicy.create` e `UserPolicy.changePassword`, `IRandomCode.number`, `Nodemailer.verify`. O `UserFindByIdUseCase` passa a ser usado no item 2.5.
   - Segurança: se o `list` voltar a ser usado, a busca precisa de paginação, limite e rota autenticada.
-- [ ] **4.2. Nomes**: `ServiceFactory.getRancomCode` (some no item 2.2); `createJwtSecret` dentro do `create_app_secret.ts`; `Code.expires_in` guarda uma data de expiração (renomear para `expires_at` exige migration; o projeto é uma base, então dá para juntar de novo na migration inicial).
+- [ ] **4.2. Nomes**: `createJwtSecret` dentro do `create_app_secret.ts`; `Code.expires_in` guarda uma data de expiração (renomear para `expires_at` exige migration; o projeto é uma base, então dá para juntar de novo na migration inicial).
 - [ ] **4.3. Scripts de segredo duplicados** (`create_app_secret.ts`, `create_jwt_secret.ts`): uma função comum para gravar uma chave no `.env`.
 - [ ] **4.4. Textos do Swagger desatualizados**: "código de 6 dígitos" (é alfanumérico), "válido por 1 hora" (depende do `JWT_EXPIRES_IN`), "Autentication"; respostas de erro (4xx) não documentadas.
 - [ ] **4.5. Regex do `Zipcode`** (`/^\d{5}-\d{3}?/`): sem `$` e com um `?` que não faz o que parece. Hoje funciona por causa do limite de 9 caracteres; deixar `^\d{5}-\d{3}$`.

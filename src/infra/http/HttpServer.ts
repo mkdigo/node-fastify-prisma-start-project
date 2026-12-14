@@ -15,12 +15,10 @@ import {
   validatorCompiler,
 } from 'fastify-type-provider-zod';
 
-import { Router } from './Router/Router.js';
+import { Router, TRouterDeps } from './Router/Router.js';
 import { env } from '#/env.js';
 import { TooManyRequestsError } from '#domain/errors/AppError.js';
 import { HttpErrorHandler } from './errors/HttpErrorHandler.js';
-import { ExpiredDataCleaner } from '#infra/services/ExpiredDataCleaner.js';
-import { RepositoryFactory } from '#infra/factories/RepositoryFactory.js';
 
 export type TServer = FastifyInstance;
 
@@ -63,7 +61,7 @@ export type TDone = HookHandlerDoneFunction;
 export class HttpServer {
   readonly server: TServer;
 
-  constructor() {
+  constructor(private readonly routes: TRouterDeps) {
     this.server = Fastify({
       logger: env.LOGGER,
       trustProxy: env.APP_TRUST_PROXY,
@@ -77,25 +75,15 @@ export class HttpServer {
     // Antes das rotas: os contextos delas herdam o handler no registro.
     this.server.setErrorHandler(new HttpErrorHandler().handle);
 
-    const router = new Router();
+    const router = new Router(this.routes);
     await this.server.register(router.routes);
 
     return this.server;
   }
 
   public async run(): Promise<void> {
-    const dataCleaner = new ExpiredDataCleaner([
-      { name: 'tokens', repository: RepositoryFactory.getTokenRepository() },
-      { name: 'codes', repository: RepositoryFactory.getCodeRepository() },
-    ]);
-    this.server.addHook('onClose', async () => {
-      dataCleaner.stop();
-      await RepositoryFactory.getPrismaClient().$disconnect();
-    });
     this.closeOnSignals();
-
     await this.build();
-    dataCleaner.start();
 
     try {
       await this.server.listen({ port: env.APP_PORT, host: '0.0.0.0' });

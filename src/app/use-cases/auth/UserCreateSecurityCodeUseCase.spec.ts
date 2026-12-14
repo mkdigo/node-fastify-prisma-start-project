@@ -1,12 +1,13 @@
+import { RandomCode } from '#infra/services/RandomCode.js';
+import { HmacCodeHasher } from '#infra/services/HmacCodeHasher.js';
 import { CodeRepositoryFake } from '#tests/fakes/CodeRepositoryFake.js';
 import { UserCreateSecurityCodeUseCase } from './UserCreateSecurityCodeUseCase.js';
-import { ServiceFactory } from '#infra/factories/ServiceFactory.js';
 import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
 import { Email } from '#domain/value-objects/Email.js';
 import { User } from '#domain/entities/User.js';
 
 describe('UserCreateSecurityCodeUseCase', () => {
-  const codeHasher = ServiceFactory.getCodeHasher();
+  const codeHasher = new HmacCodeHasher();
 
   const build = () => {
     const userRepository = new UserRepositoryFake();
@@ -14,7 +15,7 @@ describe('UserCreateSecurityCodeUseCase', () => {
     const useCase = new UserCreateSecurityCodeUseCase(
       userRepository,
       codeRepository,
-      ServiceFactory.getRancomCode(),
+      new RandomCode(),
       codeHasher,
     );
     return { userRepository, codeRepository, useCase };

@@ -1,14 +1,12 @@
 import { ITokenManager, TDecoded, TTokenType } from '#domain/auth/ITokenManager.js';
 import { ITokenRepository } from '#domain/repositories/ITokenRepository.js';
-import { RepositoryFactory } from '#infra/factories/RepositoryFactory.js';
-import { TokenManagerFactory } from '#infra/factories/TokenManagerFactory.js';
 import { TRequest } from '../HttpServer.js';
 import { AuthenticationError } from '#domain/errors/AppError.js';
 
 export class AuthMiddleware {
   constructor(
-    private tokenRepository: ITokenRepository = RepositoryFactory.getTokenRepository(),
-    private tokenManager: ITokenManager = TokenManagerFactory.get(),
+    private tokenRepository: ITokenRepository,
+    private tokenManager: ITokenManager,
   ) {}
 
   private tokenDecode = (request: TRequest): TDecoded | null => {

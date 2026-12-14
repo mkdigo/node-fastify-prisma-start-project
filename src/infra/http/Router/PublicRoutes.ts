@@ -1,17 +1,19 @@
 import { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { TServer } from '../HttpServer.js';
 
-import { AuthController } from '../controllers/AuthController.js';
-import { UserController } from '../controllers/UserController.js';
+import type { TRouterDeps } from './Router.js';
 
 import { UserSchemas } from '../schemas/zod/UserSchemas.js';
 import { AuthenticationSchemas } from '../schemas/zod/AuthenticationSchemas.js';
 import { RateLimits } from '../rate-limit/RateLimits.js';
 
 export class PublicRoutes {
-  public static register = (childServer: TServer) => {
-    const authController = new AuthController();
-    const userController = new UserController();
+  constructor(
+    private readonly deps: Pick<TRouterDeps, 'authController' | 'userController'>,
+  ) {}
+
+  public register = (childServer: TServer) => {
+    const { authController, userController } = this.deps;
     const rateLimits = new RateLimits(childServer);
 
     childServer

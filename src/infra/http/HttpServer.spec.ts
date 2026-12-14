@@ -1,4 +1,7 @@
 import { env } from '#/env.js';
+import { Container } from '#/main/Container.js';
+import { FakeRepositories } from '#tests/fakes/FakeRepositories.js';
+import { TestServices } from '#tests/helpers/TestServices.js';
 import { HttpServer } from './HttpServer.js';
 
 describe('HttpServer', () => {
@@ -6,7 +9,8 @@ describe('HttpServer', () => {
 
   const build = async (nodeEnv: typeof env.NODE_ENV) => {
     env.NODE_ENV = nodeEnv;
-    const server = await new HttpServer().build();
+    const container = new Container(new FakeRepositories(), new TestServices());
+    const server = await new HttpServer(container.http).build();
     await server.ready();
     return server;
   };

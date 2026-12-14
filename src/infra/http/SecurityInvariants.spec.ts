@@ -1,32 +1,15 @@
 import { jest } from '@jest/globals';
 import { Logger } from '#/Logger.js';
-import { IMail, TMailSend } from '#domain/services/IMail.js';
 import { IRandomCode } from '#domain/services/IRandomCode.js';
-import { Factory } from '#infra/factories/Factory.js';
+import { Container } from '#/main/Container.js';
 import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
-import { CodeRepositoryFake } from '#tests/fakes/CodeRepositoryFake.js';
-import { TokenRepositoryFake } from '#tests/fakes/TokenRepositoryFake.js';
+import { FakeRepositories } from '#tests/fakes/FakeRepositories.js';
+import { MailFake } from '#tests/fakes/MailFake.js';
+import { TestServices } from '#tests/helpers/TestServices.js';
 import { HttpServer, TServer } from './HttpServer.js';
 
 // Testes de ponta a ponta dos invariantes de segurança (ver REFACTURE.md),
-// com os repositórios fake no lugar do banco.
-class TestFactory extends Factory {
-  public static override(key: string, instance: unknown): void {
-    this.instances.set(key, instance);
-  }
-
-  public static reset(): void {
-    this.instances.clear();
-  }
-}
-
-class MailFake implements IMail {
-  public sent: TMailSend[] = [];
-
-  async send(input: TMailSend): Promise<void> {
-    this.sent.push(input);
-  }
-}
+// com o container da aplicação montado com os repositórios fake.
 
 const CODE = 'ABC123';
 
@@ -104,20 +87,17 @@ describe('Security invariants (HTTP)', () => {
 
     userRepository = new UserRepositoryFake();
     mail = new MailFake();
-    TestFactory.reset();
-    TestFactory.override('userRepository', userRepository);
-    TestFactory.override('codeRepository', new CodeRepositoryFake());
-    TestFactory.override('tokenRepository', new TokenRepositoryFake());
-    TestFactory.override('mail', mail);
-    TestFactory.override('randomCode', new RandomCodeFake());
+    const container = new Container(
+      new FakeRepositories({ user: userRepository }),
+      new TestServices({ mail, randomCode: new RandomCodeFake() }),
+    );
 
-    server = await new HttpServer().build();
+    server = await new HttpServer(container.http).build();
     await server.ready();
   });
 
   afterEach(async () => {
     await server.close();
-    TestFactory.reset();
     jest.restoreAllMocks();
   });
 

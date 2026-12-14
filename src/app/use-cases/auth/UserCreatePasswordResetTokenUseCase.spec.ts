@@ -1,20 +1,20 @@
-import { ServiceFactory } from '#infra/factories/ServiceFactory.js';
+import { JWTTokenManager } from '#infra/auth/JWTTokenManager.js';
+import { HmacCodeHasher } from '#infra/services/HmacCodeHasher.js';
 import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
 import { CodeRepositoryFake } from '#tests/fakes/CodeRepositoryFake.js';
-import { TokenManagerFactory } from '#infra/factories/TokenManagerFactory.js';
 import { Email } from '#domain/value-objects/Email.js';
 import { TokenRepositoryFake } from '#tests/fakes/TokenRepositoryFake.js';
 import { AuthenticationError } from '#domain/errors/AppError.js';
 import { UserCreatePasswordResetTokenUseCase } from './UserCreatePasswordResetTokenUseCase.js';
 
 describe('UserCreatePasswordResetTokenUseCase', () => {
-  const codeHasher = ServiceFactory.getCodeHasher();
+  const codeHasher = new HmacCodeHasher();
 
   it('should be able to create a password reset token', async () => {
     const userRepository = new UserRepositoryFake();
     const codeRepository = new CodeRepositoryFake();
     const tokenRepository = new TokenRepositoryFake();
-    const tokenManager = TokenManagerFactory.get();
+    const tokenManager = new JWTTokenManager();
     const email = new Email('admin@admin.com');
     const user = await userRepository.findByEmail(email);
     await codeRepository.create({
@@ -41,7 +41,7 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
     const userRepository = new UserRepositoryFake();
     const codeRepository = new CodeRepositoryFake();
     const tokenRepository = new TokenRepositoryFake();
-    const tokenManager = TokenManagerFactory.get();
+    const tokenManager = new JWTTokenManager();
     const email = new Email('admin@admin.com');
     const user = await userRepository.findByEmail(email);
     const code = await codeRepository.create({
@@ -78,7 +78,7 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
     const userRepository = new UserRepositoryFake();
     const codeRepository = new CodeRepositoryFake();
     const tokenRepository = new TokenRepositoryFake();
-    const tokenManager = TokenManagerFactory.get();
+    const tokenManager = new JWTTokenManager();
     const email = new Email('admin@admin.com');
     const user = await userRepository.findByEmail(email);
     await codeRepository.create({
@@ -112,7 +112,7 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
     const userRepository = new UserRepositoryFake();
     const codeRepository = new CodeRepositoryFake();
     const tokenRepository = new TokenRepositoryFake();
-    const tokenManager = TokenManagerFactory.get();
+    const tokenManager = new JWTTokenManager();
     const email = new Email('admin@admin.com');
     const user = await userRepository.findByEmail(email);
     const code = await codeRepository.create({
@@ -139,7 +139,7 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
     const userRepository = new UserRepositoryFake();
     const codeRepository = new CodeRepositoryFake();
     const tokenRepository = new TokenRepositoryFake();
-    const tokenManager = TokenManagerFactory.get();
+    const tokenManager = new JWTTokenManager();
     const email = new Email('admin@admin.com');
     const user = await userRepository.findByEmail(email);
     await codeRepository.create({
