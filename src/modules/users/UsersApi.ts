@@ -46,7 +46,7 @@ export class UsersApi implements IUsersApi {
     return {
       id: user.id,
       email: user.email,
-      emailVerified: Boolean(user.email_verified_at),
+      emailVerified: user.isEmailVerified(),
     };
   }
 }

@@ -42,7 +42,7 @@ export class UserRepositoryFake implements IUserRepository {
   ];
 
   constructor() {
-    this.users[0].email_verified_at = new Date();
+    this.users[0] = new User({ ...this.users[0], email_verified_at: new Date() });
   }
 
   async findById(id: string): Promise<User | null> {
@@ -81,7 +81,7 @@ export class UserRepositoryFake implements IUserRepository {
     const foundUser = await this.findById(id);
     if (!foundUser)
       throw new NotFoundError('User not found.');
-    const updatedUser = { ...foundUser, ...input };
+    const updatedUser = foundUser.updateProfile(input);
     this.users = this.users.map((user) => {
       if (user.id !== id) return user;
       return updatedUser;
@@ -93,7 +93,7 @@ export class UserRepositoryFake implements IUserRepository {
     const foundUser = await this.findById(id);
     if (!foundUser)
       throw new NotFoundError('User not found.');
-    const updatedUser = { ...foundUser, password: passwordHash };
+    const updatedUser = new User({ ...foundUser, password: passwordHash });
     this.users = this.users.map((user) => {
       if (user.id !== id) return user;
       return updatedUser;
@@ -113,7 +113,7 @@ export class UserRepositoryFake implements IUserRepository {
       throw new NotFoundError('User not found.');
     this.users = this.users.map((user) => {
       if (user.id !== id) return user;
-      return { ...foundUser, email_verified_at: new Date() };
+      return new User({ ...foundUser, email_verified_at: new Date() });
     });
   }
 }

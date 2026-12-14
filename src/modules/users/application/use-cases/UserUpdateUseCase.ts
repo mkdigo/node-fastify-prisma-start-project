@@ -18,19 +18,10 @@ export class UserUpdateUseCase {
       );
       if (usernameExist)
         throw new ConflictError('This username has already been taken.');
-      foundUser.username = input.username;
     }
 
-    if (input.name) foundUser.name = input.name;
-    if (input.cellphone) foundUser.cellphone = input.cellphone;
-    if (input.zipcode) foundUser.zipcode = input.zipcode;
-    if (input.state) foundUser.state = input.state;
-    if (input.city) foundUser.city = input.city;
-    if (input.district) foundUser.district = input.district;
-    if (input.address) foundUser.address = input.address;
+    const updatedUser = foundUser.updateProfile(input);
 
-    const updatedUser = this.userRepository.update(id, foundUser);
-
-    return updatedUser;
+    return this.userRepository.update(id, updatedUser);
   }
 }
