@@ -27,7 +27,7 @@ CREATE TABLE "codes" (
     "user_id" TEXT NOT NULL,
     "code" TEXT NOT NULL,
     "type" "CodeType" NOT NULL,
-    "expires_in" INTEGER NOT NULL,
+    "expires_at" INTEGER NOT NULL,
     "attempts" SMALLINT NOT NULL,
 
     CONSTRAINT "codes_pkey" PRIMARY KEY ("id")
