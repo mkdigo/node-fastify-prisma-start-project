@@ -75,7 +75,7 @@ describe('UserEmailVerifyUseCase', () => {
 
     await expect(
       userEmailVerifyUseCase.execute({ email: user!.email, code: 'ABCDEF' }),
-    ).rejects.toMatchObject({ code: 401 });
+    ).rejects.toMatchObject({ name: 'AuthenticationError' });
     const updatedUser = await userRepository.findByUsername('user');
     expect(updatedUser?.email_verified_at).toBeNull();
   });

@@ -3,7 +3,7 @@ import { ITokenRepository } from '#domain/repositories/ITokenRepository.js';
 import { RepositoryFactory } from '#infra/factories/RepositoryFactory.js';
 import { TokenManagerFactory } from '#infra/factories/TokenManagerFactory.js';
 import { TRequest } from '../HttpServer.js';
-import { Exception } from '#/Exception.js';
+import { AuthenticationError } from '#domain/errors/AppError.js';
 
 export class AuthMiddleware {
   constructor(
@@ -39,10 +39,7 @@ export class AuthMiddleware {
       }
     }
 
-    throw new Exception({
-      code: 401,
-      message: 'Unauthorized',
-    });
+    throw new AuthenticationError('Unauthorized');
   };
 
   public defaultLogin = async (request: TRequest) => {

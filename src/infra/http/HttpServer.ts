@@ -17,7 +17,7 @@ import {
 
 import { Router } from './Router/Router.js';
 import { env } from '#/env.js';
-import { Exception } from '#/Exception.js';
+import { TooManyRequestsError } from '#domain/errors/AppError.js';
 import { HttpErrorHandler } from './errors/HttpErrorHandler.js';
 import { ExpiredDataCleaner } from '#infra/services/ExpiredDataCleaner.js';
 import { RepositoryFactory } from '#infra/factories/RepositoryFactory.js';
@@ -152,10 +152,9 @@ export class HttpServer {
       max: 100,
       timeWindow: '1 minute',
       errorResponseBuilder: (request, context) =>
-        new Exception({
-          code: context.statusCode,
-          message: `Too many requests. Try again in ${context.after}.`,
-        }),
+        new TooManyRequestsError(
+          `Too many requests. Try again in ${context.after}.`,
+        ),
     });
 
     if (env.NODE_ENV === 'development') {

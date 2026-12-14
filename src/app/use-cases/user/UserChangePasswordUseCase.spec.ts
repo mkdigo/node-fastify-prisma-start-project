@@ -1,4 +1,4 @@
-import { Exception } from '#/Exception.js';
+import { ValidationError } from '#domain/errors/AppError.js';
 import { Password } from '#domain/value-objects/Password.js';
 import { TokenRepositoryFake } from '#tests/fakes/TokenRepositoryFake.js';
 import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
@@ -21,6 +21,6 @@ describe('UserChangePasswordUseCase', () => {
     ).toBeDefined();
     expect(() => {
       userChangePasswordUseCase.execute(user!.id, new Password('NewPass123'));
-    }).toThrow(Exception);
+    }).toThrow(ValidationError);
   });
 });

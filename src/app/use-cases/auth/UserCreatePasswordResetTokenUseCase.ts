@@ -4,7 +4,7 @@ import { ITokenManager } from '#domain/auth/ITokenManager.js';
 import { ICodeRepository } from '#domain/repositories/ICodeRepository.js';
 import { ITokenRepository } from '#domain/repositories/ITokenRepository.js';
 import { IUserRepository } from '#domain/repositories/IUserRepository.js';
-import { Exception } from '#/Exception.js';
+import { AuthenticationError } from '#domain/errors/AppError.js';
 import { Code } from '#domain/entities/Code.js';
 import { ICodeHasher } from '#domain/services/ICodeHasher.js';
 
@@ -23,12 +23,12 @@ export class UserCreatePasswordResetTokenUseCase {
     const foundUser = await this.userRepository.findByEmail(input.email);
 
     if (!foundUser)
-      throw new Exception({ code: 401, message: 'Invalid credentials' });
+      throw new AuthenticationError('Invalid credentials');
 
     const code = await this.codeRepository.findByUserId(foundUser.id);
 
     if (!code || code.type !== 'password_reset')
-      throw new Exception({ code: 401, message: 'Invalid credentials' });
+      throw new AuthenticationError('Invalid credentials');
 
     const canAttempt = await this.codeRepository.incrementAttempts(
       code.id,
@@ -37,13 +37,13 @@ export class UserCreatePasswordResetTokenUseCase {
 
     if (!canAttempt) {
       await this.codeRepository.deleteAll(foundUser.id);
-      throw new Exception({ code: 401, message: 'Invalid credentials' });
+      throw new AuthenticationError('Invalid credentials');
     }
 
     if (!code.compare(this.codeHasher.hash(input.code))) {
       if (code.attempts + 1 >= Code.MAX_ATTEMPTS)
         await this.codeRepository.deleteAll(foundUser.id);
-      throw new Exception({ code: 401, message: 'Invalid credentials' });
+      throw new AuthenticationError('Invalid credentials');
     }
 
     // O token de redefinição de senha tem uma sessão própria, isolada das

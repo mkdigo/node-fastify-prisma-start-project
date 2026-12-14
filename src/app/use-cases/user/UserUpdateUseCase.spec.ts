@@ -37,7 +37,7 @@ describe('UserUpdateUseCase', () => {
     await expect(
       userUpdateUseCase.execute(user.id, { ...input, username: 'admin' }),
     ).rejects.toMatchObject({
-      code: 409,
+      name: 'ConflictError',
       message: 'This username has already been taken.',
     });
   });

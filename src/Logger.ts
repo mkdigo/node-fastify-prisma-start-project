@@ -1,6 +1,5 @@
 import * as fs from 'fs/promises';
 import * as path from 'path';
-import { Exception } from './Exception.js';
 
 export type LogLevel = 'INFO' | 'WARN' | 'ERROR' | 'DEBUG';
 
@@ -92,8 +91,7 @@ export class Logger {
   }
 
   private getMessage(error: any): string {
-    if (error instanceof Error || error instanceof Exception)
-      return error.message;
+    if (error instanceof Error) return error.message;
     if (typeof error === 'string') return error;
     if (typeof error === 'object') return JSON.stringify(error);
     return 'Something went wrong.';

@@ -4,7 +4,7 @@ import { User } from '#domain/entities/User.js';
 import { Email } from '#domain/value-objects/Email.js';
 import { Cellphone } from '#domain/value-objects/Cellphone.js';
 import { Zipcode } from '#domain/value-objects/Zipcode.js';
-import { Exception } from '#/Exception.js';
+import { ConflictError } from '#domain/errors/AppError.js';
 import { Prisma } from './Prisma.js';
 import { UserRepositoryPrisma } from './UserRepositoryPrisma.js';
 
@@ -69,8 +69,8 @@ describe('UserRepositoryPrisma', () => {
 
       const promise = repository.create({ ...input, passwordHash: 'hash' });
 
-      await expect(promise).rejects.toBeInstanceOf(Exception);
-      await expect(promise).rejects.toMatchObject({ code: 409, message });
+      await expect(promise).rejects.toBeInstanceOf(ConflictError);
+      await expect(promise).rejects.toMatchObject({ name: 'ConflictError', message });
     },
   );
 
@@ -78,7 +78,7 @@ describe('UserRepositoryPrisma', () => {
     mockUpdate(uniqueViolation('users_username_key'));
 
     await expect(repository.update(user.id, user)).rejects.toMatchObject({
-      code: 409,
+      name: 'ConflictError',
       message: 'This username has already been taken.',
     });
   });

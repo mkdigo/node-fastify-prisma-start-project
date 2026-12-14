@@ -39,7 +39,7 @@ describe('JWTToken', () => {
 
     for (const invalid of [tampered, 'not-a-jwt']) {
       expect(() => jwtToken.verify(invalid)).toThrow(
-        expect.objectContaining({ code: 401, message: 'Invalid token' }),
+        expect.objectContaining({ name: 'AuthenticationError', message: 'Invalid token' }),
       );
     }
   });
@@ -65,7 +65,7 @@ describe('JWTToken', () => {
     it.each(cases)('%s', (_, options) => {
       const token = jwt.sign(payload, env.JWT_SECRET, options);
       expect(() => new JWTTokenManager().verify(token)).toThrow(
-        expect.objectContaining({ code: 401, message: 'Invalid token' }),
+        expect.objectContaining({ name: 'AuthenticationError', message: 'Invalid token' }),
       );
     });
 
@@ -84,7 +84,7 @@ describe('JWTToken', () => {
         algorithm: 'HS256',
       });
       expect(() => new JWTTokenManager().verify(token)).toThrow(
-        expect.objectContaining({ code: 401, message: 'Invalid token' }),
+        expect.objectContaining({ name: 'AuthenticationError', message: 'Invalid token' }),
       );
     });
 
@@ -107,7 +107,7 @@ describe('JWTToken', () => {
           : { ...valid, algorithm: 'HS256', expiresIn: '1m' };
       const token = jwt.sign(content, env.JWT_SECRET, options);
       expect(() => new JWTTokenManager().verify(token)).toThrow(
-        expect.objectContaining({ code: 401, message: 'Invalid token' }),
+        expect.objectContaining({ name: 'AuthenticationError', message: 'Invalid token' }),
       );
     });
   });
@@ -119,7 +119,7 @@ describe('JWTToken', () => {
       { expiresIn: '-1s' },
     );
     expect(() => jwtToken.verify(token.content)).toThrow(
-      expect.objectContaining({ code: 401, message: 'Token expired' }),
+      expect.objectContaining({ name: 'AuthenticationError', message: 'Token expired' }),
     );
   });
 });

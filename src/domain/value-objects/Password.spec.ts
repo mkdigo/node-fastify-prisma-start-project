@@ -1,4 +1,4 @@
-import { Exception } from '#/Exception.js';
+import { ValidationError } from '#domain/errors/AppError.js';
 import { Password } from './Password.js';
 
 describe('Password Object Value', () => {
@@ -34,7 +34,7 @@ describe('Password Object Value', () => {
     try {
       new Password(rawPassword);
     } catch (error: any) {
-      expect(error).toBeInstanceOf(Exception);
+      expect(error).toBeInstanceOf(ValidationError);
       expect(error.errors).toStrictEqual({
         password: [
           'It must have at least 8 characters.',

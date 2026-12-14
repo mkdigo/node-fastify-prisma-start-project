@@ -7,7 +7,7 @@ import {
   PrismaClient,
   Prisma as PrismaClientNamespace,
 } from '#infra/database/prisma/generated/client.js';
-import { Exception } from '#/Exception.js';
+import { ConflictError } from '#domain/errors/AppError.js';
 import { User } from '#/domain/entities/User.js';
 import { Email } from '#/domain/value-objects/Email.js';
 import { Cellphone } from '#/domain/value-objects/Cellphone.js';
@@ -34,7 +34,7 @@ export class UserRepositoryPrisma implements IUserRepository {
     const index = (error.meta as any)?.driverAdapterError?.cause?.constraint
       ?.index;
     const message = UserRepositoryPrisma.uniqueConflicts[index];
-    return message ? new Exception({ code: 409, message }) : error;
+    return message ? new ConflictError(message) : error;
   }
 
   async findById(id: string): Promise<User | null> {

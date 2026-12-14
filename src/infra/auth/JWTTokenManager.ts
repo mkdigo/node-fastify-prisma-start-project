@@ -9,7 +9,7 @@ import {
   TTokenCreateOutput,
 } from '#domain/auth/ITokenManager.js';
 import { env } from '#/env.js';
-import { Exception } from '#/Exception.js';
+import { AuthenticationError } from '#domain/errors/AppError.js';
 
 export class JWTTokenManager implements ITokenManager {
   private readonly algorithm: Algorithm = 'HS256';
@@ -54,10 +54,10 @@ export class JWTTokenManager implements ITokenManager {
         error instanceof jwt.TokenExpiredError
           ? 'Token expired'
           : 'Invalid token';
-      throw new Exception({ code: 401, message });
+      throw new AuthenticationError(message);
     }
     if (!this.isDecoded(decoded))
-      throw new Exception({ code: 401, message: 'Invalid token' });
+      throw new AuthenticationError('Invalid token');
     return decoded;
   }
 

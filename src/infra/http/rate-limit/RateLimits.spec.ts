@@ -1,7 +1,7 @@
 import Fastify from 'fastify';
 import fastifyRateLimit from '@fastify/rate-limit';
 import { RateLimits } from './RateLimits.js';
-import { Exception } from '#/Exception.js';
+import { HttpErrorHandler } from '../errors/HttpErrorHandler.js';
 
 describe('RateLimits', () => {
   // Mesmo cenário da aplicação: limite global ativo + limites por rota.
@@ -12,11 +12,8 @@ describe('RateLimits', () => {
       max: 1000,
       timeWindow: '1 minute',
     });
-    server.setErrorHandler((error, request, reply) => {
-      if (error instanceof Exception)
-        return reply.code(error.code).send({ message: error.message });
-      reply.code(500).send({ message: 'Internal server error.' });
-    });
+    const silent = { error: async () => {}, warn: async () => {} };
+    server.setErrorHandler(new HttpErrorHandler(silent).handle);
     const rateLimits = new RateLimits(server);
     const ok = async () => ({ success: true });
     server.post('/login', { preHandler: rateLimits.login }, ok);

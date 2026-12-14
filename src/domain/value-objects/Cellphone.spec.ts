@@ -1,4 +1,4 @@
-import { Exception } from '#/Exception.js';
+import { ValidationError } from '#domain/errors/AppError.js';
 import { Cellphone } from './Cellphone.js';
 
 describe('Cellphone Value Object', () => {
@@ -7,21 +7,21 @@ describe('Cellphone Value Object', () => {
     expect(new Cellphone('(11) 91234-1234')).toBeInstanceOf(Cellphone);
   });
 
-  it('should throw an Exception', () => {
+  it('should throw a ValidationError', () => {
     expect(() => {
       new Cellphone('+55(11) 91234-1234');
-    }).toThrow(Exception);
+    }).toThrow(ValidationError);
     expect(() => {
       new Cellphone('+55 (11) 12345-1234');
-    }).toThrow(Exception);
+    }).toThrow(ValidationError);
     expect(() => {
       new Cellphone('+55 (11) 912341234');
-    }).toThrow(Exception);
+    }).toThrow(ValidationError);
     expect(() => {
       new Cellphone('55 (11) 91234-1234');
-    }).toThrow(Exception);
+    }).toThrow(ValidationError);
     expect(() => {
       new Cellphone('11 91234-1234');
-    }).toThrow(Exception);
+    }).toThrow(ValidationError);
   });
 });

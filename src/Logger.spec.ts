@@ -3,7 +3,6 @@ import * as fs from 'fs/promises';
 import * as os from 'os';
 import * as path from 'path';
 import { Logger } from './Logger.js';
-import { Exception } from './Exception.js';
 
 describe('Logger', () => {
   let dir: string;
@@ -39,7 +38,7 @@ describe('Logger', () => {
   });
 
   it('should truncate long warnings', async () => {
-    await new Logger(dir).warn(new Exception({ message: 'x'.repeat(5000) }));
+    await new Logger(dir).warn(new Error('x'.repeat(5000)));
     const [line] = (await read()).trimEnd().split('\n');
     expect(line.length).toBeLessThan(Logger.WARN_MAX_LENGTH + 50);
     expect(line.endsWith('...')).toBe(true);
@@ -48,7 +47,7 @@ describe('Logger', () => {
   it('should not let a line break in client data forge a new log line', async () => {
     const forged = 'x\n[2026-01-01 00:00:00] [ERROR] [User: admin] forged';
     const logger = new Logger(dir);
-    await logger.warn(new Exception({ message: forged }), {
+    await logger.warn(new Error(forged), {
       endpoint: `/login?${forged}`,
     });
     await logger.error(new Error(forged), { endpoint: forged });

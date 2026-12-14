@@ -1,16 +1,12 @@
-import { Exception } from '#/Exception.js';
+import { ValidationError } from '#domain/errors/AppError.js';
 
 export class Cellphone {
   private regex = /^(\+55\s)?(\(\d{2}\)\s)(9\d{4}-\d{4})$/;
 
   constructor(readonly value: string) {
     if (!this.isValid(this.value))
-      throw new Exception({
-        message: 'Invalid cellphone.',
-        code: 400,
-        errors: {
-          cellphone: ['Invalid format. (12) 91234-1324'],
-        },
+      throw new ValidationError('Invalid cellphone.', {
+        cellphone: ['Invalid format. (12) 91234-1324'],
       });
   }
 

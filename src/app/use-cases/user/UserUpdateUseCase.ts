@@ -1,6 +1,6 @@
 import { User } from '#domain/entities/User.js';
 import { IUserRepository } from '#domain/repositories/IUserRepository.js';
-import { Exception } from '#/Exception.js';
+import { ConflictError, NotFoundError } from '#domain/errors/AppError.js';
 import { UserUpdateInputDTO } from '#app/dtos/user/UserUpdateInputDTO.js';
 
 export class UserUpdateUseCase {
@@ -10,17 +10,14 @@ export class UserUpdateUseCase {
     const foundUser = await this.userRepository.findById(id);
 
     if (!foundUser)
-      throw new Exception({ code: 404, message: 'User not found.' });
+      throw new NotFoundError('User not found.');
 
     if (input.username && input.username !== foundUser.username) {
       const usernameExist = await this.userRepository.findByUsername(
         input.username,
       );
       if (usernameExist)
-        throw new Exception({
-          code: 409,
-          message: 'This username has already been taken.',
-        });
+        throw new ConflictError('This username has already been taken.');
       foundUser.username = input.username;
     }
 

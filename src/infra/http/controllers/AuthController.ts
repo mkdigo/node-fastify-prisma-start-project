@@ -5,6 +5,7 @@ import { ICodeRepository } from '#domain/repositories/ICodeRepository.js';
 import { ITokenRepository } from '#domain/repositories/ITokenRepository.js';
 import { Email } from '#domain/value-objects/Email.js';
 import { Password } from '#domain/value-objects/Password.js';
+import { AuthenticationError, NotFoundError } from '#domain/errors/AppError.js';
 
 import { UserAuthenticationUseCase } from '#app/use-cases/auth/UserAuthenticationUseCase.js';
 import { UserCreateSecurityCodeUseCase } from '#app/use-cases/auth/UserCreateSecurityCodeUseCase.js';
@@ -27,7 +28,6 @@ import {
 import { TUserPasswordResetBody } from '../schemas/zod/UserSchemas.js';
 import { UserResource } from '../resources/UserResource.js';
 
-import { Exception } from '#/Exception.js';
 import { RefreshTokenCookie } from '../cookies/RefreshTokenCookie.js';
 
 export class AuthController {
@@ -50,10 +50,9 @@ export class AuthController {
 
   public me = async (request: TRequest, reply: TReply) => {
     const authUser = request.auth?.user;
-    if (!authUser)
-      throw new Exception({ message: 'User not found.', code: 404 });
+    if (!authUser) throw new NotFoundError('User not found.');
     const user = await this.userRepository.findById(authUser.id);
-    if (!user) throw new Exception({ message: 'User not found.', code: 404 });
+    if (!user) throw new NotFoundError('User not found.');
     const userResource = new UserResource();
     reply.send({
       user: userResource.single(user),
@@ -80,10 +79,7 @@ export class AuthController {
   public refreshToken = async (request: TRequest, reply: TReply) => {
     const cookiesRefreshToken = this.refreshTokenCookie.get(request);
     if (!cookiesRefreshToken)
-      throw new Exception({
-        code: 401,
-        message: 'Refresh token is required.',
-      });
+      throw new AuthenticationError('Refresh token is required.');
     const userRefreshTokenUseCase = new UserRefreshTokenUseCase(
       this.tokenRepository,
       TokenManagerFactory.get(),

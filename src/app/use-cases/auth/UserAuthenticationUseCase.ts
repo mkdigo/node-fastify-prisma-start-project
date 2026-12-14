@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { IUserRepository } from '#domain/repositories/IUserRepository.js';
 import { IPasswordHasher } from '#domain/services/IPasswordHasher.js';
-import { Exception } from '#/Exception.js';
+import { AuthenticationError, EmailNotVerifiedError } from '#domain/errors/AppError.js';
 import { UserAuthenticationInputDTO } from '#app/dtos/user/UserAuthenticationInputDTO.js';
 import { UserAuthenticationOutputDTO } from '#app/dtos/user/UserAuthenticationOutputDTO.js';
 import { SessionTokenIssuer } from '#app/services/SessionTokenIssuer.js';
@@ -40,9 +40,9 @@ export class UserAuthenticationUseCase {
       foundUser?.password || (await this.getDummyHash()),
     );
     if (!foundUser || !isValidPassword)
-      throw new Exception({ code: 401, message: 'Invalid credentials' });
+      throw new AuthenticationError('Invalid credentials');
     if (!foundUser.email_verified_at)
-      throw new Exception({ code: 422, message: 'Unverified email' });
+      throw new EmailNotVerifiedError('Unverified email');
 
     return await this.sessionTokenIssuer.issue(foundUser.id);
   }

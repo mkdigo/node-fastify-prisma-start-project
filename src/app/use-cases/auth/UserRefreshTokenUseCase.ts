@@ -1,6 +1,6 @@
 import { ITokenManager } from '#domain/auth/ITokenManager.js';
 import { ITokenRepository } from '#domain/repositories/ITokenRepository.js';
-import { Exception } from '#/Exception.js';
+import { AuthenticationError } from '#domain/errors/AppError.js';
 import { UserAuthenticationOutputDTO } from '#app/dtos/user/UserAuthenticationOutputDTO.js';
 import { SessionTokenIssuer } from '#app/services/SessionTokenIssuer.js';
 
@@ -18,19 +18,13 @@ export class UserRefreshTokenUseCase {
       this.tokenManager.verify(refreshToken);
 
     if (type !== 'refresh')
-      throw new Exception({
-        code: 401,
-        message: 'Invalid refresh token',
-      });
+      throw new AuthenticationError('Invalid refresh token');
 
     const consumed = await this.tokenRepository.consume(id);
 
     if (!consumed) {
       await this.tokenRepository.banAll(userId);
-      throw new Exception({
-        code: 401,
-        message: 'Invalid refresh token',
-      });
+      throw new AuthenticationError('Invalid refresh token');
     }
 
     return await this.sessionTokenIssuer.issue(userId, sessionId);

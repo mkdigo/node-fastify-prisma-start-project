@@ -1,7 +1,7 @@
 import { FastifyRequest, preHandlerHookHandler } from 'fastify';
 import { CreateRateLimitOptions } from '@fastify/rate-limit';
 import { TServer } from '../HttpServer.js';
-import { Exception } from '#/Exception.js';
+import { TooManyRequestsError } from '#domain/errors/AppError.js';
 
 type TBody = { email?: unknown; username?: unknown } | undefined;
 type TLimiter = ReturnType<TServer['createRateLimit']>;
@@ -73,10 +73,7 @@ export class RateLimits {
         const result = await limiter(request);
         if (!result.isAllowed && result.isExceeded) {
           reply.header('retry-after', result.ttlInSeconds);
-          throw new Exception({
-            code: 429,
-            message: `Too many requests. Try again in ${result.ttlInSeconds} seconds.`,
-          });
+          throw new TooManyRequestsError(`Too many requests. Try again in ${result.ttlInSeconds} seconds.`);
         }
       }
     };

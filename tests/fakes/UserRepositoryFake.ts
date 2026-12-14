@@ -7,7 +7,7 @@ import {
 import { Cellphone } from '#/domain/value-objects/Cellphone.js';
 import { Email } from '#/domain/value-objects/Email.js';
 import { Zipcode } from '#/domain/value-objects/Zipcode.js';
-import { Exception } from '#/Exception.js';
+import { NotFoundError } from '#domain/errors/AppError.js';
 
 export class UserRepositoryFake implements IUserRepository {
   private users: User[] = [
@@ -80,7 +80,7 @@ export class UserRepositoryFake implements IUserRepository {
   async update(id: string, input: TUserUpdateInput): Promise<User> {
     const foundUser = await this.findById(id);
     if (!foundUser)
-      throw new Exception({ message: 'User not found.', code: 404 });
+      throw new NotFoundError('User not found.');
     const updatedUser = { ...foundUser, ...input };
     this.users = this.users.map((user) => {
       if (user.id !== id) return user;
@@ -92,7 +92,7 @@ export class UserRepositoryFake implements IUserRepository {
   async changePassword(id: string, passwordHash: string): Promise<void> {
     const foundUser = await this.findById(id);
     if (!foundUser)
-      throw new Exception({ message: 'User not found.', code: 404 });
+      throw new NotFoundError('User not found.');
     const updatedUser = { ...foundUser, password: passwordHash };
     this.users = this.users.map((user) => {
       if (user.id !== id) return user;
@@ -103,14 +103,14 @@ export class UserRepositoryFake implements IUserRepository {
   async delete(id: string): Promise<void> {
     const foundUser = await this.findById(id);
     if (!foundUser)
-      throw new Exception({ message: 'User not found.', code: 404 });
+      throw new NotFoundError('User not found.');
     this.users = this.users.filter((user) => user.id !== id);
   }
 
   async emailVerify(id: string): Promise<void> {
     const foundUser = await this.findById(id);
     if (!foundUser)
-      throw new Exception({ message: 'User not found.', code: 404 });
+      throw new NotFoundError('User not found.');
     this.users = this.users.map((user) => {
       if (user.id !== id) return user;
       return { ...foundUser, email_verified_at: new Date() };

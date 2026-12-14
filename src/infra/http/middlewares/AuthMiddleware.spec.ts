@@ -46,7 +46,7 @@ describe('AuthMiddleware', () => {
       } as TRequest;
 
       await expect(authMiddleware.defaultLogin(request)).rejects.toMatchObject({
-        code: 401,
+        name: 'AuthenticationError',
       });
       expect(request.auth).toBeUndefined();
     },
@@ -55,7 +55,7 @@ describe('AuthMiddleware', () => {
   it('should not authenticate without an Authorization header', async () => {
     await expect(
       authMiddleware.defaultLogin({ headers: {} } as TRequest),
-    ).rejects.toMatchObject({ code: 401 });
+    ).rejects.toMatchObject({ name: 'AuthenticationError' });
   });
 
   it('should not authenticate with a refresh token', async () => {
@@ -63,7 +63,7 @@ describe('AuthMiddleware', () => {
 
     await expect(
       authMiddleware.defaultLogin(requestWith(refreshToken.content)),
-    ).rejects.toMatchObject({ code: 401 });
+    ).rejects.toMatchObject({ name: 'AuthenticationError' });
   });
 
   it('should not accept an access token on the password reset route', async () => {
@@ -71,7 +71,7 @@ describe('AuthMiddleware', () => {
 
     await expect(
       authMiddleware.passwordReset(requestWith(token.content)),
-    ).rejects.toMatchObject({ code: 401 });
+    ).rejects.toMatchObject({ name: 'AuthenticationError' });
   });
 
   it('should not authenticate after the session is logged out', async () => {
@@ -82,7 +82,7 @@ describe('AuthMiddleware', () => {
 
     await expect(
       authMiddleware.defaultLogin(requestWith(token.content)),
-    ).rejects.toMatchObject({ code: 401 });
+    ).rejects.toMatchObject({ name: 'AuthenticationError' });
   });
 
   it('should keep other sessions active when one session is logged out', async () => {

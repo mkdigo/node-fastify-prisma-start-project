@@ -42,7 +42,7 @@ describe('UserCreateUseCase', () => {
     await expect(
       userCreateUseCase.execute({ ...input, username: 'usertest2' }),
     ).rejects.toMatchObject({
-      code: 409,
+      name: 'ConflictError',
       message: 'This email has already been taken.',
     });
   });
@@ -54,7 +54,7 @@ describe('UserCreateUseCase', () => {
         email: new Email('usertest2@mail.com'),
       }),
     ).rejects.toMatchObject({
-      code: 409,
+      name: 'ConflictError',
       message: 'This username has already been taken.',
     });
   });

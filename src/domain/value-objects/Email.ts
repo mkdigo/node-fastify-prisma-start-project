@@ -1,4 +1,4 @@
-import { Exception } from '#/Exception.js';
+import { ValidationError } from '#domain/errors/AppError.js';
 
 export class Email {
   // Regex padrão RFC 5322 (simplificada para uso comum)
@@ -10,12 +10,8 @@ export class Email {
     this.address =
       typeof address === 'string' ? address.trim().toLowerCase() : address;
     if (!this.isValid(this.address))
-      throw new Exception({
-        message: 'Invalid email.',
-        code: 400,
-        errors: {
-          email: ['Invalid email.'],
-        },
+      throw new ValidationError('Invalid email.', {
+        email: ['Invalid email.'],
       });
   }
 

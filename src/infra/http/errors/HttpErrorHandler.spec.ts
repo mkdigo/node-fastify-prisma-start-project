@@ -1,5 +1,9 @@
 import Fastify from 'fastify';
-import { Exception } from '#/Exception.js';
+import { AppError, NotFoundError } from '#domain/errors/AppError.js';
+
+// Fora da lista do HttpErrorHandler: têm que virar 500.
+class UnmappedError extends AppError {}
+class SubclassOfMapped extends NotFoundError {}
 import { HttpErrorHandler } from './HttpErrorHandler.js';
 
 describe('HttpErrorHandler', () => {
@@ -25,10 +29,13 @@ describe('HttpErrorHandler', () => {
     server.setErrorHandler(new HttpErrorHandler(logger).handle);
 
     server.get('/not-found', async () => {
-      throw new Exception({ code: 404, message: 'User not found.' });
+      throw new NotFoundError('User not found.');
     });
     server.get('/exception-500', async () => {
-      throw new Exception({ code: 500, message: 'SMTP auth failed for host' });
+      throw new UnmappedError('SMTP auth failed for host');
+    });
+    server.get('/subclass-of-mapped', async () => {
+      throw new SubclassOfMapped('internal detail');
     });
     server.get('/unexpected', async () => {
       throw new Error('Invalid `prisma.user.findUnique()`: column users.secret');
@@ -78,13 +85,21 @@ describe('HttpErrorHandler', () => {
     await server.close();
   });
 
-  it('should hide the message of 5xx exceptions and log the original error', async () => {
+  it('should hide the message of an unmapped AppError and log the original error', async () => {
     const { server, logged } = await buildServer();
     const response = await server.inject({ method: 'GET', url: '/exception-500' });
     expect(response.statusCode).toBe(500);
     expect(response.json()).toEqual({ message: 'Internal server error.' });
     expect(response.body).not.toContain('SMTP');
-    expect((logged[0] as Exception).message).toBe('SMTP auth failed for host');
+    expect((logged[0] as Error).message).toBe('SMTP auth failed for host');
+    await server.close();
+  });
+
+  it('should map only the exact error class, not its subclasses', async () => {
+    const { server } = await buildServer();
+    const response = await server.inject({ method: 'GET', url: '/subclass-of-mapped' });
+    expect(response.statusCode).toBe(500);
+    expect(response.json()).toEqual({ message: 'Internal server error.' });
     await server.close();
   });
 

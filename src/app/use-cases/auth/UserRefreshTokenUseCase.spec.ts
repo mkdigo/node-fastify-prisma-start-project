@@ -63,7 +63,7 @@ describe('UserRefreshTokenUseCase.spec', () => {
 
     await expect(
       userRefreshTokenUseCase.execute(token.content),
-    ).rejects.toMatchObject({ code: 401 });
+    ).rejects.toMatchObject({ name: 'AuthenticationError' });
   });
 
   it('should not refresh with a revoked refresh token (logout all devices)', async () => {
@@ -73,7 +73,7 @@ describe('UserRefreshTokenUseCase.spec', () => {
 
     await expect(
       userRefreshTokenUseCase.execute(refreshToken.content),
-    ).rejects.toMatchObject({ code: 401 });
+    ).rejects.toMatchObject({ name: 'AuthenticationError' });
   });
 
   it('should not refresh after the session is logged out', async () => {
@@ -83,7 +83,7 @@ describe('UserRefreshTokenUseCase.spec', () => {
 
     await expect(
       userRefreshTokenUseCase.execute(refreshToken.content),
-    ).rejects.toMatchObject({ code: 401 });
+    ).rejects.toMatchObject({ name: 'AuthenticationError' });
   });
 
   it('should not accept the same refresh token twice and revoke all sessions on reuse', async () => {
@@ -92,7 +92,7 @@ describe('UserRefreshTokenUseCase.spec', () => {
 
     await expect(
       userRefreshTokenUseCase.execute(refreshToken.content),
-    ).rejects.toMatchObject({ code: 401 });
+    ).rejects.toMatchObject({ name: 'AuthenticationError' });
 
     // O reuso revoga a sessão emitida pela rotação anterior.
     const newRefresh = await tokenRepository.findById(first.refreshToken.id);
@@ -109,6 +109,6 @@ describe('UserRefreshTokenUseCase.spec', () => {
 
     await expect(
       userRefreshTokenUseCase.execute(forged.content),
-    ).rejects.toMatchObject({ code: 401 });
+    ).rejects.toMatchObject({ name: 'AuthenticationError' });
   });
 });

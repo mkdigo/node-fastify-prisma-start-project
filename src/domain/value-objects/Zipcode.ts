@@ -1,16 +1,12 @@
-import { Exception } from '#/Exception.js';
+import { ValidationError } from '#domain/errors/AppError.js';
 
 export class Zipcode {
   private regex = /^\d{5}-\d{3}?/;
 
   constructor(readonly value: string) {
     if (!this.isValid(this.value))
-      throw new Exception({
-        message: 'Invalid zipcode.',
-        code: 400,
-        errors: {
-          zipcode: ['invalid format. 99999-999'],
-        },
+      throw new ValidationError('Invalid zipcode.', {
+        zipcode: ['invalid format. 99999-999'],
       });
   }
 

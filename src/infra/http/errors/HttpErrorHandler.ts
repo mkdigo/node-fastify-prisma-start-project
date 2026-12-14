@@ -1,4 +1,13 @@
-import { Exception } from '#/Exception.js';
+import {
+  AppError,
+  AuthenticationError,
+  ConflictError,
+  EmailNotVerifiedError,
+  ForbiddenError,
+  NotFoundError,
+  TooManyRequestsError,
+  ValidationError,
+} from '#domain/errors/AppError.js';
 import { Logger } from '#/Logger.js';
 import { TReply, TRequest } from '../HttpServer.js';
 
@@ -16,6 +25,18 @@ type TResponse = {
  * cliente recebe uma mensagem genérica. Erros 4xx vão como WARN, numa linha.
  */
 export class HttpErrorHandler {
+  // Lista fechada: só a classe exata é mapeada. Qualquer outro erro, inclusive
+  // uma subclasse nova de AppError, vira 500 com a mensagem genérica.
+  private static readonly statusByError = new Map<Function, number>([
+    [ValidationError, 400],
+    [AuthenticationError, 401],
+    [ForbiddenError, 403],
+    [NotFoundError, 404],
+    [ConflictError, 409],
+    [EmailNotVerifiedError, 422],
+    [TooManyRequestsError, 429],
+  ]);
+
   private readonly internalError: TResponse = {
     statusCode: 500,
     body: { message: 'Internal server error.' },
@@ -50,11 +71,12 @@ export class HttpErrorHandler {
       return { statusCode: 400, body: { message: 'Validation error', errors } };
     }
 
-    if (error instanceof Exception) {
-      if (error.code >= 500) return this.internalError;
+    if (error instanceof AppError) {
+      const statusCode = HttpErrorHandler.statusByError.get(error.constructor);
+      if (!statusCode) return this.internalError;
 
       return {
-        statusCode: error.code,
+        statusCode,
         body: { message: error.message, errors: error.errors },
       };
     }

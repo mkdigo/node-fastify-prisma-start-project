@@ -4,7 +4,7 @@ import { CodeRepositoryFake } from '#tests/fakes/CodeRepositoryFake.js';
 import { TokenManagerFactory } from '#infra/factories/TokenManagerFactory.js';
 import { Email } from '#domain/value-objects/Email.js';
 import { TokenRepositoryFake } from '#tests/fakes/TokenRepositoryFake.js';
-import { Exception } from '#/Exception.js';
+import { AuthenticationError } from '#domain/errors/AppError.js';
 import { UserCreatePasswordResetTokenUseCase } from './UserCreatePasswordResetTokenUseCase.js';
 
 describe('UserCreatePasswordResetTokenUseCase', () => {
@@ -66,7 +66,7 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
         });
         expect(false).toBe(true);
       } catch (error: any) {
-        expect(error).toBeInstanceOf(Exception);
+        expect(error).toBeInstanceOf(AuthenticationError);
       }
     }
 
@@ -105,7 +105,7 @@ describe('UserCreatePasswordResetTokenUseCase', () => {
     // Limite atingido: nem o código correto é mais aceito.
     await expect(
       userCreatePasswordResetTokenUseCase.execute({ code: 'ABCDEF', email }),
-    ).rejects.toMatchObject({ code: 401 });
+    ).rejects.toMatchObject({ name: 'AuthenticationError' });
   });
 
   it('should only return the token after it is stored and the code is deleted', async () => {

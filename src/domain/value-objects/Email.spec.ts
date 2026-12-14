@@ -1,4 +1,4 @@
-import { Exception } from '#/Exception.js';
+import { ValidationError } from '#domain/errors/AppError.js';
 import { Email } from './Email.js';
 
 describe('Email Value Object', () => {
@@ -18,6 +18,6 @@ describe('Email Value Object', () => {
     const address = 'contatoexemplo.com.br';
     expect(() => {
       new Email(address);
-    }).toThrow(Exception);
+    }).toThrow(ValidationError);
   });
 });

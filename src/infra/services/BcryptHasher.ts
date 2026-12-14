@@ -1,5 +1,4 @@
 import bcrypt from 'bcrypt';
-import { Exception } from '#/Exception.js';
 import { IPasswordHasher } from '#domain/services/IPasswordHasher.js';
 
 export class BcryptHasher implements IPasswordHasher {
@@ -11,7 +10,7 @@ export class BcryptHasher implements IPasswordHasher {
       const hash = await bcrypt.hash(password, salt);
       return hash;
     } catch (error) {
-      throw new Exception({ message: 'Error processing password hash.' });
+      throw new Error('Error processing password hash.', { cause: error });
     }
   }
 

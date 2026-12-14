@@ -2,7 +2,7 @@ import { JWTTokenManager } from '#infra/auth/JWTTokenManager.js';
 import { UserRepositoryFake } from '#tests/fakes/UserRepositoryFake.js';
 import { BcryptHasher } from '#infra/services/BcryptHasher.js';
 import { UserAuthenticationUseCase } from './UserAuthenticationUseCase.js';
-import { Exception } from '#/Exception.js';
+import { AuthenticationError } from '#domain/errors/AppError.js';
 import { TokenRepositoryFake } from '#tests/fakes/TokenRepositoryFake.js';
 import { SessionTokenIssuer } from '#app/services/SessionTokenIssuer.js';
 
@@ -62,7 +62,7 @@ describe('UserAuthenticationUseCase', () => {
       });
       expect(false).toBe(true);
     } catch (error: any) {
-      expect(error).toBeInstanceOf(Exception);
+      expect(error).toBeInstanceOf(AuthenticationError);
       expect(error.message).toBe('Invalid credentials');
     }
   });
@@ -83,7 +83,7 @@ describe('UserAuthenticationUseCase', () => {
 
     await expect(
       useCase.execute({ username: 'naoexiste', password: 'admin' }),
-    ).rejects.toMatchObject({ code: 401, message: 'Invalid credentials' });
+    ).rejects.toMatchObject({ name: 'AuthenticationError', message: 'Invalid credentials' });
 
     // Um hash bcrypt de verdade, e não '' (que falharia imediatamente).
     expect(compared).toHaveLength(1);

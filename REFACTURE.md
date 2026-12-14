@@ -101,10 +101,11 @@ Todo item deve manter estes comportamentos. Os testes da Fase 0 devem cobrir cad
 
 ## Fase 2: arquitetura (SOLID / Clean Architecture)
 
-- [ ] **2.1. Erros do domínio acoplados ao HTTP** (`src/Exception.ts` e todos os usos)
+- [x] **2.1. Erros do domínio acoplados ao HTTP** (`src/Exception.ts` e todos os usos)
   Entidades, value objects e casos de uso lançam `Exception` com **status HTTP** (`400`, `401`, `409`). A regra de negócio conhece o protocolo de entrega (violação da regra de dependência). Além disso, `Exception` não estende `Error` (sem stack, `instanceof Error` falha).
   - Correção: erros por significado, sem status: `ValidationError`, `InvalidCredentialsError`, `NotFoundError`, `ConflictError`, `ForbiddenError`, `TooManyRequestsError` (base `AppError extends Error`). O `HttpErrorHandler` faz o mapa erro → status.
   - Segurança: o mapa deve ter **lista fechada**; qualquer erro desconhecido continua virando 500 com mensagem genérica (invariante 6). As mensagens atuais (`Invalid credentials` etc.) não mudam.
+  - Feito: `src/domain/errors/AppError.ts`. O `HttpErrorHandler` mapeia só a classe exata (uma subclasse não mapeada vira 500). O `Exception` foi removido.
 
 - [ ] **2.2. Sem composition root: factories estáticas como service locator** (`infra/factories`, controllers, `AuthMiddleware`, `VerificationCodeMail`)
   Controllers montam casos de uso e escolhem implementações (`RepositoryFactory.getX()`, `ServiceFactory.getX()`), e às vezes ignoram as factories (`new BcryptHasher()` no login, `new JWTTokenManager()` no reset de senha). Classes de infra usam factories como valor padrão do construtor. Isso fere o DIP, dificulta testes e deixa a montagem espalhada. `Factory.make(key, Repository: any)` também perde a tipagem.
@@ -225,7 +226,7 @@ tests/
   fakes/                      # repositórios fake (fora do build)
 ```
 
-- [ ] **3.1. Mover `Exception`/`Logger` da raiz** — junto com os itens 2.1 e 2.7.
+- [ ] **3.1. Mover `Exception`/`Logger` da raiz** — junto com os itens 2.1 e 2.7. O `Exception` já saiu no 2.1; falta o `Logger`.
 - [ ] **3.2. Portas técnicas de `domain/` para `app/ports/`** e tirar os tipos de bibliotecas do domínio (`ms` → `string` ou tipo próprio; `IMail.html` → `string`).
 - [ ] **3.3. `infra/config/`**: `env.ts`, validador do `.env` e `DatabaseUrl` (atenção: o `prisma.config.ts` importa o `DatabaseUrl`, que não pode importar nada do projeto).
 - [ ] **3.4. Separar `infra/services/`** em `crypto/`, `mail/` (com `emails/`) e `jobs/`.

@@ -1,4 +1,4 @@
-import { Exception } from '#/Exception.js';
+import { ValidationError } from '#domain/errors/AppError.js';
 
 export class Password {
   public static readonly MIN_LENGTH = 8;
@@ -10,11 +10,7 @@ export class Password {
 
   constructor(readonly value: string) {
     if (!this.isValid()) {
-      throw new Exception({
-        code: 400,
-        message: 'Invalid password format.',
-        errors: { password: this.errors },
-      });
+      throw new ValidationError('Invalid password format.', { password: this.errors });
     }
   }
 

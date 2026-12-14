@@ -1,4 +1,4 @@
-import { Exception } from '#/Exception.js';
+import { ValidationError } from '#domain/errors/AppError.js';
 import { Zipcode } from './Zipcode.js';
 
 describe('Zipcode Value Object', () => {
@@ -6,15 +6,15 @@ describe('Zipcode Value Object', () => {
     expect(new Zipcode('12345-123')).toBeInstanceOf(Zipcode);
   });
 
-  it('should throw an Exception', () => {
+  it('should throw a ValidationError', () => {
     expect(() => {
       new Zipcode('123');
-    }).toThrow(Exception);
+    }).toThrow(ValidationError);
     expect(() => {
       new Zipcode('1234-123');
-    }).toThrow(Exception);
+    }).toThrow(ValidationError);
     expect(() => {
       new Zipcode('12345-12');
-    }).toThrow(Exception);
+    }).toThrow(ValidationError);
   });
 });
