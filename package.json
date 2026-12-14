@@ -8,7 +8,7 @@
     "start": "node --env-file .env dist/main.js",
     "check": "tsc --noEmit",
     "build:html": "tsx ./src/scripts/copy_html.ts",
-    "build": "tsc --project tsconfig.build.json && tsc-alias && npm run build:html",
+    "build": "tsc --project tsconfig.build.json && tsc-alias --project tsconfig.build.json && npm run build:html",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "app:secret": "tsx ./src/scripts/create_app_secret.ts",
     "jwt:secret": "tsx ./src/scripts/create_jwt_secret.ts",

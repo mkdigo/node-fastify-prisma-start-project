@@ -132,6 +132,7 @@ Atenção (segurança): conferir as credenciais passa a ser uma operação da AP
 - [x] **1.8. Repositórios fake no build de produção** (`src/infra/database/repositories/fake`)
   Os fakes são compilados para `dist` e o `UserRepositoryFake` tem usuários com senhas conhecidas (`admin`). Não estão ligados a nada, mas não deveriam existir no artefato de produção.
   - Correção: movidos para `tests/fakes/` (alias `#tests/*`). Ficam fora do `rootDir` do `tsconfig.build.json`, então importar um fake em código de produção quebra o build.
+  - Correção posterior: o `rootDir: "."` no `tsconfig.json` fez o `tsc-alias` (que lia o `tsconfig.json`) deixar aliases sem resolver no `dist` local, e o `npm start` falhava com `ERR_MODULE_NOT_FOUND`. O build dentro do Docker não foi afetado. O `build` passou a rodar `tsc-alias --project tsconfig.build.json`.
 
 - [x] **1.9. Payload do JWT sem validação** (`JWTTokenManager.ts`) — *defesa em profundidade, opcional*
   `verify` faz `as TDecoded` sem conferir o formato. Só o servidor assina, mas validar `id`, `userId`, `sessionId` e `type` (Zod ou checagem manual) impede que um payload inesperado chegue aos casos de uso.
