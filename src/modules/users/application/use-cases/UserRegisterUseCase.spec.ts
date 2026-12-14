@@ -24,7 +24,7 @@ describe('UserRegisterUseCase', () => {
   const build = () => {
     const sent: { email: string; type: string }[] = [];
     const auth = {
-      sendSecurityCode: async (email: Email, type: string) => {
+      sendSecurityCodeInBackground: async (email: Email, type: string) => {
         sent.push({ email: email.address, type });
       },
     };

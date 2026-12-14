@@ -312,7 +312,7 @@ Atenção: mover arquivos muda os imports em massa. Os itens de movimentação (
     - `LogoutUseCase`, `LogoutAllDevicesUseCase`, e o `me` usando o `UserFindByIdUseCase` (hoje sem uso).
   - Segurança: o envio nas rotas públicas continua **sem esperar** o SMTP, e a resposta continua igual com ou sem usuário (invariantes 1 e 2).
   - Feito: o `SecurityCodeSender`, a porta `IVerificationCodeSender` e o `/me` com o `UserFindByIdUseCase` vieram no 3.7. Agora: `UserRegisterUseCase` (cria e envia o código), `UserLogoutUseCase` e `UserLogoutAllDevicesUseCase`. Nenhum controller usa repositório. Mutações (logout sem revogar, cadastro sem código) derrubaram testes.
-  - A falha do SMTP no cadastro continua igual (ver observações): resolver muda o comportamento da rota e fica para decisão.
+  - Depois, por decisão do usuário: o cadastro envia o código em segundo plano (ver observações).
 - [x] **5.3. Caso de uso devolvendo a entidade com o hash** (antes 2.6; `UserCreateSecurityCodeUseCase`)
   Devolve `{ code, user }` com o `User` inteiro (hash da senha incluído) para o controller, que só usa o e-mail.
   - Correção: devolver só o necessário (`{ code, email }`), ou nada, depois do item 5.2.
@@ -1052,6 +1052,6 @@ Atenção: mover arquivos muda os imports em massa. Os itens de movimentação (
 Encontradas durante a revisão. Não entram nos itens acima porque mudam comportamento; ficam para decisão.
 
 - **Cadastro revela e-mails e usernames existentes**: `POST /users` responde `This email has already been taken.` (409). É uma enumeração de usuários, limitada pelo rate limit de 10 cadastros por hora por IP. Alternativa: responder sempre igual e avisar por e-mail o usuário já cadastrado. É uma troca de usabilidade por privacidade.
-- **Falha no SMTP no cadastro**: o `UserRegisterUseCase` espera o envio do e-mail; se o SMTP falhar, o usuário fica criado e o cliente recebe 500. Não é falha de segurança (o código pode ser reenviado), mas a resposta é enganosa. Alternativa: enviar em segundo plano e responder 201 (o código pode ser reenviado por `/codes/email-verify`). Fica para decisão, porque muda o comportamento da rota.
+- **(Resolvido)** **Falha no SMTP no cadastro**: o `UserRegisterUseCase` esperava o envio do e-mail; se o SMTP falhar, o usuário fica criado e o cliente recebe 500. Não é falha de segurança (o código pode ser reenviado), mas a resposta é enganosa. Decidido: o código é enviado em segundo plano e a rota responde 201; uma falha no SMTP vai para o log, e o código pode ser reenviado por `/codes/email-verify`. Coberto por `tests/integration/Register.spec.ts`.
 - **Rate limits em memória**: já documentado no `RateLimits.ts`; com mais de uma instância é preciso um store compartilhado (Redis).
 - **(Resolvido no 4.2)** **JWT sem vínculo com o dono do token no banco**: o `AuthMiddleware` confere se o token existe e não foi revogado, mas não se o `userId` do JWT é o dono do registro. Só importa se o `JWT_SECRET` vazar (aí o sistema já está comprometido). Pode entrar no item 4.2.
