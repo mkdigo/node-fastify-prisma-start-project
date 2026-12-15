@@ -92,6 +92,18 @@ npm run dev
 
 A API estará disponível no endereço http://localhost:3000.
 
+## 🧩 Criar um módulo
+
+Cada funcionalidade de negócio é um módulo em `src/modules`, com as camadas `domain`, `application` e `infra`. Para criar a estrutura e registrar o módulo no `src/main/Container.ts`:
+
+```bash
+npm run make:module -- customers
+```
+
+A entidade é deduzida do plural (`customers` → `Customer`, `categories` → `Category`). Quando não der, informe-a: `npm run make:module -- staff Employee`.
+
+O script não sobrescreve nada e não cria rotas: o grupo de rotas do módulo já nasce exigindo o token de acesso. Depois dele, crie o model no `schema.prisma` (e a migration), o repositório em `infra/persistence` (registrado no `src/main/Repositories.ts`), os casos de uso, os schemas e as rotas.
+
 ## 🗺️ Endpoints
 
 A documentação dos endpoints é feita através do Swagger.

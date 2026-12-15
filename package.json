@@ -15,7 +15,8 @@
     "migrate:dev": "prisma migrate dev && prisma generate",
     "prisma:generate": "prisma generate",
     "prisma:studio": "prisma studio",
-    "db:reset": "tsx --env-file .env ./src/scripts/db_reset.ts"
+    "db:reset": "tsx --env-file .env ./src/scripts/db_reset.ts",
+    "make:module": "tsx ./src/scripts/make_module.ts"
   },
   "keywords": [],
   "author": "",
