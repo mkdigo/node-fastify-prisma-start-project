@@ -8,7 +8,7 @@ import { TestServices } from '#tests/helpers/TestServices.js';
 import { HttpServer, TServer } from '#shared/infra/http/HttpServer.js';
 import { env } from '#shared/infra/config/env.js';
 
-// Testes de ponta a ponta dos invariantes de segurança (ver REFACTURE.md),
+// Testes de ponta a ponta dos invariantes de segurança (ver docs/SECURITY.md),
 // com o container da aplicação montado com os repositórios fake.
 
 const CODE = 'ABC123';

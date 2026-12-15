@@ -28,6 +28,8 @@ A API utiliza uma abordagem de **Arquitetura Hexagonal (Portas e Adaptadores)**.
 4.  **Entities/Aggregates (Domain Layer)** -> Aplicação das regras e invariantes de domínio
 5.  **Gateway/Repository (Infrastructure Layer)** -> Persistência de dados no banco PostgreSQL
 
+Os princípios de arquitetura (DDD, módulos, glossário) estão em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), e os invariantes de segurança, que nenhuma mudança pode enfraquecer, em [`docs/SECURITY.md`](docs/SECURITY.md).
+
 ---
 
 ## 🏃 Como Executar o Projeto Localmente
